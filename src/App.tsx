@@ -1,24 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, FlaskConical, RotateCcw } from 'lucide-react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { PageHeader, PoolStrip } from '@/components/common';
+import { PageHeader } from '@/components/common';
 import { Frame, primary, secondary } from '@/components/frame';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { initialPools, sampleApp, type Machine, type Pool, type Removal as RemovalRecord } from '@/demo';
 import { createFirstVisit, FirstVisit, FirstVisitAccount, type FirstVisitState } from '@/pages/first-visit';
 import { History } from '@/pages/history';
+import { JobSizes, sampleSizes, sampleSlots, type Size, type SizeChange } from '@/pages/job-sizes';
 import { Jobs } from '@/pages/jobs';
 import { Live } from '@/pages/live';
 import { Machines } from '@/pages/machines';
 import { emptyMailbox, Messages } from '@/pages/messages';
+import { Organizations, type OrganizationPhase } from '@/pages/organizations';
 import { Overview } from '@/pages/overview';
 import { Problems } from '@/pages/problems';
 import { Removal } from '@/pages/removal';
+import { Replay } from '@/pages/replay';
 import { Settings } from '@/pages/settings';
 import { applyExample, dismissQuestion, noFitSize, type Example } from '@/report';
 
-const initialState = { pools: initialPools, mailbox: emptyMailbox, prices: {} as Record<string, number | null> };
+const initialState = {
+  pools: initialPools, mailbox: emptyMailbox, prices: {} as Record<string, number | null>,
+  catalogs: { oak: sampleSizes } as Record<string, Size[]>,
+  sizeChanges: {} as Record<string, SizeChange | null>,
+  organizations: {} as Record<string, OrganizationPhase>,
+};
 
 function About({ reset }: { reset: () => void }) {
   return (
@@ -36,18 +44,8 @@ function About({ reset }: { reset: () => void }) {
   );
 }
 
-function ComingSoon({ name, pool }: { name: string; pool: Pool }) {
-  return (
-    <>
-      <PageHeader title={name} summary="Coming in this prototype." />
-      <PoolStrip pool={pool} />
-      <div><Link to="/" className={buttonVariants({ variant: 'outline' })}><ArrowLeft aria-hidden="true" />Back to Overview</Link></div>
-    </>
-  );
-}
-
 export default function App() {
-  const [{ pools, mailbox, prices }, setState] = useState(initialState);
+  const [{ pools, mailbox, prices, catalogs, sizeChanges, organizations }, setState] = useState(initialState);
   const [poolId, setPoolId] = useState(initialPools[0].id);
   const { pathname, search } = useLocation();
   useEffect(() => {
@@ -64,7 +62,7 @@ export default function App() {
     setJourney((previous) => previous && { ...previous, setup });
   }, []);
   const pool = pools.find((candidate) => candidate.id === poolId)!;
-  const screen = [...primary, ...secondary].find((item) => item.path === pathname)?.name ?? ({ '/about': 'About this prototype', '/messages': 'Messages', '/removal': 'Removal' }[pathname] ?? 'Page not found');
+  const screen = [...primary, ...secondary].find((item) => item.path === pathname)?.name ?? ({ '/about': 'About this prototype', '/messages': 'Messages', '/removal': 'Removal', '/organizations': 'Organizations', '/try-a-change': 'Try a change' }[pathname] ?? 'Page not found');
   const updatePool = useCallback((update: (pool: Pool) => Pool) => {
     setState((previous) => ({ ...previous, pools: previous.pools.map((candidate) => candidate.id === poolId ? update(candidate) : candidate) }));
   }, [poolId]);
@@ -107,6 +105,25 @@ export default function App() {
     navigate('/removal');
   }
 
+  function reportSizeChange() {
+    setState((previous) => {
+      const change = previous.sizeChanges[poolId];
+      if (!change) return previous;
+      const sizes = previous.catalogs[poolId];
+      const catalog = change.kind === 'target' ? sizes : change.kind === 'remove' ? sizes.filter((size) => size.name !== change.name) :
+        sizes.map((size) => size.name === change.name ? { ...size, processors: change.processors, memory: change.memory } : size);
+      const nextPools = previous.pools.map((current) => {
+        if (current.id !== poolId) return current;
+        if (change.kind === 'target') return { ...current, waitTarget: change.minutes * 60, answer: null };
+        return { ...current, machines: current.machines.map((machine) => ({
+          ...machine, fits: change.kind === 'remove' ? machine.fits.filter((fit) => fit.size !== change.name) :
+            machine.fits.map((fit) => fit.size === change.name ? { ...fit, jobs: sampleSlots(machine, change.name, change.processors, change.memory) } : fit),
+        })) };
+      });
+      return { ...previous, pools: nextPools, catalogs: { ...previous.catalogs, [poolId]: catalog }, sizeChanges: { ...previous.sizeChanges, [poolId]: null } };
+    });
+  }
+
   function onReport(example: Example) {
     setState((previous) => {
       const current = previous.pools.find((candidate) => candidate.id === poolId)!;
@@ -124,8 +141,8 @@ export default function App() {
         ...current, report, machines, stale: arrived ? false : current.stale, freshness: arrived ? 'just now' : current.freshness,
         // These check-in examples do not contain fresh App proof. Queue reads are not check-ins.
         app: arrived ? null : current.app,
-        ...(old && { running: null, waiting: null, longestWait: null, typicalWait: null }),
-        ...(example === 'current' && { running: 0, waiting: 0, longestWait: null, typicalWait: null }),
+        ...(old && { answer: null, running: null, waiting: null, longestWait: null, typicalWait: null }),
+        ...(example === 'current' && { answer: 'within-target' as const, running: 0, waiting: 0, longestWait: null, typicalWait: null }),
       };
       const box = previous.mailbox;
       const messages = box.address === 'confirmed' && (started.length || ended.length) ? {
@@ -163,7 +180,9 @@ export default function App() {
         <Route path="/problems" element={<Problems pool={pool} onReport={onReport} onDismiss={(subject) => updatePool((current) => ({ ...current, report: dismissQuestion(current.report, subject) }))} />} />
         <Route path="/messages" element={<Messages pool={pool} pools={pools} box={mailbox} onChange={(box) => setState((previous) => ({ ...previous, mailbox: box }))} />} />
         <Route path="/about" element={<About reset={reset} />} />
-        <Route path="/job-sizes" element={<ComingSoon pool={pool} name="Job sizes" />} />
+        <Route path="/job-sizes" element={<JobSizes key={pool.id} pool={pool} sizes={catalogs[poolId] ?? []} pending={sizeChanges[poolId] ?? null} onRequest={(change) => setState((previous) => ({ ...previous, sizeChanges: { ...previous.sizeChanges, [poolId]: change } }))} onReport={reportSizeChange} />} />
+        <Route path="/organizations" element={<Organizations pool={pool} phase={organizations[poolId] ?? 'idle'} onChange={(phase) => setState((previous) => ({ ...previous, organizations: { ...previous.organizations, [poolId]: phase } }))} />} />
+        <Route path="/try-a-change" element={<Replay key={pool.id} pool={pool} />} />
         <Route path="*" element={<><PageHeader title="Page not found" summary="That page isn’t in the Muster prototype." /><div><Link to="/" className={buttonVariants()}><ArrowLeft aria-hidden="true" />Back to Overview</Link></div></>} />
       </Routes>
     </Frame>

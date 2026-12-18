@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, CircleAlert, Download, ExternalLink, Search, Server, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleAlert, Download, ExternalLink, FlaskConical, Search, Server, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Feedback, MachineState, MemoryBar, MemoryLegend, PageHeader, PoolStrip } from '@/components/common';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHe
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { liveRoom, liveSizes } from '@/board';
-import { sampleUpdate, type Machine, type Pool } from '@/demo';
+import { duration, sampleUpdate, type Machine, type Pool } from '@/demo';
 import { openProblems } from '@/report';
 import { AddMachine } from './add-machine';
 
@@ -102,6 +102,10 @@ export function Machines({ pool, onAdd, onChange }: { pool: Pool; onAdd: (machin
     <>
       <PageHeader title="Machines" summary={pool.stale ? 'Showing the last report from ' + pool.main + '.' : 'The main machine reports ' + ready + ' ready in ' + pool.name + '.'} action={pool.managed && <AddMachine pool={pool} onAdd={onAdd} />} />
       <PoolStrip pool={pool} />
+      <Card className="flex-row flex-wrap items-center justify-between gap-3 rounded-xl p-3.5 shadow-xs sm:px-4">
+        <div className="flex min-w-0 items-start gap-2.5"><FlaskConical aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-good" /><div><h2 className="text-sm font-semibold">{!pool.stale && pool.answer === 'within-target' ? 'The pool reports no overdue jobs' : 'The pool’s answer is not known'}</h2><p className="mt-0.5 text-xs text-muted-foreground">{pool.stale || pool.answer === null ? 'No current answer from ' + pool.main + '.' : pool.longestWait === null ? 'Target: ' + duration(pool.waitTarget) : 'Longest reported wait: ' + duration(pool.longestWait) + ' · Target: ' + duration(pool.waitTarget)}</p></div></div>
+        <Link to="/try-a-change" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Preview a change <ChevronRight aria-hidden="true" /></Link>
+      </Card>
       {updateAvailable && <Card className="flex-row flex-wrap items-center justify-between gap-3 rounded-xl p-3.5 shadow-xs sm:px-4">
         <div className="flex min-w-0 items-start gap-2.5"><Download aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><div><h2 className="text-sm font-semibold">Newer sample release: {sampleUpdate.newer}</h2><p className="mt-0.5 text-xs text-muted-foreground">You run the update on your machines. Nothing starts from here.</p></div></div>
         <a href="https://github.com/swenor-consulting/muster/blob/main/README.md#upgrade-a-joined-pool" target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Update instructions <ExternalLink aria-hidden="true" /></a>

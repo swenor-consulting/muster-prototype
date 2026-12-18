@@ -10,6 +10,10 @@ sending email. **Jobs now**, **History**, and **Live view** show distinct sample
 pictures, including what happens when the main machine stops answering.
 Open a machine to preview Pause and Resume, or use **View removal steps**
 to try removal and see why a pending removal holds Add New Machine.
+**Machines → Preview a change** compares seven sample days without changing
+the pool. **Job sizes** shows workflow values and sample size changes.
+**Settings → Manage organizations** previews confirming a second GitHub
+organization on the main machine without contacting GitHub.
 **Feedback** opens a public GitHub issue with the screen name filled in.
 
 The prototype does not connect to Hosted Muster, GitHub sign-in or any
@@ -19,8 +23,7 @@ Muster’s README for reference, not for execution. Sample changes stay in
 the tab, and **About this prototype → Start over** resets them.
 
 The [Muster design brief](https://github.com/swenor-consulting/muster/blob/main/docs/design-brief.md)
-is the design of record. Screens that say “Coming in this prototype” are
-not part of the published sample flows yet.
+is the design of record for production and planned behavior.
 
 ## Run locally
 

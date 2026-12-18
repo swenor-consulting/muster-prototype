@@ -39,7 +39,7 @@ function Step({ number, title, status, good = false, children }: { number: numbe
   </Card>;
 }
 
-function Permissions() {
+export function Permissions() {
   return <Sheet>
     <SheetTrigger asChild><Button variant="ghost" size="sm" className="justify-start px-1 text-good"><KeyRound aria-hidden="true" />GitHub App permissions</Button></SheetTrigger>
     <SheetContent className="w-full max-w-[100vw] gap-0 sm:max-w-[29rem]">
@@ -55,7 +55,7 @@ function Permissions() {
           </div>)}
         </dl>
         <p className="text-xs leading-relaxed text-muted-foreground">For this sample organization, Contents access is not requested. The App’s private key stays on the main machine.</p>
-        <p className="text-xs leading-relaxed text-muted-foreground">Muster does not ask you to paste your GitHub password, tokens or App private key.</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">The Hosted site never asks you to paste a key, token, password, code or address shown by a command or browser.</p>
       </div>
       <div className="border-t p-4"><Feedback screen="GitHub App permissions" /></div>
     </SheetContent>

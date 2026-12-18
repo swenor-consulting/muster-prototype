@@ -138,6 +138,12 @@ export function SetupFlow({ mode, machine, poolName, state, onState, onComplete 
           <div>
             <h2 id="sample-command-heading" className="font-semibold">1. Copy the sample command</h2>
             <p className="mt-1 text-xs text-muted-foreground">In Muster, you paste one command on the new machine.</p>
+            <details className="mt-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+              <summary className="cursor-pointer font-medium text-foreground">What this machine needs</summary>
+              <p className="mt-2">Ubuntu 24.04 LTS or newer, administrator access, and a directory only you can write to.</p>
+              <p className="mt-1.5">{mode === 'first' ? 'For first GitHub App setup, use a physical machine or a virtual machine with hardware virtualization.' : 'Use a hostname no longer than 63 characters. No existing Kubernetes installation.'}</p>
+              <a className="mt-1.5 inline-block font-medium text-good underline underline-offset-2" href={'https://github.com/swenor-consulting/muster/blob/main/README.md#' + (mode === 'first' ? 'add-a-main-machine-from-muster-hosted' : 'worker-prerequisites')} target="_blank" rel="noreferrer">Read the full prerequisites</a>
+            </details>
           </div>
           <div className="space-y-3 rounded-xl border bg-card p-3.5">
             <div className="flex items-center justify-between gap-2">

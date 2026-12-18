@@ -30,7 +30,7 @@ export function Settings({ pool, onRename, onAppReport }: { pool: Pool; onRename
           {identity ? <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-sm font-semibold">{identity.name}</p><p className="mt-0.5 text-xs text-muted-foreground">{identity.organization}</p></div><Badge variant="outline" className="bg-accent text-good">Installation verified</Badge></div>
             : <p className="text-sm text-muted-foreground">The main machine hasn’t provided current proof of an installation. An App may still be installed.</p>}
           {pool.managed && !pool.stale && <div className="flex flex-wrap gap-2">
-            {!identity && <Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to="/first-visit">Preview App setup <ArrowRight aria-hidden="true" /></Link>}
+            {identity ? <Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to="/organizations">Manage organizations <ArrowRight aria-hidden="true" /></Link> : <Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to="/first-visit">Preview App setup <ArrowRight aria-hidden="true" /></Link>}
             <Button size="sm" variant="ghost" onClick={() => onAppReport(!identity)}>{identity ? 'Preview a report without proof' : 'Preview a verified report'}</Button>
           </div>}
         </div>
@@ -49,6 +49,7 @@ export function Settings({ pool, onRename, onAppReport }: { pool: Pool; onRename
       {pool.managed && <Card className="gap-4 rounded-xl p-4 shadow-xs sm:p-5">
         <div className="flex items-start gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-good"><Server aria-hidden="true" className="size-5" /></span><div><h2 className="font-semibold">Remove this pool</h2><p className="mt-1 text-sm text-muted-foreground">Remove the other machines first, then the main machine.</p></div></div>
         <div className="border-t pt-4"><Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to="/removal">View removal steps <ArrowRight aria-hidden="true" /></Link></div>
+        <details className="border-t pt-3 text-sm"><summary className="cursor-pointer font-medium">What if the Hosted account is removed?</summary><p className="mt-2 text-xs text-muted-foreground">Hosted deactivates the account and removes its pools’ private network settings. Existing access can last until the machines next check in. Muster stays on the machines and the GitHub Apps stay in GitHub.</p></details>
       </Card>}
     </div>
   </>;

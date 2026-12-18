@@ -36,6 +36,7 @@ export type Pool = {
   longestWait: number | null;
   typicalWait: number | null;
   waitTarget: number;
+  answer: 'within-target' | null;
   report: Report;
   app: { name: string; organization: string } | null;
   finished: FinishedJob[];
@@ -53,7 +54,7 @@ export const sampleUpdate = { older: 'v0.8.2', newer: 'v0.9.0' };
 export const initialPools: Pool[] = [
   {
     id: 'oak', name: 'Oak', managed: true, main: 'oak-01', freshness: '4 s ago', stale: false,
-    running: 7, waiting: 2, longestWait: 130, typicalWait: 38, waitTarget: 300, report: initialReport('oak'), app: sampleApp, removals: [], removed: [],
+    running: 7, waiting: 2, longestWait: 130, typicalWait: 38, waitTarget: 300, answer: 'within-target', report: initialReport('oak'), app: sampleApp, removals: [], removed: [],
     machines: [
       { id: 'oak-01', name: 'oak-01', state: 'Ready', processors: 12, memory: { inUse: 20, held: 25, total: 32 }, jobs: 3, version: 'v0.9.0', fits: sizesThatFit(6, 2, 0) },
       { id: 'cedar-02', name: 'cedar-02', state: 'Ready', processors: 8, memory: { inUse: 16, held: 25, total: 32 }, jobs: 3, version: 'v0.9.0', fits: sizesThatFit(4, 2, null) },
@@ -68,7 +69,7 @@ export const initialPools: Pool[] = [
   },
   {
     id: 'studio', name: 'Studio', managed: false, main: 'studio-01', freshness: '2 h ago', stale: true,
-    running: null, waiting: null, longestWait: null, typicalWait: null, waitTarget: 300, report: initialReport('studio'), app: null, removals: [], removed: [],
+    running: null, waiting: null, longestWait: null, typicalWait: null, waitTarget: 300, answer: null, report: initialReport('studio'), app: null, removals: [], removed: [],
     machines: [{ id: 'studio-01', name: 'studio-01', state: 'Ready', processors: 8, memory: null, jobs: null, version: 'v0.8.2', fits: [] }],
     finished: [],
   },
