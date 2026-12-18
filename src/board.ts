@@ -1,7 +1,7 @@
 import type { Pool } from '@/demo';
 
 export type Picture = 'current' | 'stale' | 'unavailable';
-export const pictureNames: Record<Picture, string> = { current: 'Current sample', stale: 'Main machine stopped checking in', unavailable: 'Read did not return' };
+export const pictureNames: Record<Picture, string> = { current: 'Current sample', stale: 'Main machine stopped checking in', unavailable: 'Read did not return · no earlier picture' };
 export const githubPrice = { rate: 0.006, url: 'https://docs.github.com/en/billing/reference/actions-runner-pricing' };
 export const exampleWorkflow = 'https://github.com/swenor-consulting/muster-prototype/blob/529b65919538254d54dc42d4ee2ddae30e9a5760/.github/workflows/ci.yml';
 

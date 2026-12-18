@@ -17,7 +17,7 @@ test('Jobs now preserves unnamed waits and applies the answer clock to recent fi
   const finished = page.getByRole('table', { name: 'Jobs the pool saw finish' });
   await expect(finished.getByRole('row', { name: /Validate prototype/ })).toBeVisible();
   await expect(finished.getByRole('row', { name: /Build image/ })).toHaveCount(0);
-  await picture(page, 'Read did not return');
+  await picture(page, 'Read did not return · no earlier picture');
   await expect(page.getByText('These details are not known.', { exact: false })).toBeVisible();
   await expect(finished).toHaveCount(0);
   await checkWords(page);
@@ -30,6 +30,9 @@ test('History uses recorded file provenance and compares both cost directions', 
   await expect(finished.getByRole('row', { name: /Browser tests/ }).getByRole('link')).toHaveCount(0);
   await expect(page.getByText('4,026')).toBeVisible();
   await expect(page.getByText('Public rate')).toHaveCount(0);
+  const review = page.getByText('Validate prototype · review a 6 GB memory limit');
+  await expect(review).toBeVisible();
+  await expect(page.getByText('For review only. Samples can miss spikes, so there’s no suggested workflow change.')).toBeVisible();
   const price = page.getByLabel('Monthly price per machine (USD)');
   await price.fill('5');
   await page.getByRole('button', { name: 'Show comparison' }).click();
@@ -38,8 +41,9 @@ test('History uses recorded file provenance and compares both cost directions', 
   await page.getByRole('button', { name: 'Update price' }).click();
   await expect(page.getByText('$50.51 less at GitHub')).toBeVisible();
   await expect(page.getByText('$0.006 / min', { exact: false })).toBeVisible();
-  await page.getByRole('link', { name: 'Jobs now', exact: true }).click();
-  await page.getByRole('link', { name: 'History', exact: true }).click();
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  await navigation.getByRole('link', { name: 'Jobs now', exact: true }).click();
+  await navigation.getByRole('link', { name: 'History', exact: true }).click();
   await expect(price).toHaveValue('80');
   await page.getByRole('button', { name: 'Clear price' }).click();
   await expect(page.getByText('less at GitHub', { exact: false })).toHaveCount(0);
@@ -56,7 +60,7 @@ test('Live view stops motion for the last picture and draws nothing without evid
   await expect(page.getByRole('region', { name: 'Pool status' })).toContainText('Last heard from oak-01 at 09:42');
   await expect.poll(runningMotion).toBe(0);
   await expect(page.getByText('Integration tests', { exact: true })).toBeVisible();
-  await picture(page, 'Read did not return');
+  await picture(page, 'Read did not return · no earlier picture');
   await expect(page.getByText('Integration tests', { exact: true })).toHaveCount(0);
   await expect(page.getByText('No jobs or machine activity are drawn.', { exact: false })).toBeVisible();
 });
