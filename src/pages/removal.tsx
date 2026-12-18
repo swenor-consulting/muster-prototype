@@ -11,17 +11,25 @@ const readme = 'https://github.com/swenor-consulting/muster/blob/main/README.md'
 const offboarding = readme + '#add-a-main-machine-from-muster-hosted';
 type Kind = 'main' | 'reachable' | 'unreachable';
 
+function LocalCleanup() {
+  return <>run <code>sudo /var/lib/muster-machine-add/muster leave --local-cleanup</code> on the worker. Coordinated leave is not available for Hosted-added workers. If local cleanup reports remaining runtime processes, reboot with the old agent disabled and retry local cleanup.</>;
+}
+
 function ReadmeSteps({ kind }: { kind: Kind }) {
   return <Card className="min-w-0 gap-4 rounded-xl p-4 shadow-xs sm:p-5">
     <div><h2 className="font-semibold">README’s steps</h2><p className="mt-1 text-xs text-muted-foreground">The site can’t verify steps you run on a machine. Don’t run these from the prototype.</p></div>
     <div data-readme className="space-y-3 border-t pt-4 text-sm">
       {kind === 'main' ? <p><strong>Main machine:</strong> save any changes to the generated pool file, then run <code>uninstall</code> with sudo from the verified build currently serving the pool. Run <code>sudo /var/lib/muster-machine-add/muster uninstall</code> only if you have not upgraded since setup. Uninstall the main machine before removing it in <strong>Your machines</strong> or rebooting it during offboarding.</p>
-        : kind === 'unreachable' ? <p><strong>Unreachable worker or incomplete setup:</strong> use <strong>Remove machine</strong> in <strong>Your machines</strong>. If the machine becomes reachable before removal, drain it first if it has joined the pool. If a lost worker's runner Pods are stuck terminating, verify the host is powered off and follow the <a href={readme + '#remove-an-unreachable-worker'} target="_blank" rel="noreferrer" className="text-good underline underline-offset-2">non-graceful shutdown steps</a> before retrying <strong>Remove machine</strong>. Before reusing a forgotten worker, stop and disable its old agent and run the local cleanup above.</p>
+        : kind === 'unreachable' ? <>
+          <div className="rounded-lg border bg-muted/50 p-3"><h3 className="mb-1 text-xs font-semibold">Local cleanup excerpt</h3><p><LocalCleanup /></p></div>
+          <p><strong>Unreachable worker or incomplete setup:</strong> use <strong>Remove machine</strong> in <strong>Your machines</strong>. If the machine becomes reachable before removal, drain it first if it has joined the pool. If a lost worker's runner Pods are stuck terminating, verify the host is powered off and follow the <a href={readme + '#remove-an-unreachable-worker'} target="_blank" rel="noreferrer" className="text-good underline underline-offset-2">non-graceful shutdown steps</a> before retrying <strong>Remove machine</strong>. Before reusing a forgotten worker, stop and disable its old agent and run the local cleanup above.</p>
+        </>
         : <>
           <p><strong>Reachable Hosted worker:</strong> on the main machine, run <code>withdraw --node NODE</code> with sudo from the verified build currently serving the pool. If the main machine has not been upgraded since setup, run <code>sudo /var/lib/muster-machine-add/muster withdraw --node NODE</code>. Use the exact Kubernetes Node name. Keep the worker agent running while its jobs finish. On the main machine, wait until this shows no unfinished runner pods:</p>
           <pre className="overflow-auto rounded-lg bg-muted p-3 text-xs" tabIndex={0}><code>{'sudo k3s kubectl get pods -A -l app.kubernetes.io/component=runner \\\n  --field-selector spec.nodeName=NODE,status.phase!=Succeeded,status.phase!=Failed'}</code></pre>
-          <p>Stop and disable the worker agent with <code>sudo systemctl disable --now k3s-agent.service</code>. Use <strong>Remove machine</strong> in <strong>Your machines</strong>, then run <code>sudo /var/lib/muster-machine-add/muster leave --local-cleanup</code> on the worker. Coordinated leave is not available for Hosted-added workers. If local cleanup reports remaining runtime processes, reboot with the old agent disabled and retry local cleanup.</p>
+          <p>Stop and disable the worker agent with <code>sudo systemctl disable --now k3s-agent.service</code>. Use <strong>Remove machine</strong> in <strong>Your machines</strong>, then <LocalCleanup /></p>
         </>}
+      <p className="border-t pt-3">If removal is pending, bring every other machine in that pool online and retry. If another machine is permanently lost, remove it too, then retry the original removal once the lost machine's Node is gone. An unverified offline machine still in the pool cannot count as confirmation.</p>
     </div>
     <a className={buttonVariants({ variant: 'outline', size: 'sm' }) + ' self-start'} href={offboarding} target="_blank" rel="noreferrer">Read the full README procedure <ArrowRight aria-hidden="true" /></a>
   </Card>;
@@ -62,7 +70,7 @@ export function Removal({ pool, machineId, onRequest, onCleared, onFinish, onCan
       {pool.managed && <ReadmeSteps kind={kind} />}
     </div> : <Card className="gap-0 divide-y rounded-xl py-0 shadow-xs">
       <h2 className="p-4 font-semibold">Your machines</h2>
-      {pool.removed.map((name) => <p key={name} className="flex items-center gap-2 px-4 py-3 text-sm"><Check aria-hidden="true" className="size-4 text-good" />{name} · site removal finished</p>)}
+      {pool.removed.map(({ id, name }) => <div key={id} className="px-4 py-3 text-sm"><p className="flex items-center gap-2"><Check aria-hidden="true" className="size-4 text-good" />{name} · site removal finished</p>{id !== pool.main && <p className="mt-1 pl-6 text-xs text-muted-foreground">Existing private network access can last until the machines next check in.</p>}</div>)}
       {[...pool.machines].sort((a, b) => Number(a.id === pool.main) - Number(b.id === pool.main)).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"><span>{item.name}{item.id === pool.main && ' · Main machine'}</span><Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to={'/removal?machine=' + item.id}>View removal steps</Link></div>)}
     </Card>}
   </>;

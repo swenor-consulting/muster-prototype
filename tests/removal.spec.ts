@@ -59,6 +59,7 @@ test('after-job removal survives navigation but cancellation is permanent', asyn
   await expect(page.getByText('This does not confirm work on the machine.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Preview completed site removal' }).click();
   await expect(page.getByText('cedar-02 · site removal finished')).toBeVisible();
+  await expect(page.getByText('Existing private network access can last until the machines next check in.')).toBeVisible();
   await page.getByRole('link', { name: 'Your machines', exact: true }).click();
   await page.getByRole('button', { name: 'Add New Machine' }).click();
   await expect(add.getByText('What Muster reads')).toBeVisible();
@@ -69,6 +70,7 @@ test('unreachable machines warn about unknown jobs; the main machine has no afte
   await page.goto(path + 'removal?machine=pine-04');
   await expect(page.getByText('No current job list. Any job on this machine is at risk', { exact: false })).toBeVisible();
   await expect(page.getByText('Unreachable worker or incomplete setup:')).toBeVisible();
+  await expect(page.locator('[data-readme]')).toContainText(/leave --local-cleanup.*Unreachable worker or incomplete setup:.*If removal is pending, bring every other machine.*cannot count as confirmation/s);
   await expect(page.getByRole('button', { name: 'Let it finish, then remove' })).toHaveCount(0);
   await expect(page.locator('html').evaluate((element) => element.scrollWidth === element.clientWidth)).resolves.toBe(true);
   await checkWords(page);

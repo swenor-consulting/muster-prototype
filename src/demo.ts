@@ -40,7 +40,7 @@ export type Pool = {
   app: { name: string; organization: string } | null;
   finished: FinishedJob[];
   removal?: Removal;
-  removed: string[];
+  removed: Pick<Machine, 'id' | 'name'>[];
 };
 
 const sizesThatFit = (small: number | null, medium: number | null, docker: number | null) => [

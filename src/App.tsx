@@ -104,7 +104,7 @@ export default function App() {
     updatePool((current) => {
       const request = current.removal;
       if (!request || (request.choice === 'after-job' && !request.needsSiteFinish)) return current;
-      return { ...current, stale: current.stale || request.machineId === current.main, removal: undefined, removed: [...current.removed, request.name], machines: current.machines.filter((item) => item.id !== request.machineId) };
+      return { ...current, stale: current.stale || request.machineId === current.main, removal: undefined, removed: [...current.removed, { id: request.machineId, name: request.name }], machines: current.machines.filter((item) => item.id !== request.machineId) };
     });
     navigate('/removal');
   }
