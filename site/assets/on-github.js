@@ -2,9 +2,9 @@
    GitHub's pages it plays: ?for=first or ?for=org2 (create and install an
    App), ?for=file (a workflow file), ?for=search (code search). This script
    shows the matching blocks and fills in the names. The buttons that finish
-   are plain addresses in the page; the only data-set is the first visit's
-   return, offered while the first visit waits at GitHub for the attempt this
-   page was opened for (?try=). Nothing here reaches GitHub. */
+   are plain addresses in the page. The one thing written here is the first
+   visit's return, and only while the first visit waits at GitHub for the
+   attempt this page was opened for (?try=). Nothing here reaches GitHub. */
 (function () {
   'use strict';
 
@@ -66,9 +66,19 @@
      page's. An attempt that ended, or a later one, is not this page's to
      answer. */
   var mark = param('try', '');
+  function waits() {
+    return !!mark && Proto.get('first') === 'at-github' && Proto.get('firstTry') === mark;
+  }
   Proto.onChange(function () {
-    var waits = !!mark && Proto.get('first') === 'at-github' && Proto.get('firstTry') === mark;
-    document.getElementById('gh-return').hidden = !waits;
-    document.getElementById('gh-no-return').hidden = waits;
+    var mine = waits();
+    document.getElementById('gh-return').hidden = !mine;
+    document.getElementById('gh-no-return').hidden = mine;
+  });
+  /* The return is written only if the record as it is stored at the click
+     still waits for this page's attempt: another tab may have ended the
+     attempt or begun a later one since this page was last drawn. */
+  document.querySelector('#gh-return a').addEventListener('click', function () {
+    Proto.sync();
+    if (waits()) { Proto.set('first', 'github-back'); }
   });
 }());

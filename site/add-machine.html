@@ -117,7 +117,7 @@
 
     <div class="proto" data-proto data-in="command gate">
       <span class="proto-tag">Prototype control</span>
-      <span data-in="command" data-hide-if="removed.birch">See the gate between adding and removing: <button type="button" class="btn small" data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now; elmStop=">Pretend the removal of birch was started and not finished</button></span>
+      <span data-in="command" data-hide-if="removed.birch">See the gate between adding and removing: <button type="button" class="btn small" data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now; resume.birch=; elmStop=">Pretend the removal of birch was started and not finished</button></span>
       <span data-in="command" data-show-if="removed.birch">The gate between adding and removing shows here while the removal of a machine of oak is started and not finished.</span>
       <span data-in="gate">The gate is on for oak. Choose "New pool" above to see that another pool still gets a command, or <button type="button" class="btn small" data-gate-done>Pretend that removal is finished</button></span>
     </div>
@@ -126,8 +126,9 @@
     </div>
     <div class="proto" data-proto data-in="setup">
       <span class="proto-tag">Prototype control</span> The gate between adding and removing shows before a command is made:
-      <button type="button" class="btn small" data-hide-if="removed.birch|removing.elm" data-start-again data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now">Start this page again with the removal of birch not finished</button>
+      <button type="button" class="btn small" data-hide-if="removed.birch|removing.birch|removing.elm" data-start-again data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now; resume.birch=">Start this page again with the removal of birch not finished</button>
       <span data-show-if="removed.birch,!removing.elm">birch is no longer in this pool, so this page has no unfinished removal to show it with.</span>
+      <span data-show-if="removing.birch,!removing.elm">the removal of birch is not finished as it is, so "Start this page again" below shows the gate.</span>
       <span data-show-if="removing.elm">the removal of elm is not finished, so this page starts again only once that removal is finished or taken back on its own screen.</span>
     </div>
   </section>

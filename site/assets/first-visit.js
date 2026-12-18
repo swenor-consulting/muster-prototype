@@ -14,7 +14,12 @@
   var again = document.getElementById('fv-again');
   var made = 0;
 
-  function standIn(mark) { return 'on-github.html?for=first&try=' + mark; }
+  function standIn(mark) { return 'on-github.html?for=first&try=' + encodeURIComponent(mark); }
+  /* A mark no other attempt has, whenever and in whichever tab it began. */
+  function newMark() {
+    var parts = crypto.getRandomValues(new Uint32Array(2));
+    return parts[0].toString(36) + parts[1].toString(36);
+  }
 
   function showSteps() {
     var first = String(Proto.get('first', ''));
@@ -38,7 +43,7 @@
      that ended cannot bring GitHub's return to a later one. The address is set
      before the browser follows it. */
   connect.addEventListener('click', function () {
-    var mark = Date.now().toString(36);
+    var mark = newMark();
     Proto.set('firstTry', mark);
     Proto.set('first', 'at-github');
     connect.setAttribute('href', standIn(mark));

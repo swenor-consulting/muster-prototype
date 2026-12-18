@@ -377,6 +377,8 @@
 
   window.Proto = {
     get: get, set: set, reset: reset, apply: apply, holds: holds, poolName: poolName, machineGone: machineGone,
+    /* read the kept record as it is stored now, and draw it */
+    sync: function () { refresh(); apply(); },
     onChange: function (fn) { listeners.push(fn); fn(); },
     feedbackUrl: feedbackUrl
   };
