@@ -69,7 +69,7 @@ export function Machines({ pool, onAdd }: { pool: Pool; onAdd: (machine: Machine
   const visible = pool.machines.filter((machine) => machine.name.toLowerCase().includes(normalized) && (filter === filters[0] || machine.state === filter));
   return (
     <>
-      <PageHeader title="Machines" summary={pool.stale ? 'Showing the last report from ' + pool.main + '.' : ready === 1 ? '1 machine is ready to take jobs in ' + pool.name + '.' : ready + ' machines are ready to take jobs in ' + pool.name + '.'} action={pool.managed && <AddMachine pool={pool} onAdd={onAdd} />} />
+      <PageHeader title="Machines" summary={pool.stale ? 'Showing the last report from ' + pool.main + '.' : 'The main machine reports ' + ready + ' ready in ' + pool.name + '.'} action={pool.managed && <AddMachine pool={pool} onAdd={onAdd} />} />
       <PoolStrip pool={pool} />
       <Card className="min-w-0 gap-0 overflow-hidden rounded-xl py-0 shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5 p-3.5 sm:px-4">

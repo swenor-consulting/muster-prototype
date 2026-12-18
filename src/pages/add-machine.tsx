@@ -11,7 +11,7 @@ import { nextSampleMachine, type Machine, type Pool } from '@/demo';
 import { cn } from '@/lib/utils';
 
 const validity = 15 * 60 * 1000;
-const steps = ['Command used', 'Checked the machine', 'Joined the private network', 'Installed what jobs need', 'Confirmed by the main machine', 'Ready reported'];
+const steps = ['Command used', 'Checked the machine', 'Joined the private network', 'Installed what jobs need', 'Started reporting to the main machine', 'Pool confirmed the machine'];
 const stepTime = [370, 590, 750, 950, 690, 500];
 
 type SetupProps = { pool: Pool; onAdd: (machine: Machine) => void };
@@ -91,7 +91,16 @@ function SetupFlow({ pool, onAdd }: SetupProps) {
   const headline = phase === 'done' ? 'Machine added' : phase === 'playing' ? 'Setting up ' + machine.name : phase === 'firewall' ? 'The firewall is off' : 'Waiting for the new machine';
   const canPlay = remaining > 0;
   return (
-    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-5 pb-6 sm:px-6 sm:pt-6">
+    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pt-5 pb-6 sm:px-6 sm:pt-6">
+      {showingCommand && <section aria-labelledby="read-notice-heading" className="rounded-xl border bg-card px-3.5 py-3 text-xs leading-relaxed sm:px-4">
+        <h2 id="read-notice-heading" className="font-semibold">What Muster reads</h2>
+        <p className="mt-1 text-muted-foreground">Muster can read this while you’re signed in with the pool page visible, if the owner allowed those reads and the pool verified its GitHub App installation:</p>
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-muted-foreground">
+          <li>Repository, workflow and job names for finished and running jobs.</li>
+          <li>How long jobs waited: each job, all jobs together and by job size.</li>
+          <li>Repository, job name, branch and pull request number for jobs waiting at GitHub.</li>
+        </ul>
+      </section>}
       {showingCommand ? (
         <section aria-labelledby="sample-command-heading" className="space-y-3">
           <div>
@@ -116,10 +125,10 @@ function SetupFlow({ pool, onAdd }: SetupProps) {
             </span>
           </div>
           <Popover>
-            <PopoverTrigger asChild><Button variant="ghost" size="sm" className="h-auto whitespace-normal justify-start py-2 px-1 text-left text-xs text-good"><CircleHelp aria-hidden="true" /> Machine requirements and what Muster reads</Button></PopoverTrigger>
-            <PopoverContent align="start" className="w-[min(22rem,calc(100vw-2.5rem))] space-y-3 text-xs leading-relaxed">
-              <div><h3 className="font-semibold">Machine requirements</h3><p className="mt-1 text-muted-foreground">Ubuntu 24.04 or newer, the firewall on, and a name up to 63 characters. Use a directory only you can write to.</p></div>
-              <div><h3 className="font-semibold">What Muster reads</h3><p className="mt-1 text-muted-foreground">While you are signed in, the site can read job names and wait times from the pool’s main machine. Adding to an existing pool does not change those reads.</p></div>
+            <PopoverTrigger asChild><Button variant="ghost" size="sm" className="h-auto whitespace-normal justify-start py-2 px-1 text-left text-xs text-good"><CircleHelp aria-hidden="true" /> Machine requirements</Button></PopoverTrigger>
+            <PopoverContent align="start" className="w-[min(22rem,calc(100vw-2.5rem))] text-xs leading-relaxed">
+              <h3 className="font-semibold">Machine requirements</h3>
+              <p className="mt-1 text-muted-foreground">Ubuntu 24.04 or newer, the firewall on, and a name up to 63 characters. Use a directory only you can write to.</p>
             </PopoverContent>
           </Popover>
         </section>
@@ -135,7 +144,7 @@ function SetupFlow({ pool, onAdd }: SetupProps) {
               <h3 ref={report} tabIndex={-1} className="leading-5 font-semibold focus:outline-none">{headline}</h3>
               {phase === 'waiting' && <p className="mt-0.5 text-xs text-muted-foreground">The sample command won’t run anything.</p>}
               {phase === 'firewall' && <p className="mt-0.5 text-xs text-muted-foreground">The command is unused. Turn on the firewall before trying again.</p>}
-              {phase === 'done' && <p className="mt-0.5 text-xs text-muted-foreground">{machine.name} is ready in the {pool.name} sample pool.</p>}
+              {phase === 'done' && <p className="mt-0.5 text-xs text-muted-foreground">The main machine reported {machine.name} in {pool.name}.</p>}
               {showingCommand && <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 <Button size="sm" onClick={simulate} disabled={!canPlay}><Play aria-hidden="true" />{phase === 'firewall' ? 'Retry sample setup' : 'Preview setup'}</Button>
                 {phase === 'waiting' && <DropdownMenu>

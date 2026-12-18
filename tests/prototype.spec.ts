@@ -86,7 +86,20 @@ test('machine search, state filter, details and pool switch preserve context', a
   await expect(page.getByText('No recent report from your main machine')).toBeVisible();
 });
 
-test('copy, recovery and reported-ready setup work without contacting a machine', async ({ page, context }) => {
+test('the setup command is preceded by the complete read notice', async ({ page }) => {
+  await page.goto(root);
+  await page.getByRole('button', { name: 'Add New Machine' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Add New Machine' });
+  const notice = drawer.getByRole('region', { name: 'What Muster reads' });
+  await expect(notice.getByText(/allowed those reads and the pool verified its GitHub App installation/)).toBeVisible();
+  await expect(notice.getByText(/Repository, workflow and job names for finished and running jobs/)).toBeVisible();
+  await expect(notice.getByText(/each job, all jobs together and by job size/)).toBeVisible();
+  await expect(notice.getByText(/Repository, job name, branch and pull request number for jobs waiting at GitHub/)).toBeVisible();
+  expect(await notice.evaluate((disclosure) => Boolean(disclosure.compareDocumentPosition(disclosure.ownerDocument.querySelector('[role=dialog] pre')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await checkWords(page);
+});
+
+test('copy, recovery and reported admission do not depend on room for jobs', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(root);
   await page.getByRole('button', { name: 'Add New Machine' }).click();
@@ -99,7 +112,7 @@ test('copy, recovery and reported-ready setup work without contacting a machine'
   await expect(drawer.getByText('Waiting for the new machine')).toBeVisible();
   await drawer.getByRole('button', { name: 'Make a new command' }).click();
   await expect(code).not.toHaveText(first);
-  await drawer.getByRole('button', { name: /Machine requirements/ }).click();
+  await drawer.getByRole('button', { name: /^Machine requirements/ }).click();
   await expect(page.getByText(/Ubuntu 24\.04 or newer/)).toBeVisible();
   await page.keyboard.press('Escape');
   await drawer.getByRole('button', { name: 'More examples' }).click();
@@ -109,11 +122,13 @@ test('copy, recovery and reported-ready setup work without contacting a machine'
   await drawer.getByRole('button', { name: 'Retry sample setup' }).click();
   await expect(drawer.getByText('In progress', { exact: true })).toBeVisible();
   await expect(drawer.getByRole('heading', { name: 'Machine added' })).toBeVisible();
-  await expect(drawer.getByText('elm-05 is ready in the Oak sample pool.')).toBeVisible();
+  await expect(drawer.getByText('The main machine reported elm-05 in Oak.')).toBeVisible();
+  await expect(drawer.getByText(/\bready\b/i)).toHaveCount(0);
   await checkWords(page);
   await drawer.getByRole('link', { name: 'View machines' }).click();
   await expect(screenHeading(page, 'Machines')).toBeVisible();
-  await expect(page.getByRole('button', { name: /elm-05/ })).toBeVisible();
+  await page.getByRole('button', { name: /elm-05/ }).click();
+  await expect(page.getByRole('dialog', { name: 'elm-05' }).getByText('No room now').first()).toBeVisible();
 });
 
 test('an expired command cannot be copied or used in the sample', async ({ page }) => {

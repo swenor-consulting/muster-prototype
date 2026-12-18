@@ -65,7 +65,7 @@ export const initialPools: Pool[] = [
 
 export function nextSampleMachine(pool: Pool): Machine {
   const name = 'elm-' + String(pool.machines.length + 1).padStart(2, '0');
-  return { id: name, name, state: 'Ready', processors: 8, memory: { inUse: 0, held: 0, total: 32 }, jobs: 0, version: 'v0.9.0', room: sizeRoom(4, 2, null) };
+  return { id: name, name, state: 'Ready', processors: 2, memory: { inUse: 0, held: 0, total: 2 }, jobs: 0, version: 'v0.9.0', room: sizeRoom(0, 0, 0) };
 }
 
 export function duration(seconds: number) {
