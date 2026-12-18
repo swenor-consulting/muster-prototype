@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { liveRoom, liveSizes } from '@/board';
 import { sampleUpdate, type Machine, type Pool } from '@/demo';
 import { openProblems } from '@/report';
 import { AddMachine } from './add-machine';
@@ -16,7 +17,8 @@ import { AddMachine } from './add-machine';
 const filters = ['All states', 'Ready', 'Offline', 'Paused'] as const;
 
 function MachineDetails({ machine, pool }: { machine: Machine; pool: Pool }) {
-  const memory = machine.memory;
+  const resource = pool.id === 'oak' ? liveRoom.find((sample) => sample.machine === machine.id) : undefined;
+  const memory = resource?.memory ?? machine.memory;
   return (
     <>
       <SheetHeader className="space-y-2 border-b p-5 pr-12 sm:p-6 sm:pr-14">
@@ -37,6 +39,16 @@ function MachineDetails({ machine, pool }: { machine: Machine; pool: Pool }) {
         <section className="space-y-3" aria-label="Memory">
           <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Memory</h3><span className="text-xs text-muted-foreground">{memory ? memory.total + ' GB for jobs' : 'Not measured'}</span></div>
           {memory && <><MemoryBar memory={memory} className="h-2" /><MemoryLegend memory={memory} /></>}
+        </section>
+        <section className="space-y-2.5" aria-label="Room right now">
+          <h3 className="font-semibold">Room right now</h3>
+          {resource ? <>
+            <p className="text-xs text-muted-foreground">{pool.stale ? 'Last picture at 09:42. This is not current.' : 'Sample picture from ' + pool.main + ' · read 4 s ago.'}</p>
+            <dl className="divide-y overflow-hidden rounded-xl border bg-card">{liveSizes.map((size, index) => {
+              const room = resource.slots[index];
+              return <div key={size} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"><dt><code>{size}</code></dt><dd className={room ? 'text-good' : 'text-muted-foreground'}>{room === null ? 'Not known' : room === 0 ? 'No room now' : 'Room for ' + room + (room === 1 ? ' job' : ' jobs')}</dd></div>;
+            })}</dl>
+          </> : <p className="text-xs text-muted-foreground">Room right now is not known for this machine.</p>}
         </section>
         <section className="space-y-2.5" aria-label="Job sizes that fit">
           <h3 className="font-semibold">Job sizes that fit</h3>

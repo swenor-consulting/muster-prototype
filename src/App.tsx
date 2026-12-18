@@ -7,6 +7,9 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { initialPools, sampleApp, type Machine, type Pool } from '@/demo';
 import { createFirstVisit, FirstVisit, FirstVisitAccount, type FirstVisitState } from '@/pages/first-visit';
+import { History } from '@/pages/history';
+import { Jobs } from '@/pages/jobs';
+import { Live } from '@/pages/live';
 import { Machines } from '@/pages/machines';
 import { emptyMailbox, Messages } from '@/pages/messages';
 import { Overview } from '@/pages/overview';
@@ -14,8 +17,7 @@ import { Problems } from '@/pages/problems';
 import { Settings } from '@/pages/settings';
 import { applyExample, dismissQuestion, noFitSize, type Example } from '@/report';
 
-const secondaryScreens = [...primary.slice(2), ...secondary].filter(({ path }) => path !== '/settings' && path !== '/problems');
-const initialState = { pools: initialPools, mailbox: emptyMailbox };
+const initialState = { pools: initialPools, mailbox: emptyMailbox, prices: {} as Record<string, number | null> };
 
 function About({ reset }: { reset: () => void }) {
   return (
@@ -44,7 +46,7 @@ function ComingSoon({ name, pool }: { name: string; pool: Pool }) {
 }
 
 export default function App() {
-  const [{ pools, mailbox }, setState] = useState(initialState);
+  const [{ pools, mailbox, prices }, setState] = useState(initialState);
   const [poolId, setPoolId] = useState(initialPools[0].id);
   const { pathname, search } = useLocation();
   useEffect(() => {
@@ -94,7 +96,7 @@ export default function App() {
         ...box, messages: [...started.map((problem) => ({ poolId, problem, kind: 'started' as const })),
           ...ended.map((problem) => ({ poolId, problem, kind: 'ended' as const })), ...box.messages],
       } : box;
-      return { pools: previous.pools.map((candidate) => candidate.id === poolId ? next : candidate), mailbox: messages };
+      return { ...previous, pools: previous.pools.map((candidate) => candidate.id === poolId ? next : candidate), mailbox: messages };
     });
   }
 
@@ -118,10 +120,13 @@ export default function App() {
         <Route index element={<Overview key={pool.id} pool={pool} onAdd={onAdd} />} />
         <Route path="/machines" element={<Machines key={pool.id} pool={pool} onAdd={onAdd} />} />
         <Route path="/settings" element={<Settings key={pool.id} pool={pool} onRename={(name) => updatePool((current) => ({ ...current, name }))} onAppReport={(present) => updatePool((current) => ({ ...current, app: present ? sampleApp : null }))} />} />
+        <Route path="/jobs" element={<Jobs key={pool.id} pool={pool} />} />
+        <Route path="/history" element={<History key={pool.id} pool={pool} price={prices[poolId] ?? null} onPrice={(price) => setState((previous) => ({ ...previous, prices: { ...previous.prices, [poolId]: price } }))} />} />
+        <Route path="/live" element={<Live key={pool.id} pool={pool} />} />
         <Route path="/problems" element={<Problems pool={pool} onReport={onReport} onDismiss={(subject) => updatePool((current) => ({ ...current, report: dismissQuestion(current.report, subject) }))} />} />
         <Route path="/messages" element={<Messages pool={pool} pools={pools} box={mailbox} onChange={(box) => setState((previous) => ({ ...previous, mailbox: box }))} />} />
         <Route path="/about" element={<About reset={reset} />} />
-        {secondaryScreens.map(({ path, name }) => <Route key={path} path={path} element={<ComingSoon pool={pool} name={name} />} />)}
+        <Route path="/job-sizes" element={<ComingSoon pool={pool} name="Job sizes" />} />
         <Route path="*" element={<><PageHeader title="Page not found" summary="That page isn’t in the Muster prototype." /><div><Link to="/" className={buttonVariants()}><ArrowLeft aria-hidden="true" />Back to Overview</Link></div></>} />
       </Routes>
     </Frame>

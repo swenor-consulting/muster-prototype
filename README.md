@@ -6,8 +6,9 @@ to preview setup. In **Settings → Preview first visit**, try a separate sample
 account from the first machine through the first GitHub Actions job.
 Use **Problems → Preview a report** to see how reporting affects problems,
 and **Settings → Manage messages** to confirm a sample address without
-sending email. **Feedback** opens a public GitHub issue with the screen name
-filled in.
+sending email. **Jobs now**, **History**, and **Live view** show distinct sample
+pictures, including what happens when the main machine stops answering.
+**Feedback** opens a public GitHub issue with the screen name filled in.
 
 The prototype does not connect to Hosted Muster, GitHub sign-in or any
 machine. Names, results and commands are examples. The add command is a
