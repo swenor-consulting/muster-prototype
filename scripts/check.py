@@ -22,6 +22,8 @@ PARTS = range(1, 26)
 
 # What assets/app.js keeps between screens, by the flow that needs it. A screen
 # names its flow in <body data-keeps="...">; every other name is a page's own.
+# app.js itself is not checked here: it gives a kept name only to a screen that
+# names the flow, and its own frame reads state through that same gate.
 KEPT = {
     "machines": re.compile(r"^(?:elm|elmStop|(?:rm|rmHow|removing|removed|paused|resume)\.[\w-]*)$"),
     "first": re.compile(r"^first$"),

@@ -44,8 +44,17 @@
        a removal, with the pause it is made of rm.*, rmHow.*, removing.*,
                                                removed.*, paused.*, resume.*
      Every other name is this page's own: it lasts until the page is left or
-     loaded again, and no other screen sees it. */
-  var KEPT = /^(?:elm|elmStop|first|(?:rm|rmHow|removing|removed|paused|resume)\.[\w-]+)$/;
+     loaded again, and no other screen sees it.
+     Only a screen that names a flow in <body data-keeps> reads or changes
+     what that flow keeps, and that goes for this file's frame as well. On
+     every other screen a kept name is one more name of the page's own, so the
+     screen and its frame show the sample as it starts. */
+  var FLOWS = {
+    machines: /^(?:elm|elmStop|(?:rm|rmHow|removing|removed|paused|resume)\.[\w-]+)$/,
+    first: /^first$/
+  };
+  var flow = FLOWS[document.body.getAttribute('data-keeps')];
+  function kept(name) { return !!flow && flow.test(name); }
 
   /* Every open tab shares the one kept record. A change is made to the record
      as it is stored now, not as this tab read it when it opened, so a tab left
@@ -64,14 +73,14 @@
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode: keep in memory */ }
   }
   function get(name, fallback) {
-    var from = KEPT.test(name) ? state : here;
+    var from = kept(name) ? state : here;
     return Object.prototype.hasOwnProperty.call(from, name) ? from[name] : fallback;
   }
   /* Returns whether the name is one that is kept, so the record needs saving. */
   function put(name, value) {
-    var kept = KEPT.test(name), to = kept ? state : here;
+    var keep = kept(name), to = keep ? state : here;
     if (value === null || value === undefined || value === '') { delete to[name]; } else { to[name] = value; }
-    return kept;
+    return keep;
   }
   function set(name, value) {
     refresh();
@@ -97,7 +106,7 @@
   /* An address can hand a page a value of its own, the way GitHub's return
      address does: github.html?show=org2=returned. Nothing kept is set so. */
   location.search.replace(/[?&]show=([\w.-]+)=([\w-]+)/g, function (all, name, value) {
-    if (!KEPT.test(name)) { here[name] = value; }
+    if (!FLOWS.machines.test(name) && !FLOWS.first.test(name)) { here[name] = value; }
     return all;
   });
   function poolName(id) { return get('poolName.' + id, id); }
@@ -141,7 +150,7 @@
   /* `data-set="a=1; b=@#input; c=+1; d="`: literal, value of a form field,
      increment, or clear. */
   function runSet(spec) {
-    var kept = false;
+    var keep = false;
     refresh();
     spec.split(';').forEach(function (part) {
       var i = part.indexOf('=');
@@ -154,9 +163,9 @@
       } else if (value === '+1') {
         value = Number(get(name, 0)) + 1;
       }
-      kept = put(name, value) || kept;
+      keep = put(name, value) || keep;
     });
-    if (kept) { save(); }
+    if (keep) { save(); }
     apply();
   }
 
@@ -190,14 +199,16 @@
   /* What this screen keeps between screens, said in its own box. */
   var KEEPS = {
     machines: 'Kept between screens: a machine you add, pause or remove. Add a machine, Machines, Your pools, ' +
-      'the removal screens, Account and the problem about a removed machine follow it. The job counts under ' +
-      'the tabs and every other screen show the sample as it starts.',
+      'the removal screens and the problem about a removed machine follow it. Once a pool\'s main machine is ' +
+      'removed, Your pools and Account show the pool as gone, while the bar at the top and the pool\'s own ' +
+      'screens keep showing it. The job counts under the tabs and every other screen show the sample as it starts.',
     first: 'Kept between screens: how far the first visit is, on First visit and the GitHub stand-in.'
   };
 
   function feedbackUrl() {
     var title = 'Feedback: ' + screen;
-    var text = 'Screen: ' + screen + '\nPage: ' + location.href.split('#')[0] +
+    /* the page's file and query only: a local preview's address holds a path on the visitor's disk */
+    var text = 'Screen: ' + screen + '\nPage: site/' + (location.pathname.split('/').pop() || 'index.html') + location.search +
       '\n\nWhat I expected:\n\nWhat I saw instead, or what I would change:\n';
     return 'https://github.com/' + REPO + '/issues/new?labels=feedback&title=' +
       encodeURIComponent(title) + '&body=' + encodeURIComponent(text);
@@ -319,14 +330,19 @@
     if (target.hasAttribute('data-copy')) {
       var source = document.querySelector(target.getAttribute('data-copy'));
       var text = !source ? '' : /^(INPUT|TEXTAREA)$/.test(source.tagName) ? source.value : source.textContent;
-      var done = function () {
+      var say = function (said) {
         var old = target.textContent;
-        target.textContent = 'Copied';
+        target.textContent = said;
         setTimeout(function () { target.textContent = old; }, 1500);
       };
+      /* "Copied" only once the browser says so; otherwise the text is selected for copying by hand */
+      var byHand = function () {
+        if (source && source.select) { source.select(); } else if (source) { getSelection().selectAllChildren(source); }
+        say('Not copied: text selected');
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text.trim()).then(done, done);
-      } else { done(); }
+        navigator.clipboard.writeText(text.trim()).then(function () { say('Copied'); }, byHand);
+      } else { byHand(); }
     }
     if (target.hasAttribute('data-set')) { runSet(target.getAttribute('data-set')); }
   });
@@ -337,6 +353,14 @@
       runSet(form.getAttribute('data-set'));
     }
   });
+
+  /* A page's own state ends when the page is left. Back or Forward can bring
+     a page back as it was left, with what was clicked on it, so it is loaded
+     again; and the browser is asked not to put typed text back in a field. */
+  window.addEventListener('pageshow', function (ev) {
+    if (ev.persisted) { location.reload(); }
+  });
+  all('form, input, textarea, select').forEach(function (n) { n.setAttribute('autocomplete', 'off'); });
 
   /* another tab changed or cleared the record */
   window.addEventListener('storage', function (ev) {

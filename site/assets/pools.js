@@ -1,6 +1,6 @@
 /* Your pools: each card follows the one thing kept between screens, a
-   machine added, paused or removed. Everything else is the sample as it
-   starts. */
+   machine added, paused or removed; a pool whose main machine is removed is
+   gone from the page. Everything else is the sample as it starts. */
 (function () {
   'use strict';
 
@@ -43,9 +43,26 @@
     setText(id + '-names', names.join(' · '));
   }
 
+  /* The sentence the page opens with, and where its one main button adds a
+     machine: to oak while oak is there, else to studio, else to a new pool. */
+  function lead() {
+    var oak = !Proto.get('removed.oak'), studio = !Proto.get('removed.studio-1');
+    var silent = studio && !Proto.get('removed.studio-2');
+    var needs = oak && silent ? 'Both pools need you: oak has a question for you, and studio has a machine that stopped answering.'
+      : oak ? 'One pool needs you: oak has a question for you.' + (studio ? ' studio has no open problem.' : '')
+        : silent ? 'One pool needs you: studio has a machine that stopped answering.'
+          : studio ? 'No pool needs you.' : 'You have no pool. Adding a machine starts one.';
+    var gone = oak && studio ? '' : oak ? ' studio is removed from this site.'
+      : studio ? ' oak is removed from this site.' : ' oak and studio are removed from this site.';
+    setText('pools-lead', needs + gone);
+    document.getElementById('pools-add').setAttribute('href',
+      oak ? 'add-machine.html' : studio ? 'add-machine.html?pool=studio' : 'add-machine.html?pool=new');
+  }
+
   Proto.onChange(function () {
     machineLine('oak');
     machineLine('studio');
+    lead();
     document.getElementById('pool-studio').classList.toggle('strong', !Proto.get('removed.studio-2'));
   });
 })();

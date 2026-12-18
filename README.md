@@ -24,22 +24,30 @@ work out what a pool would do, and it is judged against this contract.
   - Adding a machine: Add a machine, then Machines and Your pools.
   - The first visit: First visit and the GitHub stand-in.
   - A removal, with the pause it is made of: the removal screens, then
-    Machines, Your pools, Account, the Add a machine screen (which gives no
-    command while a removal is unfinished) and the problem about a removed
-    machine.
+    Machines, Your pools, the Add a machine screen (which gives no command
+    while a removal is unfinished) and the problem about a removed machine.
+    Once a pool's main machine is removed, Your pools and Account show the
+    pool as gone; the bar at the top and the pool's own screens (Machines, its
+    other tabs and Add a machine) keep showing it, and the removal screens say
+    so.
 - **Everything else you click belongs to its own screen.** A new pool name, a
   job size, a wait target, a price, a message address, an answered question:
   each lasts until you leave or reload that screen, and no other screen
-  follows it. The job counts under the tabs and every screen outside the three
-  flows show the sample as it starts.
+  follows it. Coming back with the browser's Back button loads the screen
+  again. The job counts under the tabs and every screen outside the three
+  flows, with the bar at its top, show the sample as it starts. One value
+  crosses in an address instead of being kept: the GitHub stand-in's return
+  for a further organization (`github.html?show=org2=returned`).
 - **Timers are described, not simulated.** No command or code on these pages
   runs out and nothing counts down; a time limit is stated in words. The Live
   view plays one fixed loop of sample reports.
 
-Every screen says this in its "About this prototype" box. `scripts/check.py`
-holds the pages to it: only a screen that names its flow
-(`<body data-keeps="machines">` or `<body data-keeps="first">`) may use what is
-kept, and only the Live view's script may move by itself.
+Every screen says this in its "About this prototype" box. Only a screen that
+names its flow (`<body data-keeps="machines">` or `<body data-keeps="first">`)
+is given what is kept: `site/assets/app.js` treats a kept name as the page's
+own everywhere else, the bar at the top included, and `scripts/check.py` fails
+a screen that uses a kept name without naming its flow. Only the Live view's
+script may move by itself.
 
 ## How it is built
 
