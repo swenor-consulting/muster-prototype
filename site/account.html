@@ -98,7 +98,7 @@
             <button class="btn small" type="button" data-set="existing=code">Get another code</button></p>
 
           <h3>2. Run one command on that pool's main machine</h3>
-          <div class="codeline"><code id="acct-command">sudo muster link</code><button class="btn small" type="button" data-copy="#acct-command">Copy</button></div>
+          <div class="codeline" data-real><code>sudo muster link</code></div><p class="real-note" data-proto>From the README; run on your own main machine, not from here. It is a real command, so this prototype gives it no Copy button.</p>
           <p class="small muted">It asks for the code itself. The README, beside this, says how.</p>
 
           <h3>3. The pool sends its first report</h3>
@@ -116,7 +116,7 @@
 
         <div>
           <div class="readme" data-readme>
-            <span class="readme-tag">From the README, under "Link an installed pool to Muster Hosted"</span>
+            <span class="readme-tag">From the README, under "Link an installed pool to Muster Hosted"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
             <p>On the control node, run <code>sudo muster link</code> with the exact serving Muster build. On a pool with an artifact store,
               first read <a href="https://github.com/swenor-consulting/muster#store-enabled-maintenance" target="_blank" rel="noopener">store-enabled maintenance</a>.
               Get a fresh link code from the hosted site. Enter its 26 uppercase letters and digits (<code>A–Z</code>, <code>2–7</code>) at the

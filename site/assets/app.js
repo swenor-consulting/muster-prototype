@@ -207,8 +207,14 @@
 
   function feedbackUrl() {
     var title = 'Feedback: ' + screen;
-    /* the page's file and query only: a local preview's address holds a path on the visitor's disk */
-    var text = 'Screen: ' + screen + '\nPage: site/' + (location.pathname.split('/').pop() || 'index.html') + location.search +
+    /* The page's file and the sample's own parameters only: a local preview's
+       address holds a path on the visitor's disk, and an address can carry
+       anything. */
+    var known = location.search.slice(1).split('&').filter(function (pair) {
+      return /^(?:pool|machine|for|from|show|repo|job|line|size)=[\w.%:+\/=-]{1,80}$/.test(pair);
+    });
+    var text = 'Screen: ' + screen + '\nPage: site/' + (location.pathname.split('/').pop() || 'index.html') +
+      (known.length ? '?' + known.join('&') : '') +
       '\n\nWhat I expected:\n\nWhat I saw instead, or what I would change:\n';
     return 'https://github.com/' + REPO + '/issues/new?labels=feedback&title=' +
       encodeURIComponent(title) + '&body=' + encodeURIComponent(text);
@@ -224,7 +230,7 @@
     again.addEventListener('click', function () { reset(); location.href = 'index.html'; });
     return el('div', { class: 'proto-banner', role: 'note', 'data-proto': '' }, [
       el('strong', { text: 'Prototype: sample data.' }),
-      el('span', { text: ' Nothing here is real, and nothing you click reaches a machine or GitHub.' }),
+      el('span', { text: ' No pool here is real, and nothing you click reaches a machine or GitHub.' }),
       el('span', { class: 'proto-banner-links' }, [
         el('a', { href: 'guide.html', text: 'Guide to every part' }),
         again,
@@ -305,7 +311,9 @@
       ' A click-through for feedback, not a simulation. ' +
       (keeps ? keeps + ' Everything else you click here' : 'What you click here') +
       ' lasts until you leave or reload this screen, and no other screen follows it. Time limits are stated in ' +
-      'words: no command or code here runs out, and nothing counts down.'
+      'words: no command or code here runs out, and nothing counts down. The command that adds a machine and ' +
+      'the codes are made up and work nowhere. Text marked From the README is real Muster: its commands are ' +
+      'for your own machines, and this prototype gives them no Copy button.'
     ]);
   }
 

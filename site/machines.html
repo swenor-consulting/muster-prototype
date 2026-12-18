@@ -89,7 +89,8 @@
           <div class="notice" data-show-if="paused.oak=yes,resume.oak=asked">
             <strong>Resume asked for oak.</strong> Waiting for the pool to report it. Until then oak stays shown as paused.
             <div class="proto" data-proto><span class="proto-tag">Prototype control</span> Pretend the pool reports it:
-              <button class="btn small" type="button" data-set="paused.oak=; resume.oak=">The pool reports oak takes new jobs again</button></div>
+              <button class="btn small" type="button" data-hide-if="removing.oak" data-set="paused.oak=; resume.oak=">The pool reports oak takes new jobs again</button>
+              <button class="btn small" type="button" data-show-if="removing.oak" data-set="paused.oak=; resume.oak=; removing.oak=; rmHow.oak=; rm.oak=cancelled">The pool reports oak takes new jobs again</button></div>
           </div>
         </div>
       </div>
@@ -135,7 +136,8 @@
           <div class="notice" data-show-if="paused.birch=yes,resume.birch=asked">
             <strong>Resume asked for birch.</strong> Waiting for the pool to report it. Until then birch stays shown as paused.
             <div class="proto" data-proto><span class="proto-tag">Prototype control</span> Pretend the pool reports it:
-              <button class="btn small" type="button" data-set="paused.birch=; resume.birch=">The pool reports birch takes new jobs again</button></div>
+              <button class="btn small" type="button" data-hide-if="removing.birch" data-set="paused.birch=; resume.birch=">The pool reports birch takes new jobs again</button>
+              <button class="btn small" type="button" data-show-if="removing.birch" data-set="paused.birch=; resume.birch=; removing.birch=; rmHow.birch=; rm.birch=cancelled">The pool reports birch takes new jobs again</button></div>
           </div>
         </div>
       </div>
@@ -182,7 +184,8 @@
           <div class="notice" data-show-if="paused.cedar=yes,resume.cedar=asked">
             <strong>Resume asked for cedar.</strong> Waiting for the pool to report it. Until then cedar stays shown as paused.
             <div class="proto" data-proto><span class="proto-tag">Prototype control</span> Pretend the pool reports it:
-              <button class="btn small" type="button" data-set="paused.cedar=; resume.cedar=">The pool reports cedar takes new jobs again</button></div>
+              <button class="btn small" type="button" data-hide-if="removing.cedar" data-set="paused.cedar=; resume.cedar=">The pool reports cedar takes new jobs again</button>
+              <button class="btn small" type="button" data-show-if="removing.cedar" data-set="paused.cedar=; resume.cedar=; removing.cedar=; rmHow.cedar=; rm.cedar=cancelled">The pool reports cedar takes new jobs again</button></div>
           </div>
         </div>
       </div>
@@ -228,7 +231,8 @@
           <div class="notice" data-show-if="paused.elm=yes,resume.elm=asked">
             <strong>Resume asked for elm.</strong> Waiting for the pool to report it. Until then elm stays shown as paused.
             <div class="proto" data-proto><span class="proto-tag">Prototype control</span> Pretend the pool reports it:
-              <button class="btn small" type="button" data-set="paused.elm=; resume.elm=">The pool reports elm takes new jobs again</button></div>
+              <button class="btn small" type="button" data-hide-if="removing.elm" data-set="paused.elm=; resume.elm=">The pool reports elm takes new jobs again</button>
+              <button class="btn small" type="button" data-show-if="removing.elm" data-set="paused.elm=; resume.elm=; removing.elm=; rmHow.elm=; rm.elm=cancelled">The pool reports elm takes new jobs again</button></div>
           </div>
         </div>
       </div>

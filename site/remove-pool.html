@@ -186,7 +186,7 @@
       <div data-for="oak">
         <p>What goes is what the README's uninstall on the main machine takes away. About that command the README says:</p>
         <div class="readme" data-readme>
-          <span class="readme-tag">From the README, under "Install on one server"</span>
+          <span class="readme-tag">From the README, under "Install on one server"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
           <p>It removes runner scale sets and their GitHub registrations before removing the controller, Cilium and k3s. It does not delete
             your App, pool file, or private key.</p>
         </div>
@@ -195,7 +195,7 @@
         <p>Taking this pool off the site removes nothing at GitHub: the pool keeps taking jobs for the organization studio-games. If you also
           remove Muster from its machines, the README says:</p>
         <div class="readme" data-readme>
-          <span class="readme-tag">From the README, under "Install on one server"</span>
+          <span class="readme-tag">From the README, under "Install on one server"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
           <p>To remove a store-enabled pool, follow the
             <a href="https://github.com/swenor-consulting/muster#drained-reinstall-of-a-store-enabled-pool" target="_blank" rel="noopener">drained reinstall checklist</a>
             through teardown. Otherwise, stop submitting jobs and let active jobs finish, then run <code>sudo ./muster uninstall</code>. It
@@ -240,7 +240,7 @@
   <!-- The README's steps, quoted once and copied into each machine's entry by remove-pool.js. -->
   <template id="rp-readme-reachable">
     <div class="readme" data-readme>
-      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
       <p><strong>Reachable Hosted worker:</strong> on the main machine, run <code>withdraw --node NODE</code> with sudo from the verified
         build currently serving the pool. If the main machine has not been upgraded since setup, run
         <code>sudo /var/lib/muster-machine-add/muster withdraw --node NODE</code>. Use the exact Kubernetes Node name. Keep the worker agent
@@ -256,7 +256,7 @@
   </template>
   <template id="rp-readme-main">
     <div class="readme" data-readme>
-      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
       <p><strong>Main machine:</strong> save any changes to the generated pool file, then run <code>uninstall</code> with sudo from the
         verified build currently serving the pool. Run <code>sudo /var/lib/muster-machine-add/muster uninstall</code> only if you have not
         upgraded since setup. Uninstall the main machine before removing it in <strong>Your machines</strong> or rebooting it during
@@ -265,7 +265,7 @@
   </template>
   <template id="rp-readme-unreachable">
     <div class="readme" data-readme>
-      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
       <p><strong>Unreachable worker or incomplete setup:</strong> use <strong>Remove machine</strong> in <strong>Your machines</strong>. If
         the machine becomes reachable before removal, drain it first if it has joined the pool. If a lost worker's runner Pods are stuck
         terminating, verify the host is powered off and follow the
@@ -276,7 +276,7 @@
   </template>
   <template id="rp-readme-byhand">
     <div class="readme" data-readme>
-      <span class="readme-tag">From the README, under "Link an installed pool to Muster Hosted"</span>
+      <span class="readme-tag">From the README, under "Link an installed pool to Muster Hosted"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
       <p>After removing other Hosted-added machines on the website, use <code>sudo muster unlink</code> on the control node to remove the
         link and its local key without contacting the hosted service. It disables website-driven App registration and updates the
         dashboard template once to remove the sidecar and waits for the replacement Pod. Check the hosted site separately for a record

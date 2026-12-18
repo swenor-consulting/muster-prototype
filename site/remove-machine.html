@@ -221,7 +221,7 @@
       <p><strong>What still works:</strong> <span data-name="machine">birch</span> stays listed under Machines, and the rest of the pool runs jobs as before.</p>
       <p><strong>One thing to do:</strong> follow the README's sentence below, then try again.</p>
       <div class="readme" data-readme>
-        <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+        <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
         <p>If removal is pending, bring every other machine in that pool online and retry. If another machine is permanently lost, remove
           it too, then retry the original removal once the lost machine's Node is gone. An unverified offline machine still in the pool
           cannot count as confirmation.</p>
@@ -347,7 +347,7 @@
       so it never ticks one. Where they say "Remove machine in Your machines", that is the "Remove machine" button on this page.</p>
 
     <div class="readme" data-readme data-for="oak">
-      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
       <p><strong>Main machine:</strong> save any changes to the generated pool file, then run <code>uninstall</code> with sudo from the
         verified build currently serving the pool. Run <code>sudo /var/lib/muster-machine-add/muster uninstall</code> only if you have not
         upgraded since setup. Uninstall the main machine before removing it in <strong>Your machines</strong> or rebooting it during
@@ -355,7 +355,7 @@
     </div>
 
     <div class="readme" data-readme data-for="studio-2">
-      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
       <p><strong>Unreachable worker or incomplete setup:</strong> use <strong>Remove machine</strong> in <strong>Your machines</strong>. If
         the machine becomes reachable before removal, drain it first if it has joined the pool. If a lost worker's runner Pods are stuck
         terminating, verify the host is powered off and follow the
@@ -366,7 +366,7 @@
     <details data-for="studio-2">
       <summary>"The local cleanup above" is in the README's steps for a machine that can be reached, which come just before these</summary>
       <div class="readme" data-readme>
-        <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+        <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
         <p><strong>Reachable Hosted worker:</strong> on the main machine, run <code>withdraw --node NODE</code> with sudo from the verified
           build currently serving the pool. If the main machine has not been upgraded since setup, run
           <code>sudo /var/lib/muster-machine-add/muster withdraw --node NODE</code>. Use the exact Kubernetes Node name. Keep the worker agent
@@ -382,7 +382,7 @@
     </details>
 
     <div class="readme" data-readme data-for="birch cedar elm">
-      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
       <p><strong>Reachable Hosted worker:</strong> on the main machine, run <code>withdraw --node NODE</code> with sudo from the verified
         build currently serving the pool. If the main machine has not been upgraded since setup, run
         <code>sudo /var/lib/muster-machine-add/muster withdraw --node NODE</code>. Use the exact Kubernetes Node name. Keep the worker agent

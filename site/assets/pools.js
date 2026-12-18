@@ -16,31 +16,25 @@
 
   function machineLine(id) {
     var pool = POOLS[id];
-    var names = [pool.main + ' (main machine)'];
-    var total = 1, ready = 1;
-    var others = pool.others.filter(function (name) { return !Proto.get('removed.' + name); });
+    var names = [pool.main].concat(pool.others.filter(function (name) { return !Proto.get('removed.' + name); }));
     /* elm is in the pool exactly while elm is 6: its removal clears elm. */
-    if (id === 'oak' && String(Proto.get('elm', '')) === '6') { others.push('elm'); }
-    others.forEach(function (name) {
-      var note = '';
-      total += 1;
-      if (pool.silent.indexOf(name) >= 0) {
-        note = ' (not answering)';
-      } else {
-        ready += 1;
-        if (Proto.get('removing.' + name)) {
-          note = ' (removal not finished)';
-        } else if (Proto.get('paused.' + name) === 'yes') {
-          note = ' (paused)';
-        }
-      }
-      names.push(name + note);
+    if (id === 'oak' && String(Proto.get('elm', '')) === '6') { names.push('elm'); }
+    var ready = 0;
+    var said = names.map(function (name) {
+      /* Ready as Machines has it: answering, and not reported as paused. */
+      var silent = pool.silent.indexOf(name) >= 0, paused = Proto.get('paused.' + name) === 'yes';
+      var notes = name === pool.main ? ['main machine'] : [];
+      if (silent) { notes.push('not answering'); }
+      if (paused) { notes.push('paused'); }
+      if (Proto.get('removing.' + name)) { notes.push('removal not finished'); }
+      if (!silent && !paused) { ready += 1; }
+      return name + (notes.length ? ' (' + notes.join(', ') + ')' : '');
     });
-    var count = total === 1 ? '1 machine, ready'
-      : ready === total ? total + ' machines, all ready'
-        : total + ' machines, ' + ready + ' ready';
+    var total = names.length;
+    var count = total === 1 ? '1 machine, ' + (ready ? 'ready' : 'not ready')
+      : total + ' machines, ' + (ready === total ? 'all ready' : ready ? ready + ' ready' : 'none ready');
     setText(id + '-count', count);
-    setText(id + '-names', names.join(' · '));
+    setText(id + '-names', said.join(' · '));
   }
 
   /* The sentence the page opens with, and where its one main button adds a

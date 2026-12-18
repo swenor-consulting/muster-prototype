@@ -37,6 +37,13 @@ OPTIONAL_END = {"p", "li", "dt", "dd", "tr", "td", "th", "thead", "tbody", "tfoo
 # Text inside these is not one of the site's own sentences.
 EXEMPT_TAGS = {"code", "pre", "kbd", "textarea", "script", "style", "title"}
 EXEMPT_ATTRS = {"data-readme", "data-proto"}
+# Copy is offered only for what is made up: the sample command and codes, and
+# the lines for a workflow file. A real Muster command gets no Copy button.
+MADE_UP = re.compile(r"SAMPLEONLY|muster\.example|^runs-on: ")
+# A real command is shown only where it is marked real: in a README quote
+# (data-readme), in a command row marked data-real, or named in a sentence in
+# <code data-real>. A quote and a row say so in a note of their own.
+REAL = re.compile(r"\bsudo \S|\bmuster (?:link|unlink|add|install|uninstall|withdraw|leave)\b")
 
 # Words the design of record never shows on a page (docs/design-brief.md,
 # "Words"). "Runner" stays where it is GitHub's own word.
@@ -56,7 +63,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.path = path
         self.errors: list[str] = []
-        self.stack: list[tuple[str, bool]] = []  # (tag, exempt from the word check)
+        self.stack: list[tuple[str, bool, bool]] = []  # (tag, exempt from the word check, in a quote marked real)
         self.ids: dict[str, int] = {}
         self.refs: list[str] = []
         self.words: list[str] = []
@@ -107,8 +114,9 @@ class Page(HTMLParser):
             self.error_at("img without alt")
         if tag in VOID:
             return
-        exempt = (self.stack[-1][1] if self.stack else False) or tag in EXEMPT_TAGS or bool(EXEMPT_ATTRS & a.keys())
-        self.stack.append((tag, exempt))
+        above = self.stack[-1] if self.stack else ("", False, False)
+        exempt = above[1] or tag in EXEMPT_TAGS or bool(EXEMPT_ATTRS & a.keys())
+        self.stack.append((tag, exempt, above[2] or "data-readme" in a or "data-real" in a))
 
     def handle_endtag(self, tag: str) -> None:
         if tag in VOID:
@@ -124,6 +132,8 @@ class Page(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self.stack and self.stack[-1][0] == "title" and data.strip():
             self.title = True
+        if self.stack and self.stack[-1][0] in ("code", "pre") and not self.stack[-1][2] and REAL.search(data):
+            self.error_at("a real command that is not marked real (data-readme or data-real)")
         if self.stack and self.stack[-1][1]:
             return
         for match in RULED_OUT.finditer(GITHUB_WORDS.sub(" ", data)):
@@ -132,7 +142,7 @@ class Page(HTMLParser):
 
     def finish(self) -> None:
         self.close()
-        left = [t for t, _ in self.stack if t not in OPTIONAL_END]
+        left = [t for t, *_ in self.stack if t not in OPTIONAL_END]
         if left:
             self.errors.append(f"{self.path.name}: never closed: {', '.join(left)}")
         for ok, message in (
@@ -164,10 +174,22 @@ def main() -> int:
     pages: dict[str, Page] = {}
     for path in sorted(SITE.glob("*.html")):
         page = Page(path)
-        page.feed(path.read_text(encoding="utf-8"))
+        html = path.read_text(encoding="utf-8")
+        page.feed(html)
         page.finish()
         pages[path.name] = page
         errors += page.errors + page.words
+        for copied in sorted(set(re.findall(r'data-copy="#([\w-]+)"', html))):
+            source = re.search(rf'id="{copied}"[^>]*>([^<]*)<', html)
+            if not source or not MADE_UP.search(source.group(1).strip()):
+                errors.append(f"{path.name}: Copy on #{copied}: Copy is only for the made-up command, the codes "
+                              "and the lines for a workflow file")
+        for marked, noted in (
+            (r'class="readme-tag"', r'class="readme-tag">[^<]*</span><span class="real-note"'),
+            (r'class="codeline" data-real', r'class="codeline" data-real><code>[^<]*</code></div><p class="real-note"'),
+        ):
+            if len(re.findall(marked, html)) != len(re.findall(noted, html)):
+                errors.append(f"{path.name}: a README quote or a real command row lacks its note that it is real")
     if not pages:
         errors.append("no pages under site/")
 

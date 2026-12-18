@@ -59,8 +59,8 @@
         <h3>Then allow the site to read the lists</h3>
         <p>This lets the site read from the pool, only while you are signed in and have a page of this pool open: the repository, workflow and job names of its finished and running jobs; how long its jobs waited; and the repository, job name, branch and pull request number of a job that waits at GitHub. The site stores none of it.</p>
         <p>On the main machine, studio-1, run this and type <code>yes</code> when it asks:</p>
-        <div class="codeline"><code id="reads-command">sudo muster link --enable-reads</code><button type="button" class="btn small" data-copy="#reads-command">Copy</button></div>
-        <div class="readme" data-readme><span class="readme-tag">From the README</span>
+        <div class="codeline" data-real><code>sudo muster link --enable-reads</code></div><p class="real-note" data-proto>From the README; run on your own main machine, not from here. It is a real command, so this prototype gives it no Copy button.</p>
+        <div class="readme" data-readme><span class="readme-tag">From the README</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
           Upgrading an earlier link does not grant reads, even if you accepted a shorter notice in a development build. To turn reads on for that link, run <code>sudo muster link --enable-reads</code> on the main machine and type <code>yes</code> when prompted. This reconnects the pool to Hosted; finish any GitHub setup before enabling reads.
         </div>
       </li>

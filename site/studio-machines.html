@@ -31,7 +31,7 @@
       <details>
         <summary class="btn">Show the update step and what 0.9.0 adds</summary>
         <div class="readme" data-readme>
-          <span class="readme-tag">From the README, under "Upgrade a joined pool"</span>
+          <span class="readme-tag">From the README, under "Upgrade a joined pool"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
           <p>Keep the old binary and use a new version tag for the new build. Use the same pool settings and install arguments
             throughout. Do not change GitHub repository visibility or App grants during the upgrade window. Run <code>install</code>
             on the control, then run <code>join</code> with the exact target binary on each worker, one at a time:</p>
@@ -46,12 +46,12 @@
           <li>They show once the main machine runs 0.9.0 and you have turned the site's reading of the pool on there:</li>
         </ul>
         <div class="readme" data-readme>
-          <span class="readme-tag">From the README</span>
+          <span class="readme-tag">From the README</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
           <p>Upgrading an earlier link does not grant reads, even if you accepted a shorter notice in a development build. To turn
             reads on for that link, run <code>sudo muster link --enable-reads</code> on the main machine and type <code>yes</code>
             when prompted. This reconnects the pool to Hosted; finish any GitHub setup before enabling reads.</p>
         </div>
-        <div class="codeline"><code id="enable-reads">sudo muster link --enable-reads</code><button class="btn small" type="button" data-copy="#enable-reads">Copy</button></div>
+        <div class="codeline" data-real><code>sudo muster link --enable-reads</code></div><p class="real-note" data-proto>From the README; run on your own main machine, not from here. It is a real command, so this prototype gives it no Copy button.</p>
         <p><strong>What no update adds: Pause.</strong> This pool was installed by hand and brought onto the site later. Such a pool
           reports to the site and takes no request from it, on any version.</p>
       </details>

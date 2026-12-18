@@ -60,19 +60,13 @@
   }
 
   /* "Let it finish, then remove" is carried by the pause request, and Machines
-     can report a pause or a resume as well. Follow what was reported there. */
+     can report the pause as well. Follow what was reported there. (A resume
+     reported on Machines takes the whole removal back there, as
+     'report-resumed' does here.) */
   function follow() {
-    var st = state('rm'), paused = state('paused');
-    if (state('rmHow') !== 'finish' || (st !== 'asked' && st !== 'jobs')) { return false; }
-    if (st === 'asked' && paused === 'yes') {
-      update(named({ rm: 'jobs' }));
-      return true;
-    }
-    if (paused === '') {
-      update(named({ rm: 'cancelled', rmHow: '', resume: '', removing: '' }));
-      return true;
-    }
-    return false;
+    if (state('rmHow') !== 'finish' || state('rm') !== 'asked' || state('paused') !== 'yes') { return false; }
+    update(named({ rm: 'jobs' }));
+    return true;
   }
 
   /* { rm: 'jobs' } becomes { 'rm.birch': 'jobs' } */
@@ -168,11 +162,11 @@
   }
 
   function start(how) {
-    var changes = named({ rmHow: how, removing: '1' });
+    /* asking for a removal takes back a resume asked earlier on Machines */
+    var changes = named({ rmHow: how, removing: '1', resume: '' });
     if (how === 'finish' && state('paused') !== 'yes') {
       changes['rm.' + m] = 'asked';
       changes['paused.' + m] = 'asked';
-      changes['resume.' + m] = '';
     } else {
       changes['rm.' + m] = how === 'finish' ? 'jobs' : 'removal';
     }

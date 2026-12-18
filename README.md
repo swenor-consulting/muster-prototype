@@ -3,10 +3,20 @@
 A clickable prototype of the Hosted Muster interface, published so the Muster
 owner can click through every part and give feedback.
 
-- **Sample data only.** Every name, figure and command on these pages is made
-  up. Nothing here is connected to a real machine, pool, account or GitHub
-  organization, and nothing you click changes anything outside your browser.
-- **No secrets.** The commands shown hold placeholder values that work nowhere.
+- **Sample data only.** Every name, figure and code on these pages is made up,
+  and so is the command that adds a machine. Nothing here is connected to a
+  real machine, pool, account or GitHub organization, and nothing you click
+  changes anything outside your browser.
+- **No secrets.** The command that adds a machine and the codes hold
+  placeholder values that work nowhere.
+- **Muster's own commands are real.** A command on these pages that runs
+  `muster`, such as `sudo muster link`, is the real one from Muster's README,
+  whether it stands in a quote marked "From the README", in a row of its own
+  or in a sentence.
+  The quotes and rows say so, none has a Copy button, and the commands are for
+  your own machines, not for this site. `scripts/check.py` keeps Copy to the
+  made-up command, the codes and the lines for a workflow file, and fails a
+  real command that is not marked as one.
 - **Not the product.** The pages are plain static files. The design they follow
   is the design of record in
   [swenor-consulting/muster](https://github.com/swenor-consulting/muster).
