@@ -118,12 +118,17 @@ test('copy, recovery and reported admission do not depend on room for jobs', asy
   await drawer.getByRole('button', { name: 'More examples' }).click();
   await page.getByRole('menuitem', { name: 'Show a firewall check that stops' }).click();
   await expect(drawer.getByText('The firewall is off')).toBeVisible();
+  await expect(drawer.getByText(/allow your SSH port before turning the firewall on/)).toBeVisible();
+  await expect(drawer.getByRole('link', { name: 'Firewall instructions' })).toHaveAttribute('href', 'https://github.com/swenor-consulting/muster/blob/main/README.md#add-a-main-machine-from-muster-hosted');
   await checkWords(page);
   await drawer.getByRole('button', { name: 'Retry sample setup' }).click();
   await expect(drawer.getByText('In progress', { exact: true })).toBeVisible();
   await expect(drawer.getByRole('heading', { name: 'Machine added' })).toBeVisible();
-  await expect(drawer.getByText('The main machine reported elm-05 in Oak.')).toBeVisible();
-  await expect(drawer.getByText(/\bready\b/i)).toHaveCount(0);
+  await expect(drawer.getByText('elm-05 was added to Oak.')).toBeVisible();
+  const confirmationSteps = drawer.getByRole('list', { name: 'Setup steps' }).getByRole('listitem')
+    .filter({ hasText: /Main machine confirmed|New machine reported it is ready/ });
+  await expect(confirmationSteps).toHaveText([/Main machine confirmed.*Done/s, /New machine reported it is ready.*Done/s]);
+  await expect(drawer.getByText(/ready (?:for jobs|to take jobs)/i)).toHaveCount(0);
   await checkWords(page);
   await drawer.getByRole('link', { name: 'View machines' }).click();
   await expect(screenHeading(page, 'Machines')).toBeVisible();

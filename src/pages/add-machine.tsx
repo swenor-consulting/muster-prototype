@@ -11,7 +11,7 @@ import { nextSampleMachine, type Machine, type Pool } from '@/demo';
 import { cn } from '@/lib/utils';
 
 const validity = 15 * 60 * 1000;
-const steps = ['Command used', 'Checked the machine', 'Joined the private network', 'Installed what jobs need', 'Started reporting to the main machine', 'Pool confirmed the machine'];
+const steps = ['Command used', 'Checked the machine', 'Joined the private network', 'Installed what jobs need', 'Main machine confirmed', 'New machine reported it is ready'];
 const stepTime = [370, 590, 750, 950, 690, 500];
 
 type SetupProps = { pool: Pool; onAdd: (machine: Machine) => void };
@@ -143,8 +143,11 @@ function SetupFlow({ pool, onAdd }: SetupProps) {
             <div className="min-w-0 flex-1">
               <h3 ref={report} tabIndex={-1} className="leading-5 font-semibold focus:outline-none">{headline}</h3>
               {phase === 'waiting' && <p className="mt-0.5 text-xs text-muted-foreground">The sample command won’t run anything.</p>}
-              {phase === 'firewall' && <p className="mt-0.5 text-xs text-muted-foreground">The command is unused. Turn on the firewall before trying again.</p>}
-              {phase === 'done' && <p className="mt-0.5 text-xs text-muted-foreground">The main machine reported {machine.name} in {pool.name}.</p>}
+              {phase === 'firewall' && <div className="mt-1 space-y-1.5 text-xs leading-relaxed text-muted-foreground">
+                <p>The command is unused. If you connect remotely, allow your SSH port before turning the firewall on so you don’t lose access.</p>
+                <a className="font-medium text-good underline underline-offset-2" href="https://github.com/swenor-consulting/muster/blob/main/README.md#add-a-main-machine-from-muster-hosted" target="_blank" rel="noreferrer">Firewall instructions</a>
+              </div>}
+              {phase === 'done' && <p className="mt-0.5 text-xs text-muted-foreground">{machine.name} was added to {pool.name}.</p>}
               {showingCommand && <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 <Button size="sm" onClick={simulate} disabled={!canPlay}><Play aria-hidden="true" />{phase === 'firewall' ? 'Retry sample setup' : 'Preview setup'}</Button>
                 {phase === 'waiting' && <DropdownMenu>
