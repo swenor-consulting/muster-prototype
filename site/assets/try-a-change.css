@@ -1,0 +1,14 @@
+/* Try a change (try-a-change.html). */
+.replay-form fieldset { margin-top: 0; }
+.replay-form .field label { font-weight: 600; }
+.replay-form input[type="radio"] { margin-right: .35rem; }
+.replay-form select:disabled, .replay-form input:disabled { opacity: .5; }
+.replay-result h2 { margin-top: 0; }
+.replay-result table.list tbody th {
+  font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--ink); font-weight: 600;
+  border-bottom: 1px solid #e3e5e1; padding: .5rem .6rem .5rem 0; vertical-align: top;
+}
+.replay-result table.list tbody tr:last-child th { border-bottom: 0; }
+.replay-result td.pending { color: var(--muted); }
+.replay-result td.better { font-weight: 700; }
+#result-sentence.answer { font-size: 1.1rem; }

@@ -1,0 +1,31 @@
+/* Add a machine: page-only styles. */
+[id^="part-"] { scroll-margin-top: 3.5rem; }
+
+/* One of five views is on <body data-v> (add-machine.js). An element with
+   data-in shows only in the views it names. */
+body[data-v="command"] [data-in]:not([data-in~="command"]),
+body[data-v="setup"] [data-in]:not([data-in~="setup"]),
+body[data-v="gate"] [data-in]:not([data-in~="gate"]),
+body[data-v="by-hand"] [data-in]:not([data-in~="by-hand"]),
+body[data-v="new"] [data-in]:not([data-in~="new"]) { display: none !important; }
+
+/* the pool choice */
+.am-choice button.pill { font: inherit; font-size: .9rem; color: inherit; cursor: pointer; padding: .15rem .7rem; }
+.am-choice button.pill[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.am-list { margin: .4rem 0; padding-left: 1.2rem; }
+.am-list li + li { margin-top: .3rem; }
+
+/* the command, and what takes its place when its time has run out */
+.am-ended { display: none; }
+.is-ended .am-ended { display: block; }
+.is-ended .am-live { display: none; }
+.am-script > summary { display: inline; cursor: pointer; text-decoration: underline; list-style: none; }
+.am-script > summary::-webkit-details-marker { display: none; }
+
+/* setup steps: what happened on the left, when it was heard on the right */
+ol.steps > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+#part-2 h2, #part-18 h2 { margin: 0; }
+#part-18 .parts { margin-top: .5rem; }
+#part-2 .codeline { margin: .4rem 0 .2rem; }
+#part-2 .notice { margin-bottom: .4rem; }

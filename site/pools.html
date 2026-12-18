@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Your pools · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/pools.css">
+<script src="assets/app.js" defer></script>
+<script src="assets/pools.js" defer></script>
+</head>
+<body data-screen="Your pools">
+<main>
+  <div class="spread">
+    <h1>Your pools</h1>
+    <a class="btn primary" href="add-machine.html">+ Add New Machine</a>
+  </div>
+  <p class="lead" data-hide-if="nearlyDismissed">Both pools need you: <span data-pool-name="oak">oak</span> has a question for you, and
+    <span data-pool-name="studio">studio</span> has a machine that stopped answering.</p>
+  <p class="lead" data-show-if="nearlyDismissed">One pool needs you: <span data-pool-name="studio">studio</span> has a machine that stopped
+    answering. <span data-pool-name="oak">oak</span> has no open problem.</p>
+  <p class="small muted">A pool is a set of your machines that share jobs.</p>
+
+  <section class="card strong pool" id="pool-oak">
+    <div class="spread">
+      <h2><a href="machines.html" data-pool-name="oak">oak</a> <span class="pool-answer">The pool is full</span></h2>
+      <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+    </div>
+    <p class="needs" data-hide-if="nearlyDismissed"><span class="dot warn"><strong>Needs you: 1 open problem.</strong></span>
+      A job in acme/api asks for <code>4c-16gb</code>, a size this pool does not have. Did you mean 4c-16g?</p>
+    <p data-show-if="nearlyDismissed"><span class="dot ok">No open problems.</span></p>
+    <div class="grid-3 pool-facts">
+      <div>
+        <h3>Machines</h3>
+        <p id="oak-count">3 machines, all ready</p>
+        <p class="small muted" id="oak-names">oak (main machine) · birch · cedar</p>
+      </div>
+      <div>
+        <h3>Jobs</h3>
+        <p>7 running · 1 starting · 2 waiting</p>
+        <p class="small muted">Longest wait now: 2 min 10 s. Your target: <span data-text="target.oak">5</span> min.</p>
+      </div>
+      <div>
+        <h3>GitHub</h3>
+        <p>Organization acme</p>
+        <p class="small muted">Muster 0.9.0, the newest release</p>
+      </div>
+    </div>
+    <p class="row">
+      <a class="btn" href="problems.html" data-hide-if="nearlyDismissed">See what to do</a>
+      <a class="btn" href="machines.html">Open Machines</a>
+    </p>
+  </section>
+
+  <section class="card strong pool" id="pool-studio">
+    <div class="spread">
+      <h2><a href="studio-machines.html" data-pool-name="studio">studio</a> <span class="pool-answer">No job has waited past your target</span></h2>
+      <span class="fresh" data-heard="studio-1">Heard from studio-1 6 s ago</span>
+    </div>
+    <p class="needs"><span class="dot warn"><strong>Needs you: 1 open problem.</strong></span>
+      studio-2 stopped answering the main machine 18 min ago.</p>
+    <div class="grid-3 pool-facts">
+      <div>
+        <h3>Machines</h3>
+        <p id="studio-count">2 machines, 1 ready</p>
+        <p class="small muted" id="studio-names">studio-1 (main machine) · studio-2 (not answering)</p>
+      </div>
+      <div>
+        <h3>Jobs</h3>
+        <p>2 running · 0 starting · 1 waiting</p>
+        <p class="small muted">How long the job has waited: not reported by this version.</p>
+      </div>
+      <div>
+        <h3>GitHub</h3>
+        <p>Organization studio-games</p>
+        <p class="small muted">Muster 0.8.2. <a href="studio-machines.html#part-7">0.9.0 is out</a></p>
+      </div>
+    </div>
+    <p class="row">
+      <a class="btn" href="studio-problems.html">See what to do</a>
+      <a class="btn" href="studio-machines.html">Open Machines</a>
+    </p>
+  </section>
+
+  <p class="small muted">Want an email when a pool needs you? <a href="messages.html">Messages</a> ·
+    Your account, and removing it: <a href="account.html">Account</a></p>
+
+  <div class="proto" data-proto><span class="proto-tag">About this prototype</span> Only an account with more than one pool sees this
+    page. With one pool, signing in opens that pool's Machines page.</div>
+</main>
+</body>
+</html>

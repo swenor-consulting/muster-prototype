@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Remove a pool · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/remove-pool.css">
+<script src="assets/app.js" defer></script>
+<script src="assets/remove-pool.js" defer></script>
+</head>
+<body data-screen="Remove a pool">
+<!--
+  One page for both pools: remove-pool.html?pool=oak|studio (default oak).
+
+  assets/remove-pool.js shows an element only when all of its markers hold:
+    data-for   the pool this element is for (oak, studio)
+    data-in    list (the pool is still on the site) or gone (its main machine is removed)
+    data-when  inside a machine's entry: in (still in the pool), wait (the main machine, while another
+               machine is in the pool), unfinished (removal started, not finished), removed
+  A machine's entry is ticked only by removed.<machine>, which remove-machine.html sets when the removal
+  on the site is finished. studio was installed by hand: its last entry takes the pool off this site here.
+-->
+<main>
+
+  <header>
+    <div class="spread">
+      <h1>
+        <span data-in="list">Remove the pool <span data-name="pool" data-pool-name="oak">oak</span>?</span>
+        <span data-in="gone">The pool <span data-name="pool" data-pool-name="oak">oak</span> is removed from this site</span>
+      </h1>
+      <span class="fresh" data-heard="oak" data-for="oak" data-in="list">Heard from oak 4 s ago</span>
+      <span class="fresh" data-heard="studio-1" data-for="studio" data-in="list">Heard from studio-1 6 s ago</span>
+    </div>
+    <p class="lead" data-for="oak" data-in="list">Removing this pool means removing its machines one at a time, with the main machine, oak, last.
+      Nothing is removed until you remove a machine, and you can stop after any of them.</p>
+    <p class="lead" data-for="studio" data-in="list">Removing this pool means removing studio-2 and then taking the pool off this site. It was
+      installed by hand, so nothing here changes what runs on studio-1.</p>
+    <p class="lead" data-for="oak" data-in="gone">Every machine of this pool is removed on this site, so the pool is gone from it. What is left
+      is on the machines and at GitHub, and it is yours to do.</p>
+    <p class="lead" data-for="studio" data-in="gone">This pool is off the site, and its reports here have stopped. Nothing changed on studio-1: it
+      keeps running jobs until you remove Muster there.</p>
+  </header>
+
+  <section class="card strong">
+    <div class="spread">
+      <h2>Its machines, in the README's order</h2>
+      <span class="small muted" data-in="list">Nothing here is removed for you.</span>
+    </div>
+
+    <!-- ============ oak: added from the site ============ -->
+    <ol class="steps rp-list" data-for="oak">
+      <li data-machine="birch">
+        <div class="rp-row">
+          <div>
+            <p><strong>birch</strong> <span class="muted">· runs jobs</span></p>
+            <p class="small" data-when="in">3 jobs running. Its page names them and offers "Let it finish, then remove" or "Remove now".</p>
+            <p class="small" data-when="unfinished">Its removal was started and is not finished.</p>
+            <p class="small" data-when="removed">Removed: its removal on this site is finished. The README's steps on birch stay yours.</p>
+          </div>
+          <div class="rp-act">
+            <a class="btn" data-when="in" href="remove-machine.html?machine=birch&amp;from=pool">Remove machine</a>
+            <a class="btn" data-when="unfinished" href="remove-machine.html?machine=birch&amp;from=pool">Finish removing birch</a>
+          </div>
+        </div>
+        <details><summary>The README's steps for birch</summary><div data-readme-of="reachable"></div></details>
+      </li>
+      <li data-machine="cedar">
+        <div class="rp-row">
+          <div>
+            <p><strong>cedar</strong> <span class="muted">· runs jobs</span></p>
+            <p class="small" data-when="in">1 job running, 1 starting. Its page names them and offers "Let it finish, then remove" or "Remove now".</p>
+            <p class="small" data-when="unfinished">Its removal was started and is not finished.</p>
+            <p class="small" data-when="removed">Removed: its removal on this site is finished. The README's steps on cedar stay yours.</p>
+          </div>
+          <div class="rp-act">
+            <a class="btn" data-when="in" href="remove-machine.html?machine=cedar&amp;from=pool">Remove machine</a>
+            <a class="btn" data-when="unfinished" href="remove-machine.html?machine=cedar&amp;from=pool">Finish removing cedar</a>
+          </div>
+        </div>
+        <details><summary>The README's steps for cedar</summary><div data-readme-of="reachable"></div></details>
+      </li>
+      <li data-machine="elm" data-show-if="elm=6">
+        <div class="rp-row">
+          <div>
+            <p><strong>elm</strong> <span class="muted">· runs jobs</span></p>
+            <p class="small" data-when="in">The pool lists no job on it, which is not proof that none runs. Its page offers "Let it finish, then remove" or "Remove now".</p>
+            <p class="small" data-when="unfinished">Its removal was started and is not finished.</p>
+            <p class="small" data-when="removed">Removed: its removal on this site is finished. The README's steps on elm stay yours.</p>
+          </div>
+          <div class="rp-act">
+            <a class="btn" data-when="in" href="remove-machine.html?machine=elm&amp;from=pool">Remove machine</a>
+            <a class="btn" data-when="unfinished" href="remove-machine.html?machine=elm&amp;from=pool">Finish removing elm</a>
+          </div>
+        </div>
+        <details><summary>The README's steps for elm</summary><div data-readme-of="reachable"></div></details>
+      </li>
+      <li data-machine="oak">
+        <div class="rp-row">
+          <div>
+            <p><strong>oak</strong> <span class="pill dark">Main machine</span> <span class="muted">· runs the pool and jobs · goes last</span></p>
+            <p class="small" data-when="wait">Its "Remove machine" shows when every machine above is removed. 3 jobs are running on it.</p>
+            <p class="small" data-when="in">The last machine. 3 jobs are running on it, and they are at risk: a main machine is not offered "Let it finish, then remove".</p>
+            <p class="small" data-when="unfinished">Its removal was started and is not finished.</p>
+            <p class="small" data-when="removed">Removed: its removal on this site is finished. The README's steps on oak stay yours.</p>
+          </div>
+          <div class="rp-act">
+            <a class="btn" data-when="in" href="remove-machine.html?machine=oak&amp;from=pool">Remove machine</a>
+            <a class="btn" data-when="unfinished" href="remove-machine.html?machine=oak&amp;from=pool">Finish removing oak</a>
+          </div>
+        </div>
+        <details><summary>The README's steps for oak</summary><div data-readme-of="main"></div></details>
+      </li>
+    </ol>
+
+    <!-- ============ studio: installed by hand ============ -->
+    <ol class="steps rp-list" data-for="studio">
+      <li data-machine="studio-2">
+        <div class="rp-row">
+          <div>
+            <p><strong>studio-2</strong> <span class="muted">· runs jobs</span></p>
+            <p class="small" data-when="in">Stopped answering the main machine 18 min ago. Its jobs are not known, so any job on it is at risk.</p>
+            <p class="small" data-when="unfinished">Its removal was started and is not finished.</p>
+            <p class="small" data-when="removed">Removed: its removal on this site is finished. The README's steps on studio-2 stay yours.</p>
+          </div>
+          <div class="rp-act">
+            <a class="btn" data-when="in" href="remove-machine.html?machine=studio-2&amp;from=pool">Remove machine</a>
+            <a class="btn" data-when="unfinished" href="remove-machine.html?machine=studio-2&amp;from=pool">Finish removing studio-2</a>
+          </div>
+        </div>
+        <details><summary>The README's steps for studio-2</summary><div data-readme-of="unreachable"></div></details>
+      </li>
+      <li data-machine="studio-1">
+        <div class="rp-row">
+          <div>
+            <p><strong>studio-1</strong> <span class="pill dark">Main machine</span> <span class="muted">· runs the pool and jobs · goes last</span></p>
+            <p class="small" data-when="wait">Its turn comes when studio-2 is removed. The pool counts 2 jobs running; which machine each is on is not
+              reported by this version, Muster 0.8.2.</p>
+            <p class="small" data-when="in">This pool was installed by hand and brought onto the site later, so its main machine has no "Remove machine".
+              Removing the pool here stops its reports and takes it off this site. It changes nothing on studio-1: the jobs there go on.</p>
+            <p class="small" data-when="removed">Off this site: the site did that itself. Nothing changed on studio-1, and the README's steps there stay yours.</p>
+          </div>
+          <div class="rp-act">
+            <button class="btn" type="button" data-when="in" data-set="removed.studio-1=1">Remove <span data-pool-name="studio">studio</span> from this site</button>
+          </div>
+        </div>
+        <details><summary>The README's steps for studio-1</summary><div data-readme-of="byhand"></div>
+          <p class="small muted">The README's words: <code>control node</code> is the main machine, and the "record to remove" on the hosted site
+            is this pool on this page.</p></details>
+      </li>
+    </ol>
+
+    <p class="small muted">A tick means that the removal of that machine on this site is finished. No tick ever stands for a step you run on a
+      machine: the site cannot see those. Why this order: the main machine runs the pool, so the others leave first. That is why a main
+      machine has no "Remove machine" while another machine is in its pool.</p>
+
+    <p class="row" data-in="list">
+      <a class="btn" href="machines.html" data-for="oak">Keep the pool</a>
+      <a class="btn" href="studio-machines.html" data-for="studio">Keep the pool</a>
+    </p>
+    <p class="row" data-in="gone">
+      <a class="btn primary" href="pools.html">Back to Your pools</a>
+      <a class="btn" href="account.html">Account</a>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>What is removed, and what is left</h2>
+    <dl class="parts">
+      <dt>On this site</dt>
+      <dd>With its last machine the pool goes from this site: its pages, its name, its latest report and its list of problems. The records
+        of its jobs are on its main machine, not on this site, so there are none to remove here.</dd>
+      <dt>On the machines</dt>
+      <dd>Removing a machine or a pool here uninstalls nothing. A machine keeps Muster until you run the README's steps on it; each entry
+        above shows them.</dd>
+      <dt>At GitHub</dt>
+      <dd>This site removes nothing at GitHub and never changes a repository. The two cards below say what goes and what is yours to do.</dd>
+    </dl>
+  </section>
+
+  <div class="grid-2 rp-github">
+    <section class="card">
+      <h2>At GitHub: what goes with the pool</h2>
+      <div data-for="oak">
+        <p>What goes is what the README's uninstall on the main machine takes away. About that command the README says:</p>
+        <div class="readme" data-readme>
+          <span class="readme-tag">From the README, under "Install on one server"</span>
+          <p>It removes runner scale sets and their GitHub registrations before removing the controller, Cilium and k3s. It does not delete
+            your App, pool file, or private key.</p>
+        </div>
+      </div>
+      <div data-for="studio">
+        <p>Taking this pool off the site removes nothing at GitHub: the pool keeps taking jobs for the organization studio-games. If you also
+          remove Muster from its machines, the README says:</p>
+        <div class="readme" data-readme>
+          <span class="readme-tag">From the README, under "Install on one server"</span>
+          <p>To remove a store-enabled pool, follow the
+            <a href="https://github.com/swenor-consulting/muster#drained-reinstall-of-a-store-enabled-pool" target="_blank" rel="noopener">drained reinstall checklist</a>
+            through teardown. Otherwise, stop submitting jobs and let active jobs finish, then run <code>sudo ./muster uninstall</code>. It
+            removes runner scale sets and their GitHub registrations before removing the controller, Cilium and k3s. It does not delete
+            your App, pool file, or private key. Before uninstalling the main machine, remove all workers.</p>
+        </div>
+      </div>
+      <p class="small muted">The site cannot see a command you run on a machine, so nothing on this page is ticked for it.</p>
+    </section>
+
+    <section class="card">
+      <h2>At GitHub: what is yours to do</h2>
+      <ol class="rp-yours">
+        <li data-for="oak"><strong>Change the workflow files that ask for this pool's sizes.</strong> Each has a <code>runs-on:</code> line with
+          <code>2c-8g</code>, <code>4c-16g</code>, <code>1c-4g-browser</code>, <code>4c-16g-docker</code> or <code>8c-32g-tools</code>. A job that
+          still asks for one waits at GitHub with no machine to take it.
+          <span data-in="list">In the last 7 days the pool saw 1,204 jobs finish.
+            <a href="history.html#part-8">History counts them by repository</a>
+            <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></span></li>
+        <li data-for="studio"><strong>Change the workflow files that ask for this pool's sizes.</strong> Each has a <code>runs-on:</code> line with
+          <code>2c-8g</code> or <code>4c-16g</code>. Once Muster is off the machines, a job that still asks for one waits at GitHub with no
+          machine to take it. Which workflows asked for them: not reported by this version, Muster 0.8.2. The pool takes jobs for the
+          repositories <strong>studio-games/engine</strong> and <strong>studio-games/tools</strong>.</li>
+        <li data-for="oak"><strong>Uninstall the pool's App.</strong> On GitHub, open the organization acme, then Settings, then GitHub Apps, and
+          uninstall <code>muster-oak-acme</code>. The README's uninstall leaves the App in place.
+          <span data-show-if="org2=confirmed">Do the same in the organization acme-labs for <code>muster-oak-acme-labs</code>.</span>
+          <span data-in="list"><a href="github.html">This pool's GitHub page names its Apps</a></span></li>
+        <li data-for="studio"><strong>Uninstall the pool's App.</strong> On GitHub, open the organization studio-games, then Settings, then GitHub
+          Apps, and uninstall this pool's App. The README's uninstall leaves the App in place.
+          <span data-in="list"><a href="studio-github.html">This pool's GitHub page shows what it reports about its App</a></span></li>
+      </ol>
+      <p class="small muted">The site cannot see a workflow file or uninstall an App, so neither is ever ticked here.</p>
+    </section>
+  </div>
+
+  <div class="proto" data-proto data-in="gone"><span class="proto-tag">About this prototype</span> The other pages of this prototype keep showing
+    this pool's sample data. "Start over" in the purple bar puts everything back.</div>
+  <div class="proto" data-proto data-for="studio" data-in="list"><span class="proto-tag">About this prototype</span> studio stands in for two things
+    at once: a pool installed by hand, and a pool with a machine that cannot be reached. On the real site "Remove machine" shows only on a
+    machine that was added with the site's own command, so a pool installed by hand would have only its last entry here.</div>
+
+  <!-- The README's steps, quoted once and copied into each machine's entry by remove-pool.js. -->
+  <template id="rp-readme-reachable">
+    <div class="readme" data-readme>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <p><strong>Reachable Hosted worker:</strong> on the main machine, run <code>withdraw --node NODE</code> with sudo from the verified
+        build currently serving the pool. If the main machine has not been upgraded since setup, run
+        <code>sudo /var/lib/muster-machine-add/muster withdraw --node NODE</code>. Use the exact Kubernetes Node name. Keep the worker agent
+        running while its jobs finish. On the main machine, wait until this shows no unfinished runner pods:</p>
+      <pre class="command"><code>sudo k3s kubectl get pods -A -l app.kubernetes.io/component=runner \
+  --field-selector spec.nodeName=NODE,status.phase!=Succeeded,status.phase!=Failed</code></pre>
+      <p>Stop and disable the worker agent with <code>sudo systemctl disable --now k3s-agent.service</code>. Use
+        <strong>Remove machine</strong> in <strong>Your machines</strong>, then run
+        <code>sudo /var/lib/muster-machine-add/muster leave --local-cleanup</code> on the worker. Coordinated leave is not available for
+        Hosted-added workers. If local cleanup reports remaining runtime processes, reboot with the old agent disabled and retry local
+        cleanup.</p>
+    </div>
+  </template>
+  <template id="rp-readme-main">
+    <div class="readme" data-readme>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <p><strong>Main machine:</strong> save any changes to the generated pool file, then run <code>uninstall</code> with sudo from the
+        verified build currently serving the pool. Run <code>sudo /var/lib/muster-machine-add/muster uninstall</code> only if you have not
+        upgraded since setup. Uninstall the main machine before removing it in <strong>Your machines</strong> or rebooting it during
+        offboarding.</p>
+    </div>
+  </template>
+  <template id="rp-readme-unreachable">
+    <div class="readme" data-readme>
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <p><strong>Unreachable worker or incomplete setup:</strong> use <strong>Remove machine</strong> in <strong>Your machines</strong>. If
+        the machine becomes reachable before removal, drain it first if it has joined the pool. If a lost worker's runner Pods are stuck
+        terminating, verify the host is powered off and follow the
+        <a href="https://github.com/swenor-consulting/muster#remove-an-unreachable-worker" target="_blank" rel="noopener">non-graceful shutdown steps</a>
+        before retrying <strong>Remove machine</strong>. Before reusing a forgotten worker, stop and disable its old agent and run the
+        local cleanup above.</p>
+    </div>
+  </template>
+  <template id="rp-readme-byhand">
+    <div class="readme" data-readme>
+      <span class="readme-tag">From the README, under "Link an installed pool to Muster Hosted"</span>
+      <p>After removing other Hosted-added machines on the website, use <code>sudo muster unlink</code> on the control node to remove the
+        link and its local key without contacting the hosted service. It disables website-driven App registration and updates the
+        dashboard template once to remove the sidecar and waits for the replacement Pod. Check the hosted site separately for a record
+        to remove. Uninstall also destroys the local key.</p>
+    </div>
+  </template>
+
+</main>
+</body>
+</html>

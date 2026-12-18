@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Remove a machine · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/remove-machine.css">
+<script src="assets/app.js" defer></script>
+<script src="assets/remove-machine.js" defer></script>
+</head>
+<body data-screen="Remove a machine">
+<!--
+  One page for every machine: remove-machine.html?machine=birch|cedar|elm|oak|studio-2 (default birch).
+  Add &from=pool when it is opened from remove-pool.html, so the way back goes there.
+
+  assets/remove-machine.js shows an element only when all of its markers hold:
+    data-for   machine names this element is for
+    data-in    views: choose (nothing asked yet), asked (let it finish: waiting for "gets no new jobs"),
+               jobs (waiting for its jobs to end), removal (waiting for the removal to finish),
+               stuck (the removal could not be confirmed), resume (Resume asked), gone (removed),
+               main-first (a main machine that still has other machines), absent (elm not added yet)
+    data-how   finish ("Let it finish, then remove") or now ("Remove now")
+
+  Click-through state (kept by assets/app.js):
+    rm.<machine>      asked, jobs, removal, stuck, cancelled
+    rmHow.<machine>   finish, now
+    removing          the machine whose removal is not finished (shared with machines.html, add-machine.html)
+    removed.<machine> 1 once the removal is finished (shared)
+    paused.<machine>, resume.<machine>  shared with machines.html: "Let it finish, then remove" is carried
+                      by the pause request, and Resume cancels it
+-->
+<main>
+
+  <header id="part-13">
+    <div class="spread">
+      <h1>
+        <span data-in="choose" data-for="birch cedar elm studio-2">Remove <span data-name="machine">birch</span> from <span data-name="pool" data-pool-name="oak">oak</span>?</span>
+        <span data-in="choose" data-for="oak">Remove the main machine oak, and its pool with it?</span>
+        <span data-in="asked jobs removal stuck">The removal of <span data-name="machine">birch</span> is not finished</span>
+        <span data-in="resume">You asked to resume <span data-name="machine">birch</span></span>
+        <span data-in="gone" data-for="birch cedar elm studio-2"><span data-name="machine">birch</span> is removed from <span data-name="pool" data-pool-name="oak">oak</span></span>
+        <span data-in="gone" data-for="oak">oak is removed, and this pool with it</span>
+        <span data-in="main-first"><span data-name="machine">oak</span> is the main machine of <span data-name="pool" data-pool-name="oak">oak</span></span>
+        <span data-in="absent">elm is not in <span data-name="pool" data-pool-name="oak">oak</span></span>
+      </h1>
+      <span class="fresh" data-heard="oak" data-for="birch cedar elm">Heard from oak 4 s ago</span>
+      <span class="fresh" data-heard="oak" data-for="oak" data-in="choose removal main-first">Heard from oak 4 s ago</span>
+      <span class="fresh" data-heard="studio-1" data-for="studio-1 studio-2">Heard from studio-1 6 s ago</span>
+    </div>
+
+    <p class="notice" id="rm-cancelled" hidden><strong>"Let it finish, then remove" is cancelled for good.</strong>
+      <span data-name="main">oak</span> reports that <span data-name="machine">birch</span> takes new jobs again. Nothing was removed.
+      You can choose again below.</p>
+
+    <!-- nothing asked yet -->
+    <p class="lead" data-in="choose" data-for="birch">birch is running 3 jobs. Let them finish and then remove birch, or remove it now and put them at risk.</p>
+    <p class="lead" data-in="choose" data-for="cedar">cedar is running 1 job and starting 1. Let them finish and then remove cedar, or remove it now and put them at risk.</p>
+    <p class="lead" data-in="choose" data-for="elm">The pool lists no job on elm, which is not proof that none runs. Let elm finish and then remove it, or remove it now.</p>
+    <p class="lead" data-in="choose" data-for="oak">oak is the last machine of this pool, so removing it removes the pool. It is running 3 jobs, and they are at risk.</p>
+    <p class="lead" data-in="choose" data-for="studio-2">studio-2 stopped answering the main machine 18 min ago, so this page cannot name its jobs. Any job on studio-2 is at risk.</p>
+
+    <!-- waiting -->
+    <p class="lead" data-in="asked">You asked to let <span data-name="machine">birch</span> finish its jobs and then remove it. This page is waiting for <span data-name="main">oak</span> to report that <span data-name="machine">birch</span> gets no new jobs.</p>
+    <p class="lead" data-in="jobs"><span data-name="main">oak</span> reports that <span data-name="machine">birch</span> gets no new jobs. This page is waiting for it to report that no job is starting or running on <span data-name="machine">birch</span>.</p>
+    <p class="lead" data-in="removal" data-how="finish"><span data-name="main">oak</span> reports no job starting or running on <span data-name="machine">birch</span>. This page is waiting for the removal to finish.</p>
+    <p class="lead" data-in="removal" data-how="now" data-for="birch cedar elm studio-2">You asked to remove <span data-name="machine">birch</span> now. This page is waiting for the removal to finish, and until then it does not show <span data-name="machine">birch</span> as removed.</p>
+    <p class="lead" data-in="removal" data-how="now" data-for="oak">You asked to remove oak. The site is ending oak's access to your private network, and until that is confirmed it does not show oak as removed.</p>
+    <p class="lead" data-in="stuck">The removal of <span data-name="machine">birch</span> could not be confirmed with every other machine of the pool. There is one thing to do.</p>
+    <p class="lead" data-in="resume">Resume takes back "Let it finish, then remove". This page is waiting for <span data-name="main">oak</span> to report that <span data-name="machine">birch</span> takes new jobs again; until then its removal is not cancelled.</p>
+
+    <!-- finished -->
+    <p class="lead" data-in="gone" data-for="birch cedar elm studio-2"><span data-name="machine">birch</span> is out of the pool. Its access to your private network ends when your machines next check in. Muster is still installed on it.</p>
+    <p class="lead" data-in="gone" data-for="oak">oak was the last machine, so the pool is gone from this site. oak's access to your private network ends when it next checks in. What is left is at GitHub and on oak itself.</p>
+
+    <!-- nothing to remove here -->
+    <p class="lead" data-in="main-first" data-for="oak">oak runs the pool, so removing it removes the whole pool. The other machines are removed first, and oak goes last.</p>
+    <p class="lead" data-in="main-first" data-for="studio-1">studio-1 runs the pool, so removing it removes the whole pool. The pool's removal list does that, and takes this machine last.</p>
+    <p class="lead" data-in="absent">elm joins this pool when you add it. There is nothing to remove yet.</p>
+  </header>
+
+  <!-- ============ nothing asked yet: the jobs, the choice, and what the pool holds afterwards ============ -->
+  <div class="grid-2 rm-top" data-in="choose">
+    <section class="card strong">
+      <h2>Jobs on <span data-name="machine">birch</span> now</h2>
+
+      <ul class="rm-jobs" data-for="birch">
+        <li><strong>acme/web</strong> · CI · unit <span class="muted">· <code>2c-8g</code> · running 2 min</span></li>
+        <li><strong>acme/api</strong> · CI · test <span class="muted">· <code>2c-8g</code> · running 5 min</span></li>
+        <li><strong>acme/web</strong> · CI · browser-smoke <span class="muted">· <code>1c-4g-browser</code> · running 1 min</span></li>
+      </ul>
+      <ul class="rm-jobs" data-for="cedar">
+        <li><strong>acme/docs</strong> · Deploy · build <span class="muted">· <code>2c-8g</code> · running 4 min</span></li>
+        <li><strong>A job we cannot name yet</strong> <span class="muted">· <code>2c-8g</code> · starting, up 12 s. GitHub has not given it a job yet.</span></li>
+      </ul>
+      <p data-for="elm"><strong>The pool lists no job on elm.</strong> This page does not say that none runs.</p>
+      <ul class="rm-jobs" data-for="oak">
+        <li><strong>acme/web</strong> · CI · e2e (shard 1) <span class="muted">· <code>4c-16g</code> · running 14 min</span></li>
+        <li><strong>acme/web</strong> · CI · e2e (shard 2) <span class="muted">· <code>4c-16g</code> · running 14 min</span></li>
+        <li><strong>acme/api</strong> · CI · build <span class="muted">· <code>4c-16g</code> · running 3 min</span></li>
+      </ul>
+      <p class="small muted" data-for="birch cedar elm oak">A job can be missing from this list, for example one that started a moment ago. It is at risk as well.</p>
+      <p data-for="studio-2"><strong>Not known.</strong> studio-1 has had no word from studio-2 since today at 14:14. This page cannot name the
+        jobs on studio-2, and it does not say that none runs.</p>
+      <p class="small muted" data-for="studio-2">The pool counts 2 jobs running in all. Which machine each is on is not reported by this version, Muster 0.8.2.</p>
+
+      <!-- a machine that is not the main machine: two choices -->
+      <form id="rm-choice" data-for="birch cedar elm">
+        <fieldset>
+          <legend>How to remove <span data-name="machine">birch</span></legend>
+          <label class="rm-option"><input type="radio" name="how" value="finish" checked>
+            <span><strong>Let it finish, then remove.</strong> <span data-name="machine">birch</span> gets no new jobs from the moment the pool
+              reports it. The main machine removes <span data-name="machine">birch</span> only when no job is starting or running on it, so each
+              job ends with its own result. Resume takes this choice back.</span></label>
+          <label class="rm-option"><input type="radio" name="how" value="now">
+            <span><strong>Remove now.</strong> Any job on <span data-name="machine">birch</span> is at risk, whether the list above shows it or
+              not. If a job is cut off, GitHub shows it as failed and you can run it again there.</span></label>
+        </fieldset>
+        <p class="row">
+          <button class="btn primary" type="submit">Remove machine</button>
+          <a class="btn" href="machines.html" data-back="keep">Keep it</a>
+        </p>
+      </form>
+
+      <!-- the main machine: no "Let it finish, then remove" -->
+      <div data-for="oak">
+        <p>A main machine is not offered "Let it finish, then remove". The README's steps for a main machine, below, say what to do on
+          oak before you remove it here. This site cannot see those steps.</p>
+        <p class="row">
+          <button class="btn primary" type="button" data-do="now">Remove machine</button>
+          <a class="btn" href="machines.html" data-back="keep">Keep it</a>
+        </p>
+      </div>
+
+      <!-- a machine that cannot be reached -->
+      <div data-for="studio-2">
+        <p><strong>Remove machine</strong> takes studio-2 out of the pool without waiting for it. "Let it finish, then remove" is not offered:
+          studio-1 cannot see whether a job is still starting or running on a machine that does not answer.</p>
+        <p class="row">
+          <button class="btn primary" type="button" data-do="now">Remove machine</button>
+          <a class="btn" href="studio-machines.html" data-back="keep">Keep it</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-for="birch cedar elm studio-2">After this, <span data-name="pool" data-pool-name="oak">oak</span> holds</h2>
+      <h2 data-for="oak">After this, the pool holds nothing</h2>
+      <dl class="facts" data-for="oak">
+        <dt>Now</dt><dd>1 machine, oak: 15 processors and 58 GB for jobs</dd>
+        <dt>Without oak</dt><dd>No machine, so no job of any size can start</dd>
+      </dl>
+      <div class="table-wrap" data-for="birch cedar elm studio-2">
+        <table class="list rm-holds">
+          <thead><tr><th scope="col">What</th><th scope="col">Now</th><th scope="col">Without <span data-name="machine">birch</span></th></tr></thead>
+          <tbody id="rm-holds">
+            <tr><td>Machines</td><td>3: oak, birch, cedar</td><td>2: oak, cedar</td></tr>
+            <tr><td>For jobs</td><td>29 processors, 112 GB</td><td>22 processors, 85 GB</td></tr>
+            <tr><td><code>2c-8g</code></td><td>up to 13 at once</td><td>up to 10 at once</td></tr>
+            <tr><td><code>4c-16g</code></td><td>up to 5 at once</td><td>up to 4 at once</td></tr>
+            <tr><td><code>1c-4g-browser</code></td><td>up to 26 at once</td><td>up to 20 at once</td></tr>
+            <tr><td><code>4c-16g-docker</code></td><td>up to 3 at once</td><td>up to 3 at once</td></tr>
+            <tr><td><code>8c-32g-tools</code></td><td>up to 1 at once</td><td>up to 1 at once</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" data-for="birch cedar elm studio-2">"At once" is how many jobs of one size fit when the pool runs nothing else: the same counts as on Machines.
+        <span data-for="studio-2">The part of "Now" that is studio-2 is its last picture, from today at 14:14. It is not current.</span></p>
+      <p class="small" data-for="birch cedar elm studio-2"><strong>At GitHub:</strong> nothing changes. Jobs that ask for these sizes go to the machines
+        that are left, and wait when those are full.</p>
+      <p class="small" data-for="oak"><strong>At GitHub:</strong> nothing is removed by this page. A job that still asks for one of these sizes then
+        waits at GitHub with no machine to take it. <a href="remove-pool.html?pool=oak">See what is yours to do at GitHub</a></p>
+      <p class="small" data-for="birch cedar elm studio-2"><strong>Left on <span data-name="machine">birch</span>:</strong> Muster stays installed. Removing a machine here uninstalls
+        nothing; the README's steps below do that, and you run them.</p>
+      <p class="small" data-for="oak"><strong>Left on oak:</strong> whatever you have not uninstalled there. Removing a machine here uninstalls
+        nothing; the README's steps below do that, and you run them.</p>
+      <p class="small" data-for="oak"><strong>On this site:</strong> the pool goes with its last machine: its pages, its name and its latest report.</p>
+    </section>
+  </div>
+
+  <!-- ============ after the click: what this page is waiting for ============ -->
+  <section class="card strong" data-in="asked jobs removal stuck resume">
+    <h2>What has been reported so far</h2>
+    <ol class="steps" id="rm-steps" data-in="asked jobs removal stuck">
+      <li data-step="ask">
+        <span data-how="finish">You asked to let <span data-name="machine">birch</span> finish, then remove it.</span>
+        <span data-how="now">You asked to remove <span data-name="machine">birch</span> now.</span>
+        <span class="fresh">today 14:32</span>
+      </li>
+      <li data-step="paused" data-how="finish">
+        <span data-in="asked">Waiting for <span data-name="main">oak</span> to report that <span data-name="machine">birch</span> gets no new jobs.
+          Until then <span data-name="machine">birch</span> can still get a new job.</span>
+        <span data-in="jobs removal stuck"><span data-name="main">oak</span> reports that <span data-name="machine">birch</span> gets no new jobs.</span>
+      </li>
+      <li data-step="idle" data-how="finish">
+        <span data-in="asked">No job starting or running on <span data-name="machine">birch</span></span>
+        <span data-in="jobs">Waiting for <span data-name="main">oak</span> to report that no job is starting or running on <span data-name="machine">birch</span>.
+          <span data-for="birch">The pool still lists 3 jobs running on it.</span>
+          <span data-for="cedar">The pool still lists 1 job running and 1 starting on it.</span>
+          <span data-for="elm">The pool lists no job on it, which is not proof that none runs.</span>
+          <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></span>
+        <span data-in="removal stuck"><span data-name="main">oak</span> reports no job starting or running on <span data-name="machine">birch</span>.</span>
+      </li>
+      <li data-step="gone">
+        <span data-in="asked jobs"><span data-name="machine">birch</span> removed from the pool</span>
+        <span data-in="removal" data-for="birch cedar elm studio-2">Waiting for the removal to finish. The main machine takes <span data-name="machine">birch</span>
+          out of the pool, the other machines confirm it, and then the site ends its access to your private network.</span>
+        <span data-in="removal" data-for="oak">Waiting for the removal to finish: the site ends oak's access to your private network.</span>
+        <span data-in="stuck">Not finished: <span data-name="main">oak</span> could not confirm the removal with every other machine of the pool.</span>
+      </li>
+    </ol>
+
+    <p class="small muted" data-in="jobs">The main machine decides for itself, at the moment it acts, that no job is starting or running on
+      <span data-name="machine">birch</span>. A job that starts just before then is waited for as well. What this page shows is a report, not that moment.</p>
+    <p class="small muted" data-in="removal" data-how="now">Any job on <span data-name="machine">birch</span> is at risk. This page does not say that a job has stopped.</p>
+
+    <div class="notice warn" data-in="stuck">
+      <p><strong>What still works:</strong> <span data-name="machine">birch</span> stays listed under Machines, and the rest of the pool runs jobs as before.</p>
+      <p><strong>One thing to do:</strong> follow the README's sentence below, then try again.</p>
+      <div class="readme" data-readme>
+        <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+        <p>If removal is pending, bring every other machine in that pool online and retry. If another machine is permanently lost, remove
+          it too, then retry the original removal once the lost machine's Node is gone. An unverified offline machine still in the pool
+          cannot count as confirmation.</p>
+      </div>
+      <p class="row"><button class="btn primary" type="button" data-do="retry">Try again</button>
+        <a class="btn" href="machines.html" data-back="back">Back to Machines</a></p>
+    </div>
+
+    <p data-in="asked jobs" data-how="finish"><strong>Changed your mind?</strong> Resume takes this choice back for good:
+      <span data-name="machine">birch</span> stays in the pool and takes new jobs again. A later pause does not bring the removal back.
+      <button class="btn small" type="button" data-do="resume">Resume <span data-name="machine">birch</span></button></p>
+
+    <p class="small" data-in="asked jobs removal stuck resume" data-for="birch cedar elm oak">Until this removal is finished,
+      <span data-name="machine">birch</span> stays listed under Machines and the site makes no add-machine command for
+      <span data-name="pool" data-pool-name="oak">oak</span>. <a href="add-machine.html#part-18">See what Add a machine shows meanwhile</a></p>
+
+    <p class="row" data-in="asked jobs removal resume"><a class="btn" href="machines.html" data-back="back">Back to Machines</a></p>
+
+    <!-- what the pool would report -->
+    <div class="proto" data-proto data-in="asked"><span class="proto-tag">Prototype control</span> Pretend the pool reports it:
+      <button class="btn small" type="button" data-do="report-paused"><span data-name="main">oak</span> reports that <span data-name="machine">birch</span> gets no new jobs</button></div>
+    <div class="proto" data-proto data-in="jobs"><span class="proto-tag">Prototype control</span> Pretend the jobs have ended:
+      <button class="btn small" type="button" data-do="report-idle"><span data-name="main">oak</span> reports no job starting or running on <span data-name="machine">birch</span></button></div>
+    <div class="proto" data-proto data-in="removal"><span class="proto-tag">Prototype control</span> Pretend the removal ends one way or the other:
+      <button class="btn small" type="button" data-do="report-gone">The removal finishes</button>
+      <button class="btn small" type="button" data-do="report-stuck" data-for="birch cedar elm studio-2">It cannot be confirmed: another machine is offline</button></div>
+    <div class="proto" data-proto data-in="resume"><span class="proto-tag">Prototype control</span> Pretend the pool reports it:
+      <button class="btn small" type="button" data-do="report-resumed"><span data-name="main">oak</span> reports that <span data-name="machine">birch</span> takes new jobs again</button></div>
+  </section>
+
+  <!-- ============ finished ============ -->
+  <div class="grid-2 rm-top" data-in="gone">
+    <section class="card strong">
+      <div data-for="birch cedar elm studio-2">
+        <h2>Still yours: the README's steps on <span data-name="machine">birch</span></h2>
+        <p>Removing <span data-name="machine">birch</span> here uninstalled nothing on it. What is left to run on
+          <span data-name="machine">birch</span> is in the README's steps, <a href="#rm-readme">below in the README's own words</a>.</p>
+        <p class="small muted">This site cannot see a step you run on a machine, so it never shows one as finished.</p>
+      </div>
+      <div data-for="oak">
+        <h2>Still yours: oak, and GitHub</h2>
+        <p>The README's steps for a main machine are <a href="#rm-readme">below in the README's own words</a>. This site cannot see
+          whether you ran them: until you have, Muster is still installed on oak.</p>
+        <p>Nothing was removed at GitHub. The pool's removal list says what is left to do there.</p>
+      </div>
+
+      <h3>The jobs that were on <span data-name="machine">birch</span></h3>
+      <p data-how="finish">The main machine removed <span data-name="machine">birch</span> only after <span data-name="main">oak</span> reported
+        no job starting or running on it. This removal cut off no job; each job's own result is on GitHub.</p>
+      <p data-how="now" data-for="birch cedar elm oak">Any job that was on <span data-name="machine">birch</span> was at risk. This page cannot
+        say which were cut off. Look on GitHub for jobs that failed; you can run them again there.</p>
+      <p data-how="now" data-for="studio-2">Not known. Look on GitHub for jobs that failed; you can run them again there.</p>
+
+      <p class="row" data-for="birch cedar elm studio-2"><a class="btn primary" href="machines.html" data-back="back">Back to Machines</a></p>
+      <p class="row" data-for="oak"><a class="btn primary" href="remove-pool.html?pool=oak">See what is left to do</a></p>
+    </section>
+
+    <section class="card" data-for="birch cedar elm studio-2">
+      <h2>What <span data-name="pool" data-pool-name="oak">oak</span> still holds</h2>
+      <div class="table-wrap">
+        <table class="list rm-holds">
+          <thead><tr><th scope="col">What</th><th scope="col">Now</th></tr></thead>
+          <tbody id="rm-holds-left">
+            <tr><td>Machines</td><td>2: oak, cedar</td></tr>
+            <tr><td>For jobs</td><td>22 processors, 85 GB</td></tr>
+            <tr><td><code>2c-8g</code></td><td>up to 10 at once</td></tr>
+            <tr><td><code>4c-16g</code></td><td>up to 4 at once</td></tr>
+            <tr><td><code>1c-4g-browser</code></td><td>up to 20 at once</td></tr>
+            <tr><td><code>4c-16g-docker</code></td><td>up to 3 at once</td></tr>
+            <tr><td><code>8c-32g-tools</code></td><td>up to 1 at once</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">"At once" is how many jobs of one size fit when the pool runs nothing else.
+        <span class="fresh" data-heard="oak" data-for="birch cedar elm">Heard from oak 4 s ago</span>
+        <span class="fresh" data-heard="studio-1" data-for="studio-2">Heard from studio-1 6 s ago</span></p>
+      <p class="small"><strong>At GitHub:</strong> nothing changed. Jobs that ask for these sizes go to the machines that are left.</p>
+    </section>
+  </div>
+
+  <!-- ============ a main machine that is not the last machine, and elm before it is added ============ -->
+  <section class="card strong" data-in="main-first">
+    <div data-for="oak">
+      <h2>Still in the pool besides oak</h2>
+      <ul class="rm-jobs">
+        <li data-hide-if="removed.birch"><strong>birch</strong> <span class="muted">· 3 jobs running</span></li>
+        <li data-hide-if="removed.cedar"><strong>cedar</strong> <span class="muted">· 1 job running, 1 starting</span></li>
+        <li data-show-if="elm=6,!removed.elm"><strong>elm</strong> <span class="muted">· no job listed</span></li>
+      </ul>
+      <p class="small muted">The pool's removal list takes them in order and puts oak last. You can stop after any machine.</p>
+      <p class="row">
+        <a class="btn primary" href="remove-pool.html?pool=oak">Remove the pool <span data-pool-name="oak">oak</span></a>
+        <a class="btn" href="machines.html">Keep it</a>
+      </p>
+    </div>
+    <div data-for="studio-1">
+      <h2>The pool's removal list</h2>
+      <p>It takes studio-2 first and studio-1 last, and says what is left on the machines and at GitHub.</p>
+      <p class="row">
+        <a class="btn primary" href="remove-pool.html?pool=studio">Remove the pool <span data-pool-name="studio">studio</span></a>
+        <a class="btn" href="studio-machines.html">Keep it</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="card strong" data-in="absent">
+    <p>elm is the sample machine that the add-a-machine flow brings into this pool. Add it first, then its row on Machines has "Remove machine".</p>
+    <p class="row">
+      <a class="btn primary" href="add-machine.html">+ Add New Machine</a>
+      <a class="btn" href="remove-machine.html?machine=birch">See the removal of birch instead</a>
+    </p>
+  </section>
+
+  <!-- ============ the README's steps, as fixed text ============ -->
+  <section data-in="choose asked jobs removal stuck resume gone" id="rm-readme">
+    <h2>The README's steps for
+      <span data-for="birch cedar elm">a machine that can be reached</span>
+      <span data-for="oak">a main machine</span>
+      <span data-for="studio-2">a machine that cannot be reached</span></h2>
+    <p>These are the README's steps, in the README's order and words. The steps you run on a machine are yours: this site cannot see them,
+      so it never ticks one. Where they say "Remove machine in Your machines", that is the "Remove machine" button on this page.</p>
+
+    <div class="readme" data-readme data-for="oak">
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <p><strong>Main machine:</strong> save any changes to the generated pool file, then run <code>uninstall</code> with sudo from the
+        verified build currently serving the pool. Run <code>sudo /var/lib/muster-machine-add/muster uninstall</code> only if you have not
+        upgraded since setup. Uninstall the main machine before removing it in <strong>Your machines</strong> or rebooting it during
+        offboarding.</p>
+    </div>
+
+    <div class="readme" data-readme data-for="studio-2">
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <p><strong>Unreachable worker or incomplete setup:</strong> use <strong>Remove machine</strong> in <strong>Your machines</strong>. If
+        the machine becomes reachable before removal, drain it first if it has joined the pool. If a lost worker's runner Pods are stuck
+        terminating, verify the host is powered off and follow the
+        <a href="https://github.com/swenor-consulting/muster#remove-an-unreachable-worker" target="_blank" rel="noopener">non-graceful shutdown steps</a>
+        before retrying <strong>Remove machine</strong>. Before reusing a forgotten worker, stop and disable its old agent and run the
+        local cleanup above.</p>
+    </div>
+    <details data-for="studio-2">
+      <summary>"The local cleanup above" is in the README's steps for a machine that can be reached, which come just before these</summary>
+      <div class="readme" data-readme>
+        <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+        <p><strong>Reachable Hosted worker:</strong> on the main machine, run <code>withdraw --node NODE</code> with sudo from the verified
+          build currently serving the pool. If the main machine has not been upgraded since setup, run
+          <code>sudo /var/lib/muster-machine-add/muster withdraw --node NODE</code>. Use the exact Kubernetes Node name. Keep the worker agent
+          running while its jobs finish. On the main machine, wait until this shows no unfinished runner pods:</p>
+        <pre class="command"><code>sudo k3s kubectl get pods -A -l app.kubernetes.io/component=runner \
+  --field-selector spec.nodeName=NODE,status.phase!=Succeeded,status.phase!=Failed</code></pre>
+        <p>Stop and disable the worker agent with <code>sudo systemctl disable --now k3s-agent.service</code>. Use
+          <strong>Remove machine</strong> in <strong>Your machines</strong>, then run
+          <code>sudo /var/lib/muster-machine-add/muster leave --local-cleanup</code> on the worker. Coordinated leave is not available for
+          Hosted-added workers. If local cleanup reports remaining runtime processes, reboot with the old agent disabled and retry local
+          cleanup.</p>
+      </div>
+    </details>
+
+    <div class="readme" data-readme data-for="birch cedar elm">
+      <span class="readme-tag">From the README, under "To abandon setup or reuse the machine"</span>
+      <p><strong>Reachable Hosted worker:</strong> on the main machine, run <code>withdraw --node NODE</code> with sudo from the verified
+        build currently serving the pool. If the main machine has not been upgraded since setup, run
+        <code>sudo /var/lib/muster-machine-add/muster withdraw --node NODE</code>. Use the exact Kubernetes Node name. Keep the worker agent
+        running while its jobs finish. On the main machine, wait until this shows no unfinished runner pods:</p>
+      <pre class="command"><code>sudo k3s kubectl get pods -A -l app.kubernetes.io/component=runner \
+  --field-selector spec.nodeName=NODE,status.phase!=Succeeded,status.phase!=Failed</code></pre>
+      <p>Stop and disable the worker agent with <code>sudo systemctl disable --now k3s-agent.service</code>. Use
+        <strong>Remove machine</strong> in <strong>Your machines</strong>, then run
+        <code>sudo /var/lib/muster-machine-add/muster leave --local-cleanup</code> on the worker. Coordinated leave is not available for
+        Hosted-added workers. If local cleanup reports remaining runtime processes, reboot with the old agent disabled and retry local
+        cleanup.</p>
+    </div>
+
+    <p class="small muted" data-for="birch cedar elm studio-2">The README has its own word for a machine that is not the main machine:
+      <code>worker</code>. Here that is <span data-name="machine">birch</span>.</p>
+
+    <div class="proto" data-proto data-for="studio-2"><span class="proto-tag">About this prototype</span> studio stands in for two things at
+      once. It was installed by hand, and its machine studio-2 is the sample of a machine that cannot be reached. On the real site
+      "Remove machine" shows only on a machine that was added with the site's own command; a machine that was joined by hand is removed
+      on its main machine, with the README's steps for that.</div>
+    <div class="proto" data-proto data-for="oak" data-in="gone"><span class="proto-tag">About this prototype</span> The other pages of this
+      prototype keep showing oak's sample data. "Start over" in the purple bar puts everything back.</div>
+  </section>
+
+</main>
+</body>
+</html>

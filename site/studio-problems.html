@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Problems · studio · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/problems.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-screen="Problems (studio)" data-pool="studio" data-tab="problems">
+<!--
+  Click-through state this page reads (assets/app.js keeps it in localStorage).
+
+  removed.studio-2   1 once remove-machine.html finished removing studio-2. The problem then
+                     shows as ended: a machine that is no longer in the pool ends it.
+  email, emailState  set on messages.html; read here for "Tell me when something needs me".
+-->
+<main>
+  <h1>Problems</h1>
+  <p class="lead" data-hide-if="removed.studio-2">One problem needs you: studio-2 stopped answering the main machine 18 min ago. No job on another machine is stopped by it.</p>
+  <p class="lead" data-show-if="removed.studio-2">No problem that this pool's version reports is open. The one about studio-2 ended when studio-2 left the pool.</p>
+  <p class="fresh"><span data-heard="studio-1">Heard from studio-1 4 s ago</span> · studio-1 runs Muster 0.8.2, which does not report every problem. <a href="#what-it-reports">See which</a></p>
+
+  <section>
+    <h2>Open now</h2>
+
+    <article class="problem" id="part-5" data-hide-if="removed.studio-2">
+      <div class="spread">
+        <h3>studio-2 stopped answering the main machine</h3>
+        <span class="fresh">First reported today 14:14 · last reported today 14:32</span>
+      </div>
+      <dl class="parts three">
+        <div>
+          <dt>What happened</dt>
+          <dd>
+            <p>The main machine, studio-1, has no word from studio-2.</p>
+            <p class="small muted">First reported is when the site first heard of it from studio-1, not when its cause began.</p>
+          </dd>
+        </div>
+        <div>
+          <dt>What still works</dt>
+          <dd>
+            <p>No job on another machine is stopped by it.</p>
+            <p class="small muted">This page cannot say which jobs were on studio-2, or whether one runs there now: the pool keeps no record of that.</p>
+          </dd>
+        </div>
+        <div>
+          <dt>One thing to do</dt>
+          <dd>
+            <p>Check that studio-2 is on and can reach the main machine, studio-1.</p>
+            <p class="small muted">There is nothing to run and nothing to click: when studio-1 has word from studio-2 again, this problem ends by itself.</p>
+          </dd>
+        </div>
+      </dl>
+      <div class="problem-end">
+        <p><strong>How it ends.</strong> When studio-1 has word from studio-2 again, or when studio-2 is no longer in the pool. Nobody closes it by hand, and nothing else ends it.</p>
+        <p class="small">Is studio-2 gone for good? <a href="remove-machine.html?machine=studio-2">Remove machine</a></p>
+      </div>
+    </article>
+
+    <div class="card" data-show-if="removed.studio-2">
+      <p><span class="dot ok"></span><strong>No open problem of the kinds this pool's version reports.</strong> <span class="fresh" data-heard="studio-1">Heard from studio-1 4 s ago</span></p>
+      <p class="small muted">studio-1's version does not report a job that asks for a size that is nearly one of yours, so this page cannot say that there is none.</p>
+    </div>
+  </section>
+
+  <div class="pr-layout">
+    <section class="card">
+      <h2>Ended in the last 7 days</h2>
+      <p data-hide-if="removed.studio-2">None. No problem of this pool ended in the last 7 days.</p>
+      <div class="table-wrap" data-show-if="removed.studio-2">
+        <table class="list pr-ended">
+          <thead><tr><th>What happened</th><th>First reported</th><th>Ended</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>studio-2 stopped answering the main machine</td>
+              <td>today 14:14</td>
+              <td>today 14:36 <span class="small muted">studio-2 was no longer in the pool.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">The site keeps an ended problem for 7 days, and at most the 100 that ended last. Each shows with what happened, when it was first reported and when it ended.</p>
+    </section>
+
+    <section class="card">
+      <h2>Tell me when something needs me</h2>
+      <div data-show-if="!emailState">
+        <p>One email when a problem starts and one when it ends. Nothing else, and never for a single job that failed.</p>
+        <p><a class="btn" href="messages.html">Tell me when something needs me</a></p>
+      </div>
+      <div data-show-if="emailState=sent">
+        <p><span class="dot off"></span>Waiting for you to confirm <strong data-text="email">your address</strong>. No problem message goes to it until you do.</p>
+        <p><a class="btn" href="messages.html">Open Messages</a></p>
+      </div>
+      <div data-show-if="emailState=confirmed">
+        <p><span class="dot ok"></span>Messages go to <strong data-text="email">your address</strong>: one when a problem starts and one when it ends.</p>
+        <p><a class="btn" href="messages.html">Change or remove the address</a></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card quiet" id="what-it-reports">
+    <h2>What this page can report for this pool, and what it cannot see</h2>
+    <p>A problem is one of a fixed list. This page shows nothing else as a problem.</p>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>Problem</th><th>Who finds it</th><th>For this pool</th></tr></thead>
+        <tbody>
+          <tr><td>The site has not heard from the main machine</td><td>The site, once the pool's latest check-in is more than 90 seconds old</td><td><span class="dot ok">Checked</span></td></tr>
+          <tr><td>A machine stopped answering the main machine</td><td>The pool</td><td><span class="dot ok">Checked</span></td></tr>
+          <tr><td>A job size fits on no machine</td><td>The pool</td><td><span class="dot ok">Checked</span></td></tr>
+          <tr><td>A job asks for a size that is nearly one of yours, as a question</td><td>The pool, in its reads of GitHub's waiting jobs</td><td><span class="dot off">Not reported by this version</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">The main machine's version, Muster 0.8.2, does not report the last one. Muster 0.9.0 does: <a href="studio-machines.html#part-7">see the update notice</a>. To see that question with sample data, open <a href="problems.html#part-17">Problems of <span data-pool-name="oak">oak</span></a>.</p>
+    <p class="small"><strong>What it cannot see on any version.</strong> It does not report a job that failed or ran out of memory, that GitHub refuses the pool's App, or that a machine's setup stopped. A full pool is the pool's answer, at the top of every page of this pool. It is not a problem here.</p>
+  </section>
+</main>
+</body>
+</html>

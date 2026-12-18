@@ -1,0 +1,8 @@
+/* Your pools (pools.html). */
+.pool h2 { margin: 0; font-size: 1.2rem; }
+.pool .pool-answer { font-weight: 400; margin-left: .5rem; }
+.pool .needs { margin: .5rem 0; }
+.pool .needs .dot { color: var(--warn); }
+.pool-facts { margin: .6rem 0; gap: .5rem 1.5rem; }
+.pool-facts h3 { margin: 0; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.pool-facts p { margin: .15rem 0; }

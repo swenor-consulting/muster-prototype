@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>First visit · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/first-visit.css">
+<script src="assets/app.js" defer></script>
+<script src="assets/first-visit.js" defer></script>
+</head>
+<body data-screen="First visit" data-no-pools>
+<!--
+  Click-through state of this page. assets/app.js keeps it in localStorage.
+
+  first       where the first-visit story is. This page owns the values:
+    (absent)      new account; the add-machine command is showing; nothing has used it
+    1             command used on a machine named oak; the machine is checking itself
+    2             Machine checked; it is joining the pool's private network
+    3             Joined your pool's private network; it is installing what jobs need
+    4             the machine's own steps are finished; the pool has not reported the machine yet
+    5             Machine added (the pool's own report shows it); step 2, Connect GitHub, opens
+    at-github     the owner clicked Connect GitHub and GitHub has not sent them back
+    github-lost   that attempt ended without GitHub's answer reaching the site; the owner can try again
+    github-back   set by on-github.html: GitHub sent the owner back. Nothing is claimed; the page waits for the pool
+    offered       the pool's report names a job size to use: the runs-on line shows, "Waiting for your first job"
+    ran           the pool reported a job that GitHub reported completed: "Your pool has run jobs"
+
+  firstCmd    "N:seconds": which sample command is showing and when it was made, so that opening the
+              page again shows the same command with the time it has left. Private to this page.
+  firstCode   1 once the owner asked for a connection code (existing installation). Private to this page.
+-->
+<main>
+<div class="fv-layout">
+<div>
+  <h1>Run your GitHub Actions jobs on your own machines</h1>
+  <p class="lead" data-show-if="!first">Three steps on this page: add your first machine, connect GitHub, run a job. Start with step 1: the command is already here.</p>
+  <p class="lead" data-show-if="first>=1,first<5">oak is setting up. Each step shows here as oak reports it.</p>
+  <p class="lead" data-show-if="first=5">Machine added. Next is step 2: connect GitHub.</p>
+  <p class="lead" data-show-if="first=at-github">Waiting for you to finish setup on GitHub.</p>
+  <p class="lead" data-show-if="first=github-lost">This site could not confirm GitHub setup. Step 2 says what to do.</p>
+  <p class="lead" data-show-if="first=github-back">You are back from GitHub. This page takes that as proof of nothing and waits for your pool's report.</p>
+  <p class="lead" data-show-if="first=offered">Waiting for your first job. Step 3 has the line to put in a workflow.</p>
+  <p class="lead" data-show-if="first=ran">Your pool has run jobs.</p>
+
+  <ol class="big-steps">
+
+    <li id="part-1" data-step="1">
+      <h2>Add your first machine</h2>
+
+      <div data-show-if="!first">
+        <div class="notice">
+          <p><strong>What pasting the command lets this site read.</strong> The command starts your pool. While you are signed in, this site can then read the pool's dashboard from its main machine:</p>
+          <ul class="fv-list">
+            <li>the repository, workflow and job names of its finished and running jobs;</li>
+            <li>how long its jobs waited, for each job and as figures over all jobs and over each job size;</li>
+            <li>the repository, job name, branch and pull request number of a job that waits at GitHub.</li>
+          </ul>
+          <p class="muted small">The site keeps none of it. These reads start after GitHub setup. Pasting the command is your yes to them.</p>
+        </div>
+
+        <div id="fv-command">
+          <div class="fv-live">
+            <p>Paste this in a terminal on the machine, from a directory only you can write. It installs Muster and adds the machine to your account.</p>
+            <pre class="command"><code id="first-command">curl -fsSL https://muster.example/install/v0.9.0/add-machine.sh | sh -s -- SAMPLEONLYSAMPLEONLYSAMPLEONLY22</code></pre>
+            <p class="row">
+              <button type="button" class="btn primary" data-copy="#first-command">Copy</button>
+              <span>Works once</span>
+              <span>Time left: <strong id="first-left" data-countdown="900">15 min 00 s</strong></span>
+              <button type="button" class="linklike" data-new-command>Make a new command</button>
+            </p>
+            <p class="small" role="status" id="fv-new-note" hidden>New command made. The one before it no longer works.</p>
+            <p class="muted small">Opening this page again shows this same command while it is unused and has time left. Making a new one ends this one.</p>
+            <details class="fv-script small">
+              <summary>View the script</summary>
+              <div class="proto" data-proto><span class="proto-tag">Prototype</span> The real site opens the installer script at the command's address here, to read before pasting. The sample address serves nothing.</div>
+            </details>
+            <p class="small">The machine needs Ubuntu 24.04 or newer, 2 processors or more and its firewall turned on. If the firewall is off, the command stops before it is used and says so. <a href="#part-20">What the machine needs, in full</a></p>
+            <p role="status"><span class="dot off"></span><strong>Waiting for the new machine.</strong> Nothing has used this command yet.</p>
+          </div>
+          <div class="fv-ended">
+            <p><strong>No current command.</strong> The last one ran out of time and adds no machine now. Make a new one when you are ready.</p>
+            <p><button type="button" class="btn primary" data-new-command>Make a new command</button></p>
+          </div>
+
+        <div class="proto fv-live" data-proto>
+          <span class="proto-tag">Prototype control</span> Pretend what the machine would report:
+          <button type="button" class="btn small" data-set="first=1">The command is pasted on a machine named oak</button>
+          <button type="button" class="btn small" data-set="first=5">Skip to Machine added</button>
+          <button type="button" class="btn small" data-run-out>The 15 minutes run out</button>
+          <br>Stops (firewall not on, machine too small, machine gone quiet) are played on <a href="add-machine.html#part-2">Add a machine</a>.
+        </div>
+        </div>
+      </div>
+
+      <div data-show-if="first>=1,first<5">
+        <div class="spread">
+          <h3>Setting up oak</h3>
+          <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+        </div>
+        <ol class="steps" id="fv-steps">
+          <li><span>Command used on a machine named <strong>oak</strong></span><span class="fresh">today 14:12</span></li>
+          <li><span>Machine checked</span>
+            <span class="fresh" data-show-if="first=1">running · <span data-heard="oak">Heard from oak 4 s ago</span></span>
+            <span class="fresh" data-show-if="first>=2">took 4 s</span></li>
+          <li><span>Joined your pool's private network</span>
+            <span class="fresh" data-show-if="first=2">running · <span data-heard="oak">Heard from oak 4 s ago</span></span>
+            <span class="fresh" data-show-if="first>=3">took 18 s</span></li>
+          <li><span>Installing what jobs need</span>
+            <span class="fresh" data-show-if="first=3">running · <span data-heard="oak">Heard from oak 4 s ago</span></span>
+            <span class="fresh" data-show-if="first>=4">took 3 min 49 s</span></li>
+          <li><span>Machine added</span>
+            <span class="fresh" data-show-if="first=4">waiting for your pool's own report · <span data-heard="oak">Heard from oak 4 s ago</span></span></li>
+        </ol>
+        <p class="small" data-show-if="first=4">oak has finished its own steps. This page says "Machine added" only when your pool itself reports the machine.</p>
+        <p class="muted small">You can close this page. Setup carries on in the machine's terminal, and this page shows where it is when you come back.</p>
+
+        <div class="proto" data-proto>
+          <span class="proto-tag">Prototype control</span> Pretend the next report arrives:
+          <button type="button" class="btn small" data-set="first=2" data-show-if="first=1">oak checks itself</button>
+          <button type="button" class="btn small" data-set="first=3" data-show-if="first=2">oak joins the pool's private network</button>
+          <button type="button" class="btn small" data-set="first=4" data-show-if="first=3">oak installs what jobs need</button>
+          <button type="button" class="btn small" data-set="first=5" data-show-if="first=4">The pool reports the machine</button>
+          <button type="button" class="btn small" data-set="first=5" data-show-if="first<4">Skip to Machine added</button>
+        </div>
+      </div>
+
+      <div data-hide-if="first<5">
+        <p><span class="dot ok"></span><strong>Machine added</strong> <span class="fresh">oak · your pool reported it today 14:17</span></p>
+        <p class="muted small">This says oak joined your pool as its main machine. It does not say oak can take a job: step 3 shows that.</p>
+      </div>
+    </li>
+
+    <li data-step="2">
+      <h2>Connect GitHub</h2>
+
+      <p class="muted" data-show-if="first<5">You can connect GitHub when your machine has been added. You choose the organization here, then create and install your pool's own App on GitHub's pages.</p>
+
+      <div data-show-if="first=5|first=github-lost">
+        <div class="notice warn" data-show-if="first=github-lost">
+          <p><strong>This site could not confirm GitHub setup.</strong> The attempt you started today 14:18 ended before GitHub's answer reached this site.</p>
+          <p class="small">If you did finish on GitHub, your pool may have the App all the same: the README says how to check before you try again. <a href="https://github.com/swenor-consulting/muster#let-install-create-the-organization-app">Open the README</a>. Otherwise start again here.</p>
+        </div>
+        <p>Your pool gets an App of its own on GitHub. You create it and install it on GitHub's own pages; this site only sends you there.</p>
+        <div class="field">
+          <label for="fv-org">GitHub organization</label>
+          <select id="fv-org"><option>acme</option></select>
+          <span class="muted small">Organizations you own are listed.</span>
+        </div>
+        <p><strong>GitHub's Install page should list only these lines.</strong> Compare them before you approve. If it lists anything else, do not approve it.</p>
+        <ul class="fv-list fv-permissions">
+          <li>Organization self-hosted runners: read and write</li>
+          <li>Actions: read</li>
+          <li>Metadata: read</li>
+        </ul>
+        <p><a class="btn primary" href="on-github.html?for=first" data-set="first=at-github">Connect GitHub</a></p>
+        <p class="muted small">The App's private key is kept on your main machine. This site does not hold it.</p>
+      </div>
+
+      <div data-show-if="first=at-github">
+        <p role="status"><span class="dot off"></span><strong>Waiting for you to finish setup on GitHub.</strong></p>
+        <p class="muted small">You started today 14:18, for acme. Nothing here moves until GitHub sends you back to this site: opening this page again, or visiting GitHub, proves nothing. If GitHub asked an owner of the organization to approve, it may be waiting for them.</p>
+        <div class="proto" data-proto>
+          <span class="proto-tag">Prototype control</span> You are here without GitHub's return.
+          <a class="btn small" href="on-github.html?for=first">Open the GitHub stand-in again</a>
+          <button type="button" class="btn small" data-set="first=github-lost">The attempt ends without GitHub's answer</button>
+        </div>
+      </div>
+
+      <div data-show-if="first=github-back|first=offered|first=ran">
+        <p>GitHub sent you back here today 14:20, and this site passed GitHub's answer on to your pool. That is no proof that your pool took the App, so this step is never marked as finished. The proof is a job that runs: see step 3.</p>
+        <p role="status" data-show-if="first=github-back"><span class="dot off"></span><strong>Waiting for your pool to report a job size it can run for acme.</strong> <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <p class="muted small" data-show-if="first=ran">A job has run since. That is about the past: the App can be removed on GitHub afterwards.</p>
+        <div class="proto" data-proto data-show-if="first=github-back">
+          <span class="proto-tag">Prototype control</span> Pretend the pool's next report arrives:
+          <button type="button" class="btn small" data-set="first=offered">The pool reports a job size it can run</button>
+        </div>
+      </div>
+    </li>
+
+    <li id="part-3" data-step="3">
+      <h2>Run a job</h2>
+
+      <p class="muted" data-show-if="first<5|first=5|first=at-github|first=github-lost">Finish GitHub setup to see how to run a job. You will change one line in a workflow file; the exact line shows here once your pool reports a job size to use.</p>
+
+      <div data-show-if="first=github-back">
+        <p role="status"><span class="dot off"></span><strong>Waiting for your first job.</strong> This page says so here when one finishes.</p>
+        <p>The main machine has not reported a job size to use yet. The line to copy shows here when it does.</p>
+      </div>
+
+      <div data-show-if="first=ran">
+        <h3>Your pool has run jobs</h3>
+        <p role="status">Latest finished job: <strong>unit</strong> <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <dl class="facts">
+          <dt>Repository</dt><dd>acme/web</dd>
+          <dt>Workflow</dt><dd>CI</dd>
+          <dt>Size</dt><dd>2c-8g</dd>
+          <dt>Machine</dt><dd>oak</dd>
+          <dt>Waited</dt><dd>6 s</dd>
+          <dt>Took</dt><dd>2 min 5 s</dd>
+          <dt>Result</dt><dd>passed</dd>
+        </dl>
+        <p><a class="btn primary" href="machines.html">Open your pool</a></p>
+        <div class="proto" data-proto><span class="proto-tag">Prototype</span> From here the prototype shows the same pool some weeks later, with three machines and jobs running.</div>
+      </div>
+
+      <div data-show-if="first=offered|first=ran">
+        <p role="status" data-show-if="first=offered"><span class="dot off"></span><strong>Waiting for your first job.</strong> This page says so here when one finishes.</p>
+        <p data-show-if="first=offered">Set this line in a job in your GitHub Actions workflow, then run it.</p>
+        <p data-show-if="first=ran">The line for a job that should run on your pool:</p>
+        <div class="codeline">
+          <code id="first-line">runs-on: 2c-8g</code>
+          <button type="button" class="btn primary small" data-copy="#first-line" data-show-if="first=offered">Copy</button>
+          <button type="button" class="btn small" data-copy="#first-line" data-show-if="first=ran">Copy</button>
+        </div>
+        <p class="muted small">2c-8g is 2 processors and 8 GB, the job size your pool reported. It takes the place of a line such as <code>runs-on: ubuntu-latest</code>. <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <p class="muted small" data-show-if="first=offered">The proof is a job that GitHub reports as completed, passed or failed, and that your pool then reports here.</p>
+        <div class="proto" data-proto data-show-if="first=offered">
+          <span class="proto-tag">Prototype control</span> Pretend you ran a workflow with that line:
+          <button type="button" class="btn small" data-set="first=ran">A job finishes at GitHub and the pool reports it</button>
+        </div>
+      </div>
+    </li>
+
+  </ol>
+
+  <div class="proto" data-proto data-show-if="first">
+    <span class="proto-tag">Prototype control</span>
+    <button type="button" class="btn small" data-set="first=; firstCmd=; firstCode=">Start this story again</button>
+  </div>
+</div>
+
+<aside id="part-20" class="fv-side">
+  <div class="card">
+    <h2>What the machine needs</h2>
+    <ul class="fv-list">
+      <li>Ubuntu 24.04 LTS or newer, on an x86-64 machine: a physical one, or a virtual one with hardware virtualization.</li>
+      <li>2 processors or more, and memory for a 1 GB job on top of what the system itself takes.</li>
+      <li>4 GB or more of disk that jobs can use.</li>
+      <li>Its firewall (UFW) turned on and refusing incoming traffic by default. Allow your own SSH access first.</li>
+      <li>A terminal where you can use <code>sudo</code>, in a directory only you can write.</li>
+    </ul>
+    <p class="muted small">The command names your account, mira, before it sets anything up. It does not change your firewall settings.</p>
+  </div>
+
+  <div class="card">
+    <h2>What this site never asks for</h2>
+    <p class="small">Three rules. A page that breaks one of them is not this site, whatever name it shows.</p>
+    <ol class="fv-list small">
+      <li><strong>No secrets.</strong> This site never asks you for a key, a token, a password, a code, or an address that a command or your browser shows. Every command it shows is in the README word for word, and only the add-machine command carries values from the site: its version and its one-time key.</li>
+      <li><strong>One App: your pool's own.</strong> It is the only App you install for Muster, and creating it starts only from "Connect GitHub" on this site. GitHub's Install page for it lists only organization self-hosted runners (read and write), Actions (read) and metadata (read). Do not approve one that lists anything else.</li>
+      <li><strong>Sign-in asks for one thing.</strong> GitHub's page for signing in here asks for read-only access to your organizations and teams, and nothing else. Do not approve one that asks for more, such as an email address, a key, a gist or a repository.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>What you will have</h2>
+    <p class="small">Jobs that ask for one of your job sizes run on a machine with room. When none has room, the job waits at GitHub and starts as soon as one does. Everything else on GitHub stays as it is.</p>
+    <p class="small">This site cannot stop a job and shows no logs. Both stay on GitHub.</p>
+  </div>
+
+  <div class="card quiet">
+    <h2>Already run Muster on a machine?</h2>
+    <p class="small">Follow the README's steps for an installation you made by hand. They ask for a connection code from this site. <a href="https://github.com/swenor-consulting/muster#link-an-installed-pool-to-muster-hosted">Open the README</a></p>
+    <p data-show-if="!firstCode"><button type="button" class="btn small" data-set="firstCode=1">Get a connection code</button></p>
+    <p class="small" data-show-if="firstCode">Connection code: <code>SAMPLEONLYSAMPLEONLY234567</code>. It expires in ten minutes. Type it only at the hidden prompt of the README's command, on your main machine.</p>
+  </div>
+</aside>
+</div>
+</main>
+</body>
+</html>

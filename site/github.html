@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GitHub · oak · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/github.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-screen="GitHub (oak)" data-pool="oak" data-tab="github">
+<!--
+  Click-through state of this page (assets/app.js keeps it in localStorage).
+
+  org2   the story of adding a further organization, acme-labs:
+    (absent)   nothing started; the picker and "Add GitHub App" show
+    chosen     the owner chose acme-labs and went to GitHub; GitHub has not sent them back
+    returned   set by on-github.html: GitHub sent the owner back. Nothing is claimed;
+               the page waits for the owner's yes on the main machine
+    confirmed  the pool reports an App for acme-labs, so it is listed
+-->
+<main>
+  <h1>GitHub</h1>
+  <p class="lead" data-show-if="!org2">Your pool has run jobs for the organization <strong>acme</strong>, through an App of its own. Nothing on this page needs you.</p>
+  <p class="lead" data-show-if="org2=chosen">Your pool has run jobs for <strong>acme</strong>. Adding <strong>acme-labs</strong> waits for you to finish on GitHub.</p>
+  <p class="lead" data-show-if="org2=returned">Your pool has run jobs for <strong>acme</strong>. <strong>acme-labs</strong> is not in the pool yet: it waits for your yes on the main machine.</p>
+  <p class="lead" data-show-if="org2=confirmed">Your pool has run jobs, and it reports two organizations: <strong>acme</strong> and <strong>acme-labs</strong>, each with an App of its own.</p>
+
+  <section class="card strong" id="part-19">
+    <div class="spread">
+      <h2>The Apps this pool uses</h2>
+      <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+    </div>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>Organization</th><th>App</th><th>How this page knows</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>acme</strong></td>
+            <td><code>muster-oak-acme</code></td>
+            <td><span class="dot ok">Reported by your pool</span></td>
+          </tr>
+          <tr data-show-if="org2=chosen">
+            <td><strong>acme-labs</strong></td>
+            <td>Not reported</td>
+            <td><span class="dot off">Waiting for you to finish on GitHub.</span> <a href="#part-15">See what to do</a></td>
+          </tr>
+          <tr data-show-if="org2=returned">
+            <td><strong>acme-labs</strong></td>
+            <td>Not reported</td>
+            <td><span class="dot off">Waiting for your yes on the main machine.</span> <a href="#part-15">See what to do</a></td>
+          </tr>
+          <tr data-show-if="org2=confirmed">
+            <td><strong>acme-labs</strong></td>
+            <td><code>muster-oak-acme-labs</code></td>
+            <td><span class="dot ok">Reported by your pool</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">An App is named here only when your pool has checked the App and its installation with GitHub itself, and reported both. A click on this site, or a return from GitHub, puts no name here. Where a pool reports no App, this page says "Not reported". That does not mean that none is installed.</p>
+
+    <div class="gh-latest">
+      <h3>Your pool has run jobs</h3>
+      <p role="status">Latest finished job: <strong>migrate</strong>, in the last ten minutes. <span class="small muted">The check-in gives no time for it; it is among the <a href="jobs-now.html#part-23">jobs your pool just saw finish</a>.</span></p>
+      <dl class="facts">
+        <dt>Repository</dt><dd>acme/api</dd>
+        <dt>Workflow</dt><dd>CI</dd>
+        <dt>Size</dt><dd>2c-8g</dd>
+        <dt>Machine</dt><dd>birch</dd>
+        <dt>Waited</dt><dd>6 s</dd>
+        <dt>Took</dt><dd>1 min 2 s</dd>
+        <dt>Result</dt><dd>failed</dd>
+      </dl>
+      <p class="small muted">A job that failed counts as well: GitHub reported it as completed, and your pool reported that here. This is about the past. An App can be removed on GitHub afterwards, so this page does not say that GitHub gives your pool jobs now. <a href="jobs-now.html">Jobs now</a> shows what runs.</p>
+      <p class="small">For a job to run on this pool, its workflow says, for example, <code>runs-on: 2c-8g</code>. Every line this pool takes is on <a href="job-sizes.html">Job sizes</a>.</p>
+    </div>
+  </section>
+
+  <div class="gh-layout">
+    <section class="card gh-flow" id="part-15">
+      <h2>Add a further organization</h2>
+
+      <div data-show-if="!org2">
+        <p>Jobs of another organization you own can run on this pool. That organization gets an App of its own, created under it and installed on it, with the same three permission lines as the App of acme. The new App's private key stays on your main machine.</p>
+        <ol>
+          <li><strong>Here:</strong> choose the organization.</li>
+          <li><strong>On GitHub:</strong> two clicks, Create GitHub App and then Install. GitHub sends you back here.</li>
+          <li><strong>On your main machine, oak:</strong> one short command, and a yes. Only that puts the organization in the pool.</li>
+        </ol>
+        <div class="field">
+          <label for="org2-pick">GitHub organization</label>
+          <select id="org2-pick"><option>acme-labs</option></select>
+          <a class="btn primary" href="on-github.html?for=org2" data-set="org2=chosen">Add GitHub App</a>
+        </div>
+        <p class="small muted">Organizations you own are listed. acme is in this pool already. Organization missing? You have to be an owner of it on GitHub.</p>
+      </div>
+
+      <div data-show-if="org2=chosen">
+        <p role="status"><span class="dot off"></span><strong>Waiting for you to finish on GitHub.</strong></p>
+        <p>You started today 14:32, for <strong>acme-labs</strong>. Your pool has not reported an App for acme-labs.</p>
+        <p class="small muted">This site learns nothing until your pool reports the App. If GitHub sent the install to an owner of acme-labs for approval, GitHub may be waiting for that owner, and this page cannot see it. Opening this page again, or visiting GitHub, proves nothing.</p>
+        <p>On GitHub's Install page, compare the permission lines with the three on this page before you approve.</p>
+        <p><a class="btn primary" href="on-github.html?for=org2">Continue on GitHub</a></p>
+      </div>
+
+      <div data-show-if="org2=returned">
+        <p role="status"><span class="dot off"></span><strong>Waiting for your yes on the main machine.</strong> acme-labs is not in the pool.</p>
+        <p>GitHub sent you back here today 14:34, and this site passed GitHub's answer on to your pool. That proves nothing and adds nothing: until you confirm on the main machine, your pool starts no job for acme-labs.</p>
+        <h3>Confirm it on your main machine, oak</h3>
+        <ol>
+          <li>Run the README's command for confirming a further organization. It is one short command of fixed text: it holds no name and no value from this site.</li>
+          <li>It names the organization, the App and the installation that are waiting, as your pool itself checked them with GitHub. Check that they are yours.</li>
+          <li>Answer yes. Your yes confirms exactly those three, and nothing that this site names afterwards.</li>
+        </ol>
+        <div class="proto" data-proto><span class="proto-tag">Prototype</span> The real page shows the command here with Copy, word for word as the README has it. The design fixes that it is fixed text. Its wording is written into the README by the release that builds this part, so this prototype shows none.</div>
+        <p><a class="btn primary" href="https://github.com/swenor-consulting/muster#readme" target="_blank" rel="noopener">Open the README</a></p>
+        <details>
+          <summary>Why on the main machine, and not here?</summary>
+          <p class="small">Jobs of a further organization run on the same machines as yours. If this site alone could add one, somebody who broke into this site could add an organization of their own to your pool. So your pool takes a further organization only on a yes given on its main machine.</p>
+        </details>
+        <p class="small muted">What this page cannot know: whether GitHub is waiting for an owner of acme-labs to approve the install. You started today 14:32, and your pool has not reported an App for acme-labs. If the command says that nothing is waiting, that can be why.</p>
+        <div class="proto" data-proto>
+          <span class="proto-tag">Prototype control</span> Pretend you ran the command on oak, checked the three names and answered yes:
+          <button type="button" class="btn small" data-set="org2=confirmed">The pool reports the App for acme-labs</button>
+        </div>
+      </div>
+
+      <div data-show-if="org2=confirmed">
+        <p role="status"><span class="dot ok"></span><strong>acme-labs is in this pool.</strong> Your pool reports its App, <code>muster-oak-acme-labs</code>. <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <p>A pool reports a further organization only after the yes on its main machine. A job in a repository of acme-labs asks for this pool with the same lines as a job in acme, for example:</p>
+        <div class="codeline"><code id="org2-line">runs-on: 2c-8g</code><button type="button" class="btn small" data-copy="#org2-line">Copy</button></div>
+        <p class="small muted">This page does not say that a job of acme-labs has run. The latest job above is the pool's latest, whichever organization it came from.</p>
+        <p class="small muted">No other organization that you own is left to add.</p>
+      </div>
+
+      <div class="proto" data-proto data-show-if="org2">
+        <span class="proto-tag">Prototype control</span>
+        <button type="button" class="btn small" data-set="org2=">Start this story again</button>
+      </div>
+    </section>
+
+    <aside class="card" id="permissions">
+      <h2>Check this on GitHub's Install page</h2>
+      <p>For an App of this pool, it lists exactly these lines:</p>
+      <ul class="gh-lines">
+        <li>Organization self-hosted runners: read and write</li>
+        <li>Actions: read</li>
+        <li>Metadata: read</li>
+      </ul>
+      <p><strong>If it lists anything else, do not approve it.</strong> It does not ask to read your code.</p>
+      <p class="small muted">The first line is how this pool's machines take jobs for the organization. The second reads jobs and their results. The third is what GitHub gives every App.</p>
+
+      <h3>What this site never asks for</h3>
+      <ul class="gh-never small">
+        <li>A key, a token, a password, a code, or an address that a command or your browser shows.</li>
+        <li>An App's private key. It stays on your main machine, and this site never has it.</li>
+        <li>To install any App for Muster other than your pool's own.</li>
+      </ul>
+      <p class="small">A page that asks for one of these is not this site, whatever name it shows. <a href="first-visit.html#part-20">The three rules in full</a></p>
+    </aside>
+  </div>
+
+  <section class="card quiet">
+    <h2>Personal repositories</h2>
+    <p>Repositories under a personal GitHub account are not added from this site. They stay on the command line of your main machine, by the README's steps.</p>
+    <div class="readme" data-readme>
+      <span class="readme-tag">From the README, under "Using Muster with personal repositories"</span>
+      <p>Connect only repositories owned by the pool owner, even when they use different GitHub accounts. Use separate pools for repositories owned by different people or organizations.</p>
+      <p>Use <code>muster install</code> with the personal repository configuration.</p>
+    </div>
+    <p><a class="btn" href="https://github.com/swenor-consulting/muster#using-muster-with-personal-repositories" target="_blank" rel="noopener">Open the README's steps</a></p>
+  </section>
+</main>
+</body>
+</html>

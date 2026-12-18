@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GitHub · studio · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/github.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-screen="GitHub (studio)" data-pool="studio" data-tab="github">
+<main>
+  <h1>GitHub</h1>
+  <p class="lead">Your pool has run jobs. Which App it uses is not reported, so this page names none.</p>
+
+  <section class="card strong">
+    <div class="spread">
+      <h2>What this pool reports about GitHub</h2>
+      <span class="fresh" data-heard="studio-1">Heard from studio-1 4 s ago</span>
+    </div>
+    <div class="table-wrap">
+      <table class="list">
+        <thead><tr><th>What this page shows</th><th>For this pool</th></tr></thead>
+        <tbody>
+          <tr><td>The App this pool uses, and the organization that owns it</td><td><span class="dot off">Not reported</span></td></tr>
+          <tr><td>Whether the pool has run jobs</td><td><span class="dot ok">Reported:</span> your pool has run jobs</td></tr>
+          <tr><td>Its latest finished job</td><td><span class="dot ok">Reported,</span> below</td></tr>
+          <tr><td>A job size to use in a workflow</td><td><span class="dot ok">Reported:</span> <code>2c-8g</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>"Not reported" does not mean that no App is installed.</strong> This pool has run jobs that GitHub gave it. This page names an App only when the pool has checked the App and its installation with GitHub itself and reported both, and it makes up no name.</p>
+    <p class="small muted">studio-1 runs Muster 0.8.2, which does not report its App. After an update, a pool reports an App that Muster made for it. An App that you made by hand is not reported on any version, and this page then keeps saying "Not reported". <a href="studio-machines.html#part-7">See the update notice</a></p>
+
+    <div class="gh-latest">
+      <h3>Your pool has run jobs</h3>
+      <p role="status">Latest finished job: <strong>build</strong>. <span class="small muted">When it finished is not reported: the check-in gives the latest job without a time.</span></p>
+      <dl class="facts">
+        <dt>Repository</dt><dd>studio-games/engine</dd>
+        <dt>Workflow</dt><dd>CI</dd>
+        <dt>Size</dt><dd>4c-16g</dd>
+        <dt>Machine</dt><dd>studio-1</dd>
+        <dt>Waited</dt><dd>9 s</dd>
+        <dt>Took</dt><dd>7 min 48 s</dd>
+        <dt>Result</dt><dd>passed</dd>
+      </dl>
+      <p class="small muted">This is about the past. An App can be removed on GitHub afterwards, so this page does not say that GitHub gives your pool jobs now.</p>
+      <p class="small">For a job to run on this pool, its workflow says, for example, <code>runs-on: 2c-8g</code>. This pool's lines are on <a href="studio-job-sizes.html">Job sizes</a>.</p>
+    </div>
+  </section>
+
+  <div class="gh-layout">
+    <section class="card">
+      <h2>Organizations and personal repositories</h2>
+      <p><strong>Not changed from this site for this pool.</strong> It was installed by hand and brought onto the site later. Such a pool reports to the site and takes no request from it, on any version.</p>
+      <p>Which organizations and repositories this pool takes jobs for is set in the pool's file on its main machine, studio-1, by the README's steps.</p>
+      <p><a class="btn" href="https://github.com/swenor-consulting/muster#use-a-hand-made-organization-app" target="_blank" rel="noopener">Open the README</a></p>
+      <p class="small muted">A pool that was added from the site can get a further organization from its GitHub page. To see that with sample data, open <a href="github.html#part-15">GitHub of <span data-pool-name="oak">oak</span></a>.</p>
+    </section>
+
+    <aside class="card">
+      <h2>If jobs stop coming</h2>
+      <p class="small">This page cannot tell whether the App is still installed on GitHub. The README says what to do for an App whose installation was removed:</p>
+      <div class="readme" data-readme>
+        <span class="readme-tag">From the README</span>
+        <p class="small">If you remove the installation and later reinstall the same App in GitHub, update that organization's <code>githubApp.installations</code> entry to the new installation ID before reconciling. Muster does not adopt a new ID automatically.</p>
+      </div>
+      <h3>What this site never asks for</h3>
+      <p class="small">A key, a token, a password, a code, or an App's private key. That holds for every pool. <a href="first-visit.html#part-20">The three rules in full</a></p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>
