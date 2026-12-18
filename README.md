@@ -8,12 +8,15 @@ Use **Problems → Preview a report** to see how reporting affects problems,
 and **Settings → Manage messages** to confirm a sample address without
 sending email. **Jobs now**, **History**, and **Live view** show distinct sample
 pictures, including what happens when the main machine stops answering.
+Open a machine to preview Pause and Resume, or use **View removal steps**
+to try removal and see why a pending removal holds Add New Machine.
 **Feedback** opens a public GitHub issue with the screen name filled in.
 
 The prototype does not connect to Hosted Muster, GitHub sign-in or any
-machine. Names, results and commands are examples. The add command is a
-shell comment with an invalid address; it does not install anything. Sample
-changes stay in the tab, and **About this prototype → Start over** resets them.
+machine. Names and results are examples. The add command is a shell comment
+with an invalid address; it does not install anything. The removal page quotes
+Muster’s README for reference, not for execution. Sample changes stay in
+the tab, and **About this prototype → Start over** resets them.
 
 The [Muster design brief](https://github.com/swenor-consulting/muster/blob/main/docs/design-brief.md)
 is the design of record. Screens that say “Coming in this prototype” are

@@ -32,8 +32,8 @@ export function Live({ pool }: { pool: Pool }) {
           <section aria-label="Machines" className="min-w-0 space-y-3 rounded-lg bg-muted/50 p-3">
             <h3 className="flex items-center gap-2 text-sm font-semibold"><Server aria-hidden="true" className="size-4 text-muted-foreground" />Machines</h3>
             <div className="space-y-2">{pool.machines.map((machine) => {
-              const resources = liveRoom.find((sample) => sample.machine === machine.id);
-              const jobs = runningJobs.filter((job) => job.machine === machine.id);
+              const resources = !machine.drained && liveRoom.find((sample) => sample.machine === machine.id);
+              const jobs = machine.drained ? [] : runningJobs.filter((job) => job.machine === machine.id);
               return <article key={machine.id} className="space-y-2.5 rounded-lg border bg-card p-3">
                 <h4 className="text-sm font-semibold">{machine.name}</h4>
                 {resources ? <><Resource name="Memory" unit="GB" value={resources.memory} /><Resource name="Processors" unit="cores" value={resources.processor} /></> : <p className="text-xs text-muted-foreground">Machine activity not reported.</p>}

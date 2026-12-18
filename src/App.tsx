@@ -5,7 +5,7 @@ import { PageHeader, PoolStrip } from '@/components/common';
 import { Frame, primary, secondary } from '@/components/frame';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { initialPools, sampleApp, type Machine, type Pool } from '@/demo';
+import { initialPools, sampleApp, type Machine, type Pool, type Removal as RemovalRecord } from '@/demo';
 import { createFirstVisit, FirstVisit, FirstVisitAccount, type FirstVisitState } from '@/pages/first-visit';
 import { History } from '@/pages/history';
 import { Jobs } from '@/pages/jobs';
@@ -14,6 +14,7 @@ import { Machines } from '@/pages/machines';
 import { emptyMailbox, Messages } from '@/pages/messages';
 import { Overview } from '@/pages/overview';
 import { Problems } from '@/pages/problems';
+import { Removal } from '@/pages/removal';
 import { Settings } from '@/pages/settings';
 import { applyExample, dismissQuestion, noFitSize, type Example } from '@/report';
 
@@ -63,13 +64,48 @@ export default function App() {
     setJourney((previous) => previous && { ...previous, setup });
   }, []);
   const pool = pools.find((candidate) => candidate.id === poolId)!;
-  const screen = [...primary, ...secondary].find((item) => item.path === pathname)?.name ?? (pathname === '/about' ? 'About this prototype' : pathname === '/messages' ? 'Messages' : 'Page not found');
+  const screen = [...primary, ...secondary].find((item) => item.path === pathname)?.name ?? ({ '/about': 'About this prototype', '/messages': 'Messages', '/removal': 'Removal' }[pathname] ?? 'Page not found');
   const updatePool = useCallback((update: (pool: Pool) => Pool) => {
     setState((previous) => ({ ...previous, pools: previous.pools.map((candidate) => candidate.id === poolId ? update(candidate) : candidate) }));
   }, [poolId]);
   const onAdd = useCallback((machine: Machine) => {
     updatePool((candidate) => ({ ...candidate, machines: [...candidate.machines, machine] }));
   }, [updatePool]);
+
+  function updateMachine(id: string, update: (machine: Machine) => Machine) {
+    updatePool((current) => ({ ...current, machines: current.machines.map((machine) => machine.id === id ? update(machine) : machine) }));
+  }
+
+  function requestRemoval(removal: RemovalRecord) {
+    updatePool((current) => ({ ...current, removals: [...current.removals, removal] }));
+  }
+
+  function reportRemovalProgress(id: string) {
+    updatePool((current) => {
+      if (current.stale) return current;
+      const machine = current.machines.find((item) => item.id === id)!;
+      if (machine.state !== 'Paused') return { ...current, machines: current.machines.map((item) => item.id === id ? { ...item, pendingPause: undefined, state: 'Paused' } : item) };
+      if (machine.drained) return { ...current, removals: current.removals.map((request) => request.machineId === id ? { ...request, needsSiteFinish: true } : request) };
+      return { ...current, machines: current.machines.map((item) => item.id === id ? { ...item, drained: true, jobs: 0 } : item) };
+    });
+  }
+
+  function cancelRemoval(id: string) {
+    updatePool((current) => ({
+      ...current, removals: current.removals.filter((request) => request.machineId !== id),
+      machines: current.machines.map((item) => item.id === id ? { ...item, state: 'Ready', pendingPause: undefined } : item),
+    }));
+  }
+
+  function finishRemoval(id: string) {
+    updatePool((current) => {
+      const request = current.removals.find((item) => item.machineId === id);
+      if (!request || (request.choice === 'after-job' && !request.needsSiteFinish)
+          || current.machines.some((item) => item.id !== id && item.state === 'Offline')) return current;
+      return { ...current, stale: current.stale || id === current.main, removals: current.removals.filter((item) => item.machineId !== id), removed: [...current.removed, { id, name: request.name }], machines: current.machines.filter((item) => item.id !== id) };
+    });
+    navigate('/removal');
+  }
 
   function onReport(example: Example) {
     setState((previous) => {
@@ -118,7 +154,8 @@ export default function App() {
     <Frame pool={pool} pools={pools} screen={screen} onPool={setPoolId}>
       <Routes>
         <Route index element={<Overview key={pool.id} pool={pool} onAdd={onAdd} />} />
-        <Route path="/machines" element={<Machines key={pool.id} pool={pool} onAdd={onAdd} />} />
+        <Route path="/machines" element={<Machines key={pool.id} pool={pool} onAdd={onAdd} onChange={updateMachine} />} />
+        <Route path="/removal" element={<Removal pool={pool} machineId={new URLSearchParams(search).get('machine')} onRequest={requestRemoval} onCleared={reportRemovalProgress} onFinish={finishRemoval} onCancel={cancelRemoval} />} />
         <Route path="/settings" element={<Settings key={pool.id} pool={pool} onRename={(name) => updatePool((current) => ({ ...current, name }))} onAppReport={(present) => updatePool((current) => ({ ...current, app: present ? sampleApp : null }))} />} />
         <Route path="/jobs" element={<Jobs key={pool.id} pool={pool} />} />
         <Route path="/history" element={<History key={pool.id} pool={pool} price={prices[poolId] ?? null} onPrice={(price) => setState((previous) => ({ ...previous, prices: { ...previous.prices, [poolId]: price } }))} />} />

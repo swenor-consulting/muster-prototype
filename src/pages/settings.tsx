@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownRight, ArrowRight, Bell, Github, Pencil, Workflow } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, Bell, Github, Pencil, Server, Workflow } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader, PoolStrip } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +46,10 @@ export function Settings({ pool, onRename, onAppReport }: { pool: Pool; onRename
         <div className="flex items-start gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-good"><Bell aria-hidden="true" className="size-5" /></span><div><h2 className="font-semibold">Messages</h2><p className="mt-1 text-sm text-muted-foreground">See how confirming an email address works, without sending anything.</p></div></div>
         <div className="border-t pt-4"><Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to="/messages">Manage messages <ArrowRight aria-hidden="true" /></Link></div>
       </Card>
+      {pool.managed && <Card className="gap-4 rounded-xl p-4 shadow-xs sm:p-5">
+        <div className="flex items-start gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-good"><Server aria-hidden="true" className="size-5" /></span><div><h2 className="font-semibold">Remove this pool</h2><p className="mt-1 text-sm text-muted-foreground">Remove the other machines first, then the main machine.</p></div></div>
+        <div className="border-t pt-4"><Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to="/removal">View removal steps <ArrowRight aria-hidden="true" /></Link></div>
+      </Card>}
     </div>
   </>;
 }

@@ -16,8 +16,11 @@ import { AddMachine } from './add-machine';
 
 const filters = ['All states', 'Ready', 'Offline', 'Paused'] as const;
 
-function MachineDetails({ machine, pool }: { machine: Machine; pool: Pool }) {
-  const resource = pool.id === 'oak' ? liveRoom.find((sample) => sample.machine === machine.id) : undefined;
+type ChangeMachine = (id: string, update: (machine: Machine) => Machine) => void;
+
+function MachineDetails({ machine, pool, onChange }: { machine: Machine; pool: Pool; onChange: ChangeMachine }) {
+  const resource = pool.id === 'oak' && !machine.drained && machine.state !== 'Paused' ? liveRoom.find((sample) => sample.machine === machine.id) : undefined;
+  const canPause = pool.managed && !pool.stale && machine.state !== 'Offline' && machine.version === sampleUpdate.newer && !pool.removals.some((request) => request.machineId === machine.id);
   const memory = resource?.memory ?? machine.memory;
   return (
     <>
@@ -36,6 +39,17 @@ function MachineDetails({ machine, pool }: { machine: Machine; pool: Pool }) {
       </SheetHeader>
       <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6 sm:py-6">
         {machine.state === 'Offline' && <div className="flex items-start gap-2 rounded-lg border border-attention-border bg-attention-surface p-3 text-xs text-attention"><CircleAlert aria-hidden="true" className="size-4 shrink-0" /><span>The main machine has not heard from {machine.name}.</span></div>}
+        {pool.managed && <section aria-label="Machine changes" className="space-y-2.5 rounded-xl border bg-card p-3.5">
+          <h3 className="text-sm font-semibold">Machine changes</h3>
+          {canPause && <>
+            <p className="text-xs text-muted-foreground">{machine.state === 'Paused' ? 'No new jobs. A paused main machine keeps running the pool.' : 'Pausing stops new jobs, not jobs that have started.'}</p>
+            {machine.pendingPause ? <div className="space-y-2">
+              <p role="status" className="text-xs text-attention">{machine.pendingPause === 'pause' ? 'Pause' : 'Resume'} requested. Waiting for the main machine to report it.</p>
+              <Button size="sm" onClick={() => onChange(machine.id, (current) => ({ ...current, state: current.pendingPause === 'pause' ? 'Paused' : 'Ready', pendingPause: undefined }))}>Preview {machine.pendingPause} report</Button>
+            </div> : <Button size="sm" variant="outline" onClick={() => onChange(machine.id, (current) => ({ ...current, pendingPause: current.state === 'Paused' ? 'resume' : 'pause' }))}>{machine.state === 'Paused' ? 'Resume' : 'Pause'}</Button>}
+          </>}
+          <div><Link className={buttonVariants({ variant: 'ghost', size: 'sm' })} to={'/removal?machine=' + machine.id}>View removal steps <ChevronRight aria-hidden="true" /></Link></div>
+        </section>}
         <section className="space-y-3" aria-label="Memory">
           <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Memory</h3><span className="text-xs text-muted-foreground">{memory ? memory.total + ' GB for jobs' : 'Not measured'}</span></div>
           {memory && <><MemoryBar memory={memory} className="h-2" /><MemoryLegend memory={memory} /></>}
@@ -73,10 +87,11 @@ function MachineDetails({ machine, pool }: { machine: Machine; pool: Pool }) {
   );
 }
 
-export function Machines({ pool, onAdd }: { pool: Pool; onAdd: (machine: Machine) => void }) {
+export function Machines({ pool, onAdd, onChange }: { pool: Pool; onAdd: (machine: Machine) => void; onChange: ChangeMachine }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<string>(filters[0]);
-  const [details, setDetails] = useState<Machine | null>(null);
+  const [detailsId, setDetails] = useState<string | null>(null);
+  const details = pool.machines.find((machine) => machine.id === detailsId);
   const opener = useRef<HTMLButtonElement>(null);
   const ready = pool.machines.filter((machine) => machine.state === 'Ready').length;
   const problems = openProblems(pool.report);
@@ -120,7 +135,7 @@ export function Machines({ pool, onAdd }: { pool: Pool; onAdd: (machine: Machine
             {visible.map((machine) => (
               <TableRow key={machine.id}>
                 <TableCell className="py-2.5 pl-3.5 sm:pl-4">
-                  <button type="button" className="flex max-w-full items-center gap-2.5 rounded-md text-left hover:text-good" onClick={(event) => { opener.current = event.currentTarget; setDetails(machine); }}>
+                  <button type="button" className="flex max-w-full items-center gap-2.5 rounded-md text-left hover:text-good" onClick={(event) => { opener.current = event.currentTarget; setDetails(machine.id); }}>
                     <span className="hidden size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground min-[365px]:grid"><Server aria-hidden="true" className="size-4" strokeWidth={1.7} /></span>
                     <span className="min-w-0">
                       <span className="block font-semibold">{machine.name}</span>
@@ -148,9 +163,9 @@ export function Machines({ pool, onAdd }: { pool: Pool; onAdd: (machine: Machine
           <Button variant="ghost" size="sm" onClick={() => { setQuery(''); setFilter(filters[0]); }}><X aria-hidden="true" />Clear filters</Button>
         </div>}
       </Card>
-      <Sheet open={details !== null} onOpenChange={(open) => { if (!open) setDetails(null); }}>
+      <Sheet open={!!details} onOpenChange={(open) => { if (!open) setDetails(null); }}>
         <SheetContent className="w-full max-w-[100vw] gap-0 sm:max-w-[30rem]" onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus(); }}>
-          {details && <MachineDetails machine={details} pool={pool} />}
+          {details && <MachineDetails machine={details} pool={pool} onChange={onChange} />}
         </SheetContent>
       </Sheet>
     </>
