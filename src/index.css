@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--border-control);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-danger-surface: var(--danger-surface);
+  --color-attention: var(--attention);
+  --color-attention-surface: var(--attention-surface);
+  --color-attention-border: var(--attention-border);
+  --color-attention-icon: var(--attention-icon);
+  --color-good: var(--accent-foreground);
+  --color-memory-in-use: var(--memory-in-use);
+  --color-memory-held: var(--memory-held);
+  --color-plot: var(--plot);
+  --color-plot-target: var(--plot-target);
+}
+
+:root {
+  color-scheme: light;
+  --background: #f8f9f6;
+  --foreground: #19251e;
+  --sidebar: #f0f2ed;
+  --card: #fff;
+  --primary: #285f49;
+  --primary-foreground: #fff;
+  --secondary: #eef1eb;
+  --muted-foreground: #5b6860;
+  --accent: #e3eee5;
+  --accent-foreground: #285f49;
+  --border: #e0e5dd;
+  --border-control: #ced7cf;
+  --ring: #36755a;
+  --destructive: #a63c32;
+  --danger-surface: #fbebe6;
+  --attention: #805719;
+  --attention-surface: #f7f1df;
+  --attention-border: #eae2ca;
+  --attention-icon: #f0e5c7;
+  --memory-in-use: #478565;
+  --memory-held: #9dc0ae;
+  --plot: #36755a;
+  --plot-target: #a37a35;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #161b18;
+  --foreground: #e9f1ea;
+  --sidebar: #111713;
+  --card: #1d2520;
+  --primary: #8ac7a6;
+  --primary-foreground: #142a1c;
+  --secondary: #2b352d;
+  --muted-foreground: #acb9af;
+  --accent: #284135;
+  --accent-foreground: #a2d4b8;
+  --border: #353f37;
+  --border-control: #4b584e;
+  --ring: #91c9a9;
+  --destructive: #f3a198;
+  --danger-surface: #382522;
+  --attention: #edc479;
+  --attention-surface: #352b1b;
+  --attention-border: #4e4027;
+  --attention-icon: #4c3b20;
+  --memory-in-use: #87c4a4;
+  --memory-held: #59806b;
+  --plot: #8ac7a6;
+  --plot-target: #c89b56;
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-sm text-foreground antialiased; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

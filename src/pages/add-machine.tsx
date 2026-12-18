@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, ChevronDown, CircleAlert, CircleCheck, CircleHelp, Clock3, Copy, Play, Plus, Terminal } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Feedback } from '@/components/common';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { nextSampleMachine, type Machine, type Pool } from '@/demo';
+import { cn } from '@/lib/utils';
+
+const validity = 15 * 60 * 1000;
+const steps = ['Command used', 'Checked the machine', 'Joined the private network', 'Installed what jobs need', 'Confirmed by the main machine', 'Ready reported'];
+const stepTime = [370, 590, 750, 950, 690, 500];
+
+type SetupProps = { pool: Pool; onAdd: (machine: Machine) => void };
+type Phase = 'waiting' | 'firewall' | 'playing' | 'done';
+
+export function AddMachine(props: SetupProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild><Button className="h-9 shrink-0 rounded-lg px-3.5 font-semibold sm:h-10"><Plus aria-hidden="true" />Add New Machine</Button></SheetTrigger>
+      <SheetContent className="w-full max-w-[100vw] gap-0 sm:max-w-[32rem]">
+        <SheetHeader className="flex-row items-start gap-3 border-b p-5 pr-12 sm:p-6 sm:pr-14">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><Terminal aria-hidden="true" className="size-5" /></span>
+          <div className="space-y-1">
+            <SheetTitle className="text-[1.25rem] leading-tight font-semibold tracking-tight">Add New Machine</SheetTitle>
+            <SheetDescription>Add a machine to {props.pool.name}.</SheetDescription>
+          </div>
+        </SheetHeader>
+        {open && <SetupFlow {...props} />}
+        <SheetFooter className="mt-auto flex-row items-center justify-between gap-2 border-t px-5 py-3 sm:flex-row sm:px-6">
+          <Feedback screen="Add New Machine" />
+          <SheetClose asChild><Button variant="outline" size="sm">Close</Button></SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function SetupFlow({ pool, onAdd }: SetupProps) {
+  const [machine] = useState(() => nextSampleMachine(pool));
+  const [command, setCommand] = useState(() => ({ serial: 1, expires: Date.now() + validity }));
+  const [remaining, setRemaining] = useState(validity / 1000);
+  const [copy, setCopy] = useState<{ serial: number; state: 'copied' | 'failed' }>();
+  const [phase, setPhase] = useState<Phase>('waiting');
+  const [step, setStep] = useState(0);
+  const report = useRef<HTMLHeadingElement>(null);
+  const commandText = '# curl -fsSL https://get.muster.invalid/v0.9.0 | sh -s -- SAMPLEONLY-' + String(command.serial).padStart(2, '0');
+  const showingCommand = phase === 'waiting' || phase === 'firewall';
+  const copyState = copy?.serial === command.serial ? copy.state : undefined;
+  useEffect(() => {
+    if (!showingCommand || remaining === 0) return;
+    const timer = window.setInterval(() => setRemaining(Math.max(0, Math.ceil((command.expires - Date.now()) / 1000))), 1000);
+    return () => window.clearInterval(timer);
+  }, [command.expires, remaining === 0, showingCommand]);
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const timer = window.setTimeout(() => {
+      if (step < steps.length - 1) setStep(step + 1);
+      else {
+        setPhase('done');
+        onAdd(machine);
+      }
+    }, stepTime[step]);
+    return () => window.clearTimeout(timer);
+  }, [machine, onAdd, phase, step]);
+  useEffect(() => {
+    if (phase !== 'waiting') report.current?.focus();
+  }, [phase]);
+
+  function renew() {
+    setCommand({ serial: command.serial + 1, expires: Date.now() + validity });
+    setRemaining(validity / 1000);
+    setPhase('waiting');
+  }
+  async function copyCommand() {
+    try {
+      await navigator.clipboard.writeText(commandText);
+      setCopy({ serial: command.serial, state: 'copied' });
+    } catch {
+      setCopy({ serial: command.serial, state: 'failed' });
+    }
+  }
+  function simulate() {
+    setStep(0);
+    setPhase('playing');
+  }
+  const headline = phase === 'done' ? 'Machine added' : phase === 'playing' ? 'Setting up ' + machine.name : phase === 'firewall' ? 'The firewall is off' : 'Waiting for the new machine';
+  const canPlay = remaining > 0;
+  return (
+    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-5 pb-6 sm:px-6 sm:pt-6">
+      {showingCommand ? (
+        <section aria-labelledby="sample-command-heading" className="space-y-3">
+          <div>
+            <h2 id="sample-command-heading" className="font-semibold">1. Copy the sample command</h2>
+            <p className="mt-1 text-xs text-muted-foreground">In Muster, you paste one command on the new machine.</p>
+          </div>
+          <div className="space-y-3 rounded-xl border bg-card p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <Badge variant="secondary" className="font-medium text-muted-foreground">Sample only</Badge>
+              <Button variant="outline" size="sm" disabled={!canPlay} onClick={copyCommand} aria-label="Copy sample command">
+                {copyState === 'copied' && canPlay ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                {copyState === 'copied' && canPlay ? 'Copied' : 'Copy'}
+              </Button>
+            </div>
+            <pre className="overflow-auto rounded-lg bg-secondary px-3 py-2.5 font-mono text-xs leading-relaxed" tabIndex={0}><code>{commandText}</code></pre>
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <span className="text-xs text-muted-foreground" role="timer">{canPlay ? 'Works once · ' + Math.floor(remaining / 60) + ' min ' + String(remaining % 60).padStart(2, '0') + ' s left' : 'Sample command expired'}</span>
+              <Button variant="ghost" size="sm" className="h-7 px-1.5 text-xs text-good" onClick={renew}>Make a new command</Button>
+            </div>
+            <span role="status" className={cn('text-xs', copyState !== 'failed' && 'sr-only')}>
+              {copyState === 'copied' ? 'Sample command copied. Setup has not started.' : copyState === 'failed' ? 'Couldn’t copy. Select the sample command to copy it.' : ''}
+            </span>
+          </div>
+          <Popover>
+            <PopoverTrigger asChild><Button variant="ghost" size="sm" className="h-auto whitespace-normal justify-start py-2 px-1 text-left text-xs text-good"><CircleHelp aria-hidden="true" /> Machine requirements and what Muster reads</Button></PopoverTrigger>
+            <PopoverContent align="start" className="w-[min(22rem,calc(100vw-2.5rem))] space-y-3 text-xs leading-relaxed">
+              <div><h3 className="font-semibold">Machine requirements</h3><p className="mt-1 text-muted-foreground">Ubuntu 24.04 or newer, the firewall on, and a name up to 63 characters. Use a directory only you can write to.</p></div>
+              <div><h3 className="font-semibold">What Muster reads</h3><p className="mt-1 text-muted-foreground">While you are signed in, the site can read job names and wait times from the pool’s main machine. Adding to an existing pool does not change those reads.</p></div>
+            </PopoverContent>
+          </Popover>
+        </section>
+      ) : <p className="flex items-center gap-2 text-xs text-muted-foreground"><Check aria-hidden="true" className="size-4 text-good" />Sample command used on {machine.name}.</p>}
+      <section aria-labelledby="setup-heading" className="space-y-3">
+        <h2 id="setup-heading" className="font-semibold">2. Watch it set up</h2>
+        <div className={cn('rounded-xl border bg-card p-3.5 sm:p-4', phase === 'firewall' && 'border-attention-border bg-attention-surface', phase === 'done' && 'bg-accent')}>
+          <div className="flex items-start gap-3">
+            <span className={cn('grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground', phase === 'done' && 'bg-card text-good', phase === 'firewall' && 'bg-attention-icon text-attention')}>
+              {phase === 'done' ? <CircleCheck aria-hidden="true" className="size-4" /> : phase === 'firewall' ? <CircleAlert aria-hidden="true" className="size-4" /> : <Clock3 aria-hidden="true" className="size-4" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 ref={report} tabIndex={-1} className="leading-5 font-semibold focus:outline-none">{headline}</h3>
+              {phase === 'waiting' && <p className="mt-0.5 text-xs text-muted-foreground">The sample command won’t run anything.</p>}
+              {phase === 'firewall' && <p className="mt-0.5 text-xs text-muted-foreground">The command is unused. Turn on the firewall before trying again.</p>}
+              {phase === 'done' && <p className="mt-0.5 text-xs text-muted-foreground">{machine.name} is ready in the {pool.name} sample pool.</p>}
+              {showingCommand && <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <Button size="sm" onClick={simulate} disabled={!canPlay}><Play aria-hidden="true" />{phase === 'firewall' ? 'Retry sample setup' : 'Preview setup'}</Button>
+                {phase === 'waiting' && <DropdownMenu>
+                  <DropdownMenuTrigger asChild><Button size="sm" variant="ghost" disabled={!canPlay}>More examples <ChevronDown aria-hidden="true" /></Button></DropdownMenuTrigger>
+                  <DropdownMenuContent align="start"><DropdownMenuItem onSelect={() => setPhase('firewall')}>Show a firewall check that stops</DropdownMenuItem></DropdownMenuContent>
+                </DropdownMenu>}
+              </div>}
+              {phase === 'done' && <SheetClose asChild><Button size="sm" className="mt-3" asChild><Link to="/machines">View machines <ArrowRight aria-hidden="true" /></Link></Button></SheetClose>}
+            </div>
+          </div>
+        </div>
+        {(phase === 'playing' || phase === 'done') && <ol className="divide-y overflow-hidden rounded-xl border bg-card" aria-label="Setup steps">
+          {steps.map((text, index) => {
+            const done = phase === 'done' || index < step;
+            const current = phase === 'playing' && index === step;
+            return <li key={text} aria-current={current ? 'step' : undefined} className={cn('flex min-h-11 items-center gap-2.5 px-3.5 py-2 text-sm', current && 'bg-accent', !current && !done && 'text-muted-foreground')}>
+              <span aria-hidden="true" className={cn('grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-medium', done ? 'bg-accent text-good' : 'bg-secondary text-muted-foreground')}>
+                {done ? <Check className="size-3.5" /> : index + 1}
+              </span>
+              <span className="min-w-0 flex-1">{text}</span>
+              <span className="shrink-0 text-[11px] text-muted-foreground">{done ? 'Done' : current ? 'In progress' : 'Waiting'}</span>
+            </li>;
+          })}
+        </ol>}
+        <span className="sr-only" role="status">{phase === 'playing' ? 'In progress: ' + steps[step] : phase === 'done' ? 'Sample setup complete.' : ''}</span>
+      </section>
+    </div>
+  );
+}
