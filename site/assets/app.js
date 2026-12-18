@@ -124,12 +124,13 @@
 
   /* A condition is `name`, `!name`, or `name OP value` with OP one of
      = != >= <= > <. Several conditions joined by `,` must all hold; `|`
-     separates alternatives. */
+     separates alternatives. A name is letters, digits, `_` and `.`, with
+     single hyphens only between them (`removed.studio-2`). */
   function holds(expr) {
     return expr.split('|').some(function (alt) {
       return alt.split(',').every(function (cond) {
         cond = cond.trim();
-        var m = /^([\w.-]+)\s*(!=|>=|<=|=|>|<)\s*(.*)$/.exec(cond);
+        var m = /^([\w.]+(?:-[\w.]+)*)\s*(!=|>=|<=|=|>|<)\s*(.*)$/.exec(cond);
         if (!m) {
           return cond.charAt(0) === '!' ? !get(cond.slice(1).trim()) : !!get(cond);
         }
