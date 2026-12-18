@@ -111,6 +111,9 @@
     </div>
 
     <p class="muted" data-in="setup">The command was used today 14:21, on elm. It adds no other machine.</p>
+    <p class="notice warn" data-in="setup" data-show-if="removing.elm"><strong>The removal of elm is not finished.</strong> Until it is,
+      the site makes no new command for oak. The command already used for elm is not affected.
+      <a href="remove-machine.html?machine=elm">Finish removing elm</a></p>
 
     <div class="proto" data-proto data-in="command gate">
       <span class="proto-tag">Prototype control</span>
@@ -123,8 +126,9 @@
     </div>
     <div class="proto" data-proto data-in="setup">
       <span class="proto-tag">Prototype control</span> The gate between adding and removing shows before a command is made:
-      <button type="button" class="btn small" data-hide-if="removed.birch" data-start-again data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now">Start this page again with the removal of birch not finished</button>
-      <span data-show-if="removed.birch">birch is no longer in this pool, so this page has no unfinished removal to show it with.</span>
+      <button type="button" class="btn small" data-hide-if="removed.birch|removing.elm" data-start-again data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now">Start this page again with the removal of birch not finished</button>
+      <span data-show-if="removed.birch,!removing.elm">birch is no longer in this pool, so this page has no unfinished removal to show it with.</span>
+      <span data-show-if="removing.elm">the removal of elm is not finished, so this page starts again only once that removal is finished or taken back on its own screen.</span>
     </div>
   </section>
 
@@ -244,7 +248,7 @@
         <button type="button" class="btn small" data-set="elm=6; removed.elm=" data-show-if="elm<5,!elmStop">Skip to Machine added</button>
         <button type="button" class="btn small" data-set="elm=2; elmStop=" data-show-if="elmStop=small">elm gets more memory and the carry-on line is run</button>
         <button type="button" class="btn small" data-set="elmStop=" data-show-if="elmStop=quiet">elm reports again</button>
-        <button type="button" class="btn small" data-start-again>Start this page again</button>
+        <button type="button" class="btn small" data-hide-if="removing.elm" data-start-again>Start this page again</button>
       </span>
     </div>
   </section>

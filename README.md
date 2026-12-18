@@ -32,10 +32,13 @@ work out what a pool would do, and it is judged against this contract.
 
 - **State is kept between screens in three flows only.**
   - Adding a machine: Add a machine, then Machines and Your pools.
-  - The first visit: First visit and the GitHub stand-in.
+  - The first visit: First visit and the GitHub stand-in. The stand-in brings
+    GitHub's return only to the attempt that opened it.
   - A removal, with the pause it is made of: the removal screens, then
     Machines, Your pools, the Add a machine screen (which gives no command
     while a removal is unfinished) and the problem about a removed machine.
+    Apart from "Start over", a removal ends only when it finishes or, for
+    "Let it finish, then remove", when its resume is reported.
     Once a pool's main machine is removed, Your pools and Account show the
     pool as gone; the bar at the top and the pool's own screens (Machines, its
     other tabs and Add a machine) keep showing it, and the removal screens say
@@ -78,4 +81,9 @@ Plain static files under `site/`, one HTML file per screen, with no build step.
   request; the `pages` workflow runs it again and publishes `site/` with GitHub
   Pages.
 
-To look at it locally, open `site/index.html` in a browser.
+To look at it locally, serve `site/` and open `http://127.0.0.1:8000/`:
+
+    python3 -m http.server --bind 127.0.0.1 --directory site 8000
+
+Opened straight from the files instead, a browser may keep nothing between
+them, and the three flows then stop at each screen's edge.

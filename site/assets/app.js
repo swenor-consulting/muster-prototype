@@ -6,7 +6,7 @@
   'use strict';
 
   var REPO = 'swenor-consulting/muster-prototype';
-  var STORE = 'muster-prototype-v2';
+  var STORE = 'muster-prototype-v3';
 
   /* ---------- sample pools (one owner, two pools) ---------- */
   var POOLS = {
@@ -40,7 +40,7 @@
   /* ---------- state ---------- */
   /* Kept between screens: only what the three flows that cross screens need.
        adding a machine                        elm, elmStop
-       the first visit and the GitHub stand-in first
+       the first visit and the GitHub stand-in first, firstTry
        a removal, with the pause it is made of rm.*, rmHow.*, removing.*,
                                                removed.*, paused.*, resume.*
      Every other name is this page's own: it lasts until the page is left or
@@ -51,7 +51,7 @@
      screen and its frame show the sample as it starts. */
   var FLOWS = {
     machines: /^(?:elm|elmStop|(?:rm|rmHow|removing|removed|paused|resume)\.[\w-]+)$/,
-    first: /^first$/
+    first: /^(?:first|firstTry)$/
   };
   var flow = FLOWS[document.body.getAttribute('data-keeps')];
   function kept(name) { return !!flow && flow.test(name); }
@@ -211,7 +211,7 @@
        address holds a path on the visitor's disk, and an address can carry
        anything. */
     var known = location.search.slice(1).split('&').filter(function (pair) {
-      return /^(?:pool|machine|for|from|show|repo|job|line|size)=[\w.%:+\/=-]{1,80}$/.test(pair);
+      return /^(?:pool|machine|for|from|show|repo|job|line|size|try)=[\w.%:+\/=-]{1,80}$/.test(pair);
     });
     var text = 'Screen: ' + screen + '\nPage: site/' + (location.pathname.split('/').pop() || 'index.html') +
       (known.length ? '?' + known.join('&') : '') +

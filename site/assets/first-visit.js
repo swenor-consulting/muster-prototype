@@ -1,6 +1,6 @@
-/* First visit: the sample command (another one on request) and the marks on
-   the setup steps. Everything else on the page is declarative state from
-   app.js. */
+/* First visit: the sample command (another one on request), the marks on the
+   setup steps, and the mark of each Connect GitHub attempt. Everything else
+   on the page is declarative state from app.js. */
 (function () {
   'use strict';
 
@@ -10,7 +10,11 @@
   var code = document.getElementById('first-command');
   var note = document.getElementById('fv-new-note');
   var steps = document.getElementById('fv-steps');
+  var connect = document.getElementById('fv-connect');
+  var again = document.getElementById('fv-again');
   var made = 0;
+
+  function standIn(mark) { return 'on-github.html?for=first&try=' + mark; }
 
   function showSteps() {
     var first = String(Proto.get('first', ''));
@@ -26,7 +30,19 @@
     Array.prototype.forEach.call(document.querySelectorAll('ol.big-steps > li'), function (li) {
       li.classList.toggle('fv-open', !!open[li.getAttribute('data-step')]);
     });
+    again.setAttribute('href', standIn(Proto.get('firstTry', '')));
   }
+
+  /* Each Connect GitHub is an attempt of its own. Its mark is kept here and
+     goes into the stand-in's address, so a stand-in left open from an attempt
+     that ended cannot bring GitHub's return to a later one. The address is set
+     before the browser follows it. */
+  connect.addEventListener('click', function () {
+    var mark = Date.now().toString(36);
+    Proto.set('firstTry', mark);
+    Proto.set('first', 'at-github');
+    connect.setAttribute('href', standIn(mark));
+  });
 
   document.getElementById('fv-new-command').addEventListener('click', function () {
     made = (made + 1) % ENDINGS.length;

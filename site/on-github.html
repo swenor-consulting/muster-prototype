@@ -17,8 +17,9 @@
 
   ?for=first    create and install the pool's first App (from first-visit.html).
                 Finishing opens first-visit.html. It sets first=github-back only while the
-                first visit waits at GitHub (first=at-github). Opened any other way it sets
-                nothing, and a purple note says so.
+                first visit waits at GitHub (first=at-github) for the attempt this page was
+                opened for (?try= equals the kept firstTry). Opened any other way, or for
+                an attempt that ended, it sets nothing, and a purple note says so.
   ?for=org2     the same for a further organization, acme-labs (from github.html).
                 It sets nothing: org2 is github.html's own name, handed over in the address.
                 Finishing opens github.html?show=org2=returned, going back without
@@ -65,11 +66,11 @@
           </li>
         </ol>
         <div data-for="first">
-          <p data-show-if="first=at-github"><a class="btn primary" href="first-visit.html" data-set="first=github-back">Create GitHub App, then Install</a></p>
-          <div data-hide-if="first=at-github">
+          <p id="gh-return" hidden><a class="btn primary" href="first-visit.html" data-set="first=github-back">Create GitHub App, then Install</a></p>
+          <div id="gh-no-return">
             <p><a class="btn primary" href="first-visit.html">Create GitHub App, then Install</a></p>
             <div class="proto" data-proto>
-              <span class="proto-tag">Prototype</span> This stand-in was opened outside a first visit that waits at GitHub, so going back changes nothing there. First visit shows the return from GitHub only after its own Connect GitHub.
+              <span class="proto-tag">Prototype</span> First visit is not waiting for this stand-in: it was opened outside a Connect GitHub, or that attempt has ended. Going back changes nothing there. First visit shows the return from GitHub only for the attempt its own Connect GitHub opened.
             </div>
           </div>
         </div>

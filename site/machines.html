@@ -73,8 +73,8 @@
           <p class="small muted">Muster 0.9.0 · Ubuntu 24.04</p>
           <p class="row small actions">
             <a href="jobs-now.html">3 jobs running</a>
-            <button class="btn small" type="button" data-hide-if="paused.oak" data-set="paused.oak=asked">Pause</button>
-            <button class="btn small" type="button" data-show-if="paused.oak=yes,!resume.oak" data-set="resume.oak=asked">Resume</button>
+            <button class="btn small" type="button" data-hide-if="paused.oak|removing.oak" data-set="paused.oak=asked">Pause</button>
+            <button class="btn small" type="button" data-show-if="paused.oak=yes,!resume.oak,!removing.oak" data-set="resume.oak=asked">Resume</button>
             <a href="remove-machine.html?machine=oak" data-show-if="removed.birch,removed.cedar,elm!=6,!removing.oak">Remove machine</a>
           </p>
           <p class="small muted" data-hide-if="removed.birch,removed.cedar,elm!=6">The main machine
@@ -89,8 +89,7 @@
           <div class="notice" data-show-if="paused.oak=yes,resume.oak=asked">
             <strong>Resume asked for oak.</strong> Waiting for the pool to report it. Until then oak stays shown as paused.
             <div class="proto" data-proto><span class="proto-tag">Prototype control</span> Pretend the pool reports it:
-              <button class="btn small" type="button" data-hide-if="removing.oak" data-set="paused.oak=; resume.oak=">The pool reports oak takes new jobs again</button>
-              <button class="btn small" type="button" data-show-if="removing.oak" data-set="paused.oak=; resume.oak=; removing.oak=; rmHow.oak=; rm.oak=cancelled">The pool reports oak takes new jobs again</button></div>
+              <button class="btn small" type="button" data-set="paused.oak=; resume.oak=">The pool reports oak takes new jobs again</button></div>
           </div>
         </div>
       </div>

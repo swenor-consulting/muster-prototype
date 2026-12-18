@@ -26,7 +26,7 @@ PARTS = range(1, 26)
 # names the flow, and its own frame reads state through that same gate.
 KEPT = {
     "machines": re.compile(r"^(?:elm|elmStop|(?:rm|rmHow|removing|removed|paused|resume)\.[\w-]*)$"),
-    "first": re.compile(r"^first$"),
+    "first": re.compile(r"^(?:first|firstTry)$"),
 }
 # The one screen that moves by itself: the Live view's fixed loop.
 MOVING = {"live.js"}

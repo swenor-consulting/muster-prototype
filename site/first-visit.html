@@ -22,7 +22,10 @@
     3             Joined your pool's private network; it is installing what jobs need
     4             the machine's own steps are finished; the pool has not reported the machine yet
     5             Machine added (the pool's own report shows it); step 2, Connect GitHub, opens
-    at-github     the owner clicked Connect GitHub and GitHub has not sent them back
+    at-github     the owner clicked Connect GitHub and GitHub has not sent them back. Each click is an
+                  attempt of its own: assets/first-visit.js keeps its mark in firstTry and puts the same
+                  mark in the stand-in's address (?try=), so only the stand-in opened for the attempt
+                  this page waits for brings GitHub's return
     github-lost   that attempt ended without GitHub's answer reaching the site; the owner can try again
     github-back   set by on-github.html: GitHub sent the owner back. Nothing is claimed; the page waits for the pool
     offered       the pool's report names a job size to use: the runs-on line shows, "Waiting for your first job"
@@ -143,7 +146,7 @@
           <li>Actions: read</li>
           <li>Metadata: read</li>
         </ul>
-        <p><a class="btn primary" href="on-github.html?for=first" data-set="first=at-github">Connect GitHub</a></p>
+        <p><a class="btn primary" id="fv-connect" href="on-github.html?for=first">Connect GitHub</a></p>
         <p class="muted small">The App's private key is kept on your main machine. This site does not hold it.</p>
       </div>
 
@@ -152,7 +155,7 @@
         <p class="muted small">You started today 14:18, for acme. Nothing here moves until GitHub sends you back to this site: opening this page again, or visiting GitHub, proves nothing. If GitHub asked an owner of the organization to approve, it may be waiting for them.</p>
         <div class="proto" data-proto>
           <span class="proto-tag">Prototype control</span> You are here without GitHub's return.
-          <a class="btn small" href="on-github.html?for=first">Open the GitHub stand-in again</a>
+          <a class="btn small" id="fv-again" href="on-github.html?for=first">Open the GitHub stand-in again</a>
           <button type="button" class="btn small" data-set="first=github-lost">The attempt ends without GitHub's answer</button>
         </div>
       </div>
@@ -216,7 +219,7 @@
 
   <div class="proto" data-proto data-show-if="first">
     <span class="proto-tag">Prototype control</span>
-    <button type="button" class="btn small" data-set="first=; firstCode=">Start this story again</button>
+    <button type="button" class="btn small" data-set="first=; firstTry=; firstCode=">Start this story again</button>
   </div>
 </div>
 

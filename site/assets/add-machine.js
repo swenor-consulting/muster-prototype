@@ -62,7 +62,9 @@
       Proto.machineGone(unfinished());
     } else if (target.hasAttribute('data-start-again')) {
       /* elm as a machine nobody has added yet: nothing of it stays, neither a
-         pause or removal it was in the middle of, nor that it was removed */
+         pause it was in the middle of, nor that it was removed. The page does
+         not offer this while a removal of elm is unfinished: only that
+         removal's own screen finishes it or takes it back. */
       Proto.machineGone('elm');
       Proto.set('removed.elm', '');
     } else if (target.hasAttribute('data-add-to')) {

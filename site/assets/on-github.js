@@ -3,8 +3,8 @@
    App), ?for=file (a workflow file), ?for=search (code search). This script
    shows the matching blocks and fills in the names. The buttons that finish
    are plain addresses in the page; the only data-set is the first visit's
-   return, which app.js shows while the first visit waits at GitHub. Nothing
-   here reaches GitHub. */
+   return, offered while the first visit waits at GitHub for the attempt this
+   page was opened for (?try=). Nothing here reaches GitHub. */
 (function () {
   'use strict';
 
@@ -60,4 +60,15 @@
   });
   document.getElementById('gh-title').textContent = title;
   document.getElementById('gh-address').textContent = address;
+
+  /* GitHub's return belongs to the attempt that opened this page. First visit
+     keeps the mark of the attempt it waits for; the address carries this
+     page's. An attempt that ended, or a later one, is not this page's to
+     answer. */
+  var mark = param('try', '');
+  Proto.onChange(function () {
+    var waits = !!mark && Proto.get('first') === 'at-github' && Proto.get('firstTry') === mark;
+    document.getElementById('gh-return').hidden = !waits;
+    document.getElementById('gh-no-return').hidden = waits;
+  });
 }());
