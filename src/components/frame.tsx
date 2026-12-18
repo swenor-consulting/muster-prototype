@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Feedback } from '@/components/common';
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import type { Pool } from '@/demo';
 
@@ -23,12 +24,6 @@ export const secondary = [
   { path: '/problems', name: 'Problems', icon: CircleAlert },
   { path: '/live', name: 'Live view', icon: Activity },
 ];
-
-const themeStorage = 'muster-prototype-theme';
-function initialTheme() {
-  const stored = localStorage.getItem(themeStorage);
-  return stored === 'dark' || stored === 'light' ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
 
 type Navigation = {
   pool: Pool;
@@ -89,15 +84,11 @@ function Rail({ pool, pools, onPool, dark, toggleTheme, close }: RailProps) {
 }
 
 export function Frame({ children, screen, ...navigation }: Navigation & { screen: string; children: ReactNode }) {
-  const [theme, setTheme] = useState(initialTheme);
+  const { dark, toggleTheme } = useTheme();
   const [mobile, setMobile] = useState(false);
   const main = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const previous = useRef(pathname);
-  const dark = theme === 'dark';
-  useLayoutEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-  }, [dark]);
   useLayoutEffect(() => {
     document.title = screen + ' · Muster';
     if (previous.current !== pathname) {
@@ -106,11 +97,6 @@ export function Frame({ children, screen, ...navigation }: Navigation & { screen
       window.scrollTo(0, 0);
     }
   }, [pathname, screen]);
-  function toggleTheme() {
-    const next = dark ? 'light' : 'dark';
-    localStorage.setItem(themeStorage, next);
-    setTheme(next);
-  }
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[224px_minmax(0,1fr)]">
       <button type="button" className={cn(buttonVariants(), 'sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50')} onClick={() => main.current?.focus()}>Skip to main content</button>

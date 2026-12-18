@@ -1,9 +1,10 @@
 # Hosted Muster prototype
 
 Open <https://swenor-consulting.github.io/muster-prototype/> to explore the
-sample account. Start on Overview, open Machines, or use **Add New Machine**
-to preview setup. **Feedback** opens a public GitHub issue with the screen
-name filled in.
+ sample account. Start on Overview, open Machines, or use **Add New Machine**
+ to preview setup. In **Settings → Preview first visit**, try a separate sample
+ account from the first machine through the first GitHub Actions job.
+ **Feedback** opens a public GitHub issue with the screen name filled in.
 
 The prototype does not connect to Hosted Muster, GitHub sign-in or any
 machine. Names, results and commands are examples. The add command is a
@@ -12,7 +13,7 @@ changes stay in the tab, and **About this prototype → Start over** resets them
 
 The [Muster design brief](https://github.com/swenor-consulting/muster/blob/main/docs/design-brief.md)
 is the design of record. Screens that say “Coming in this prototype” are
-outside the initial Overview, Machines and setup checkpoint.
+not part of the published sample flows yet.
 
 ## Run locally
 

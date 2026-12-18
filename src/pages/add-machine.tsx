@@ -11,11 +11,30 @@ import { nextSampleMachine, type Machine, type Pool } from '@/demo';
 import { cn } from '@/lib/utils';
 
 const validity = 15 * 60 * 1000;
-const steps = ['Command used', 'Checked the machine', 'Joined the private network', 'Installed what jobs need', 'Main machine confirmed', 'New machine reported it is ready'];
+const commonSteps = ['Command used', 'Checked the machine', 'Joined the private network', 'Installed what jobs need'];
+const stepsByMode = {
+  first: [...commonSteps, 'Main machine checked in'],
+  additional: [...commonSteps, 'Main machine confirmed', 'New machine reported it is ready'],
+};
 const stepTime = [370, 590, 750, 950, 690, 500];
 
+export type SetupState = {
+  command: { serial: number; expires: number };
+  phase: 'waiting' | 'firewall' | 'playing' | 'done';
+  step: number;
+};
+export function createSetupState(serial = 1): SetupState {
+  return { command: { serial, expires: Date.now() + validity }, phase: 'waiting', step: 0 };
+}
 type SetupProps = { pool: Pool; onAdd: (machine: Machine) => void };
-type Phase = 'waiting' | 'firewall' | 'playing' | 'done';
+type SetupFlowProps = {
+  mode: keyof typeof stepsByMode;
+  machine: Machine;
+  poolName: string;
+  state: SetupState;
+  onState: (state: SetupState) => void;
+  onComplete?: (machine: Machine) => void;
+};
 
 export function AddMachine(props: SetupProps) {
   const [open, setOpen] = useState(false);
@@ -30,7 +49,7 @@ export function AddMachine(props: SetupProps) {
             <SheetDescription>Add a machine to {props.pool.name}.</SheetDescription>
           </div>
         </SheetHeader>
-        {open && <SetupFlow {...props} />}
+        {open && <DrawerSetup {...props} />}
         <SheetFooter className="mt-auto flex-row items-center justify-between gap-2 border-t px-5 py-3 sm:flex-row sm:px-6">
           <Feedback screen="Add New Machine" />
           <SheetClose asChild><Button variant="outline" size="sm">Close</Button></SheetClose>
@@ -40,41 +59,50 @@ export function AddMachine(props: SetupProps) {
   );
 }
 
-function SetupFlow({ pool, onAdd }: SetupProps) {
+function DrawerSetup({ pool, onAdd }: SetupProps) {
   const [machine] = useState(() => nextSampleMachine(pool));
-  const [command, setCommand] = useState(() => ({ serial: 1, expires: Date.now() + validity }));
-  const [remaining, setRemaining] = useState(validity / 1000);
+  const [state, setState] = useState(createSetupState);
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-6 sm:px-6 sm:pt-6">
+      <SetupFlow mode="additional" machine={machine} poolName={pool.name} state={state} onState={setState} onComplete={onAdd} />
+    </div>
+  );
+}
+
+export function SetupFlow({ mode, machine, poolName, state, onState, onComplete }: SetupFlowProps) {
+  const { command, phase, step } = state;
+  const steps = stepsByMode[mode];
+  const [now, setNow] = useState(Date.now);
+  const remaining = Math.max(0, Math.ceil((command.expires - now) / 1000));
   const [copy, setCopy] = useState<{ serial: number; state: 'copied' | 'failed' }>();
-  const [phase, setPhase] = useState<Phase>('waiting');
-  const [step, setStep] = useState(0);
   const report = useRef<HTMLHeadingElement>(null);
   const commandText = '# curl -fsSL https://get.muster.invalid/v0.9.0 | sh -s -- SAMPLEONLY-' + String(command.serial).padStart(2, '0');
   const showingCommand = phase === 'waiting' || phase === 'firewall';
   const copyState = copy?.serial === command.serial ? copy.state : undefined;
   useEffect(() => {
     if (!showingCommand || remaining === 0) return;
-    const timer = window.setInterval(() => setRemaining(Math.max(0, Math.ceil((command.expires - Date.now()) / 1000))), 1000);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [command.expires, remaining === 0, showingCommand]);
+  }, [remaining === 0, showingCommand]);
   useEffect(() => {
     if (phase !== 'playing') return;
     const timer = window.setTimeout(() => {
-      if (step < steps.length - 1) setStep(step + 1);
+      if (step < steps.length - 1) onState({ ...state, step: step + 1 });
       else {
-        setPhase('done');
-        onAdd(machine);
+        onState({ ...state, phase: 'done' });
+        onComplete?.(machine);
       }
     }, stepTime[step]);
     return () => window.clearTimeout(timer);
-  }, [machine, onAdd, phase, step]);
+  }, [machine, onComplete, onState, phase, state, step, steps]);
   useEffect(() => {
     if (phase !== 'waiting') report.current?.focus();
   }, [phase]);
 
   function renew() {
-    setCommand({ serial: command.serial + 1, expires: Date.now() + validity });
-    setRemaining(validity / 1000);
-    setPhase('waiting');
+    const renewed = createSetupState(command.serial + 1);
+    setNow(renewed.command.expires - validity);
+    onState(renewed);
   }
   async function copyCommand() {
     try {
@@ -85,13 +113,12 @@ function SetupFlow({ pool, onAdd }: SetupProps) {
     }
   }
   function simulate() {
-    setStep(0);
-    setPhase('playing');
+    onState({ ...state, step: 0, phase: 'playing' });
   }
   const headline = phase === 'done' ? 'Machine added' : phase === 'playing' ? 'Setting up ' + machine.name : phase === 'firewall' ? 'The firewall is off' : 'Waiting for the new machine';
   const canPlay = remaining > 0;
   return (
-    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pt-5 pb-6 sm:px-6 sm:pt-6">
+    <div className="min-w-0 space-y-5">
       {showingCommand && <section aria-labelledby="read-notice-heading" className="rounded-xl border bg-card px-3.5 py-3 text-xs leading-relaxed sm:px-4">
         <h2 id="read-notice-heading" className="font-semibold">What Muster reads</h2>
         <p className="mt-1 text-muted-foreground">Muster can read this while you’re signed in with the pool page visible, if the owner allowed those reads and the pool verified its GitHub App installation:</p>
@@ -147,15 +174,15 @@ function SetupFlow({ pool, onAdd }: SetupProps) {
                 <p>The command is unused. If you connect remotely, allow your SSH port before turning the firewall on so you don’t lose access.</p>
                 <a className="font-medium text-good underline underline-offset-2" href="https://github.com/swenor-consulting/muster/blob/main/README.md#add-a-main-machine-from-muster-hosted" target="_blank" rel="noreferrer">Firewall instructions</a>
               </div>}
-              {phase === 'done' && <p className="mt-0.5 text-xs text-muted-foreground">{machine.name} was added to {pool.name}.</p>}
+              {phase === 'done' && <p className="mt-0.5 text-xs text-muted-foreground">{machine.name} was added to {poolName}.</p>}
               {showingCommand && <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 <Button size="sm" onClick={simulate} disabled={!canPlay}><Play aria-hidden="true" />{phase === 'firewall' ? 'Retry sample setup' : 'Preview setup'}</Button>
                 {phase === 'waiting' && <DropdownMenu>
                   <DropdownMenuTrigger asChild><Button size="sm" variant="ghost" disabled={!canPlay}>More examples <ChevronDown aria-hidden="true" /></Button></DropdownMenuTrigger>
-                  <DropdownMenuContent align="start"><DropdownMenuItem onSelect={() => setPhase('firewall')}>Show a firewall check that stops</DropdownMenuItem></DropdownMenuContent>
+                  <DropdownMenuContent align="start"><DropdownMenuItem onSelect={() => onState({ ...state, phase: 'firewall' })}>Show a firewall check that stops</DropdownMenuItem></DropdownMenuContent>
                 </DropdownMenu>}
               </div>}
-              {phase === 'done' && <SheetClose asChild><Button size="sm" className="mt-3" asChild><Link to="/machines">View machines <ArrowRight aria-hidden="true" /></Link></Button></SheetClose>}
+              {phase === 'done' && mode === 'additional' && <SheetClose asChild><Button size="sm" className="mt-3" asChild><Link to="/machines">View machines <ArrowRight aria-hidden="true" /></Link></Button></SheetClose>}
             </div>
           </div>
         </div>
