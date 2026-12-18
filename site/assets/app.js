@@ -1,11 +1,12 @@
 /* Hosted Muster prototype: shared page frame and click-through state.
-   Plain browser script, no build. Everything it keeps is in this browser's
-   localStorage; nothing is sent anywhere. */
+   Plain browser script, no build. A click-through for feedback, not a
+   simulation: the little it keeps between screens is in this browser's
+   localStorage, and nothing is sent anywhere. */
 (function () {
   'use strict';
 
   var REPO = 'swenor-consulting/muster-prototype';
-  var STORE = 'muster-prototype-v1';
+  var STORE = 'muster-prototype-v2';
 
   /* ---------- sample pools (one owner, two pools) ---------- */
   var POOLS = {
@@ -17,7 +18,7 @@
       },
       answer: 'The pool is full',
       counts: '7 running · 1 starting · 2 waiting',
-      problems: function (s) { return s.nearlyDismissed ? 0 : 1; },
+      problems: function () { return get('nearlyDismissed') ? 0 : 1; },
       problemsKnown: true
     },
     studio: {
@@ -29,7 +30,7 @@
       },
       answer: 'No job has waited past your target',
       counts: '2 running · 0 starting · 1 waiting',
-      problems: function (s) { return s['removed.studio-2'] ? 0 : 1; },
+      problems: function () { return get('removed.studio-2') ? 0 : 1; },
       problemsKnown: true
     }
   };
@@ -37,13 +38,23 @@
     ['job-sizes', 'Job sizes'], ['github', 'GitHub']];
 
   /* ---------- state ---------- */
-  /* Every open tab shares one stored record. A change is made to the record
+  /* Kept between screens: only what the three flows that cross screens need.
+       adding a machine                        elm, elmStop
+       the first visit and the GitHub stand-in first
+       a removal, with the pause it is made of rm.*, rmHow.*, removing.*,
+                                               removed.*, paused.*, resume.*
+     Every other name is this page's own: it lasts until the page is left or
+     loaded again, and no other screen sees it. */
+  var KEPT = /^(?:elm|elmStop|first|(?:rm|rmHow|removing|removed|paused|resume)\.[\w-]+)$/;
+
+  /* Every open tab shares the one kept record. A change is made to the record
      as it is stored now, not as this tab read it when it opened, so a tab left
      open cannot bring back what "Start over" in another tab removed. */
   function stored() {
     try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return null; }
   }
-  var state = stored() || {};
+  var state = stored() || {}; /* kept between screens */
+  var here = {};              /* this page only */
   var listeners = [];
   function refresh() {
     var now = stored();
@@ -53,19 +64,42 @@
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode: keep in memory */ }
   }
   function get(name, fallback) {
-    return Object.prototype.hasOwnProperty.call(state, name) ? state[name] : fallback;
+    var from = KEPT.test(name) ? state : here;
+    return Object.prototype.hasOwnProperty.call(from, name) ? from[name] : fallback;
+  }
+  /* Returns whether the name is one that is kept, so the record needs saving. */
+  function put(name, value) {
+    var kept = KEPT.test(name), to = kept ? state : here;
+    if (value === null || value === undefined || value === '') { delete to[name]; } else { to[name] = value; }
+    return kept;
   }
   function set(name, value) {
     refresh();
-    if (value === null || value === undefined || value === '') { delete state[name]; } else { state[name] = value; }
-    save();
+    if (put(name, value)) { save(); }
     apply();
   }
   function reset() {
     state = {};
+    here = {};
     try { localStorage.removeItem(STORE); } catch (e) { /* nothing kept */ }
     apply();
   }
+  /* A machine left its pool: the one change, for every screen that reports it.
+     elm then starts again from nothing, so it can be added once more. */
+  function machineGone(name) {
+    refresh();
+    ['rm.', 'rmHow.', 'paused.', 'resume.', 'removing.'].forEach(function (key) { delete state[key + name]; });
+    state['removed.' + name] = '1';
+    if (name === 'elm') { delete state.elm; delete state.elmStop; }
+    save();
+    apply();
+  }
+  /* An address can hand a page a value of its own, the way GitHub's return
+     address does: github.html?show=org2=returned. Nothing kept is set so. */
+  location.search.replace(/[?&]show=([\w.-]+)=([\w-]+)/g, function (all, name, value) {
+    if (!KEPT.test(name)) { here[name] = value; }
+    return all;
+  });
   function poolName(id) { return get('poolName.' + id, id); }
 
   /* ---------- small helpers ---------- */
@@ -107,6 +141,7 @@
   /* `data-set="a=1; b=@#input; c=+1; d="`: literal, value of a form field,
      increment, or clear. */
   function runSet(spec) {
+    var kept = false;
     refresh();
     spec.split(';').forEach(function (part) {
       var i = part.indexOf('=');
@@ -119,9 +154,9 @@
       } else if (value === '+1') {
         value = Number(get(name, 0)) + 1;
       }
-      if (value === '') { delete state[name]; } else { state[name] = value; }
+      kept = put(name, value) || kept;
     });
-    save();
+    if (kept) { save(); }
     apply();
   }
 
@@ -136,13 +171,13 @@
     all('[data-pool-name]').forEach(function (n) { n.textContent = poolName(n.getAttribute('data-pool-name')); });
     all('[data-problem-count]').forEach(function (n) {
       var p = POOLS[n.getAttribute('data-problem-count')];
-      n.textContent = String(p ? p.problems(state) : totalProblems());
+      n.textContent = String(p ? p.problems() : totalProblems());
     });
     frame();
-    listeners.forEach(function (fn) { fn(state); });
+    listeners.forEach(function (fn) { fn(); });
   }
   function totalProblems() {
-    return Object.keys(POOLS).reduce(function (sum, id) { return sum + POOLS[id].problems(state); }, 0);
+    return Object.keys(POOLS).reduce(function (sum, id) { return sum + POOLS[id].problems(); }, 0);
   }
 
   /* ---------- the page frame ---------- */
@@ -152,7 +187,13 @@
   var tab = body.getAttribute('data-tab');
   var account = body.getAttribute('data-account') || 'mira';
   var signedOut = body.hasAttribute('data-signed-out');
-  var heard = 4;
+  /* What this screen keeps between screens, said in its own box. */
+  var KEEPS = {
+    machines: 'Kept between screens: a machine you add, pause or remove. Add a machine, Machines, Your pools, ' +
+      'the removal screens, Account and the problem about a removed machine follow it. The job counts under ' +
+      'the tabs and every other screen show the sample as it starts.',
+    first: 'Kept between screens: how far the first visit is, on First visit and the GitHub stand-in.'
+  };
 
   function feedbackUrl() {
     var title = 'Feedback: ' + screen;
@@ -205,7 +246,7 @@
       var live = el('a', { class: 'live-button', href: POOLS[poolId].pages.live, text: 'Live view' });
       if (tab === 'live') { live.setAttribute('aria-current', 'page'); }
       right.push(live);
-      var count = POOLS[poolId].problems(state);
+      var count = POOLS[poolId].problems();
       var pill = el('a', { class: 'pill' + (count ? ' dark' : ''), href: POOLS[poolId].pages.problems, text: 'Problems ' + count });
       if (tab === 'problems') { pill.setAttribute('aria-current', 'page'); }
       right.push(pill);
@@ -225,7 +266,7 @@
 
   function strip() {
     var p = POOLS[poolId];
-    var count = p.problems(state);
+    var count = p.problems();
     var parts = [el('strong', { class: 'strip-answer', text: p.answer }), el('span', { text: p.counts })];
     if (count) {
       parts.push(el('a', { class: 'strip-needs', href: p.pages.problems,
@@ -233,7 +274,7 @@
     } else {
       parts.push(el('span', { text: 'No open problems' }));
     }
-    parts.push(el('span', { class: 'strip-heard', 'data-heard': p.main, text: 'Heard from ' + p.main + ' ' + heard + ' s ago' }));
+    parts.push(el('span', { class: 'strip-heard', text: 'Heard from ' + p.main + ' 4 s ago' }));
     return el('div', { class: 'strip', role: 'status' }, parts);
   }
 
@@ -246,14 +287,28 @@
     ]);
   }
 
+  function about() {
+    var keeps = KEEPS[body.getAttribute('data-keeps')];
+    return el('div', { class: 'proto proto-about', 'data-proto': '' }, [
+      el('span', { class: 'proto-tag', text: 'About this prototype' }),
+      ' A click-through for feedback, not a simulation. ' +
+      (keeps ? keeps + ' Everything else you click here' : 'What you click here') +
+      ' lasts until you leave or reload this screen, and no other screen follows it. Time limits are stated in ' +
+      'words: no command or code here runs out, and nothing counts down.'
+    ]);
+  }
+
   function frame() {
-    all('.proto-banner, .topbar, .strip, .page-foot').forEach(function (n) { n.remove(); });
+    all('.proto-banner, .topbar, .strip, .proto-about, .page-foot').forEach(function (n) { n.remove(); });
     var main = document.querySelector('main');
     var before = [banner()];
     if (!body.hasAttribute('data-no-frame')) { before.push(topbar()); }
     if (poolId && tab !== 'live') { before.push(strip()); }
     before.reverse().forEach(function (n) { body.insertBefore(n, body.firstChild); });
-    if (main) { body.appendChild(footer()); }
+    if (main) {
+      body.appendChild(about());
+      body.appendChild(footer());
+    }
   }
 
   /* ---------- clicks, forms, copy, clocks ---------- */
@@ -280,27 +335,8 @@
     if (form.hasAttribute && form.hasAttribute('data-set')) {
       ev.preventDefault();
       runSet(form.getAttribute('data-set'));
-      var go = form.getAttribute('data-go');
-      if (go) { location.href = go; }
     }
   });
-
-  function clock(seconds) {
-    var m = Math.floor(seconds / 60), s = seconds % 60;
-    return m + ' min ' + (s < 10 ? '0' : '') + s + ' s';
-  }
-  setInterval(function () {
-    heard = heard >= 30 ? 1 : heard + 1;
-    all('[data-heard]').forEach(function (n) {
-      if (n.hasAttribute('data-heard-stopped')) { return; }
-      n.textContent = 'Heard from ' + n.getAttribute('data-heard') + ' ' + heard + ' s ago';
-    });
-    all('[data-countdown]').forEach(function (n) {
-      var left = Math.max(0, Number(n.getAttribute('data-countdown')) - 1);
-      n.setAttribute('data-countdown', String(left));
-      n.textContent = left ? clock(left) : 'ended';
-    });
-  }, 1000);
 
   /* another tab changed or cleared the record */
   window.addEventListener('storage', function (ev) {
@@ -308,8 +344,8 @@
   });
 
   window.Proto = {
-    get: get, set: set, reset: reset, apply: apply, holds: holds, poolName: poolName,
-    onChange: function (fn) { listeners.push(fn); fn(state); },
+    get: get, set: set, reset: reset, apply: apply, holds: holds, poolName: poolName, machineGone: machineGone,
+    onChange: function (fn) { listeners.push(fn); fn(); },
     feedbackUrl: feedbackUrl
   };
 

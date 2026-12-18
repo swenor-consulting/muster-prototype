@@ -1,5 +1,6 @@
-/* Your pools: the machine line of each card follows what was clicked
-   elsewhere (a machine added, paused or removed). */
+/* Your pools: each card follows the one thing kept between screens, a
+   machine added, paused or removed. Everything else is the sample as it
+   starts. */
 (function () {
   'use strict';
 
@@ -17,10 +18,10 @@
     var pool = POOLS[id];
     var names = [pool.main + ' (main machine)'];
     var total = 1, ready = 1;
-    var others = pool.others.slice();
+    var others = pool.others.filter(function (name) { return !Proto.get('removed.' + name); });
+    /* elm is in the pool exactly while elm is 6: its removal clears elm. */
     if (id === 'oak' && String(Proto.get('elm', '')) === '6') { others.push('elm'); }
     others.forEach(function (name) {
-      if (Proto.get('removed.' + name)) { return; }
       var note = '';
       total += 1;
       if (pool.silent.indexOf(name) >= 0) {
@@ -45,7 +46,6 @@
   Proto.onChange(function () {
     machineLine('oak');
     machineLine('studio');
-    var oak = document.getElementById('pool-oak');
-    if (oak) { oak.classList.toggle('strong', !Proto.get('nearlyDismissed')); }
+    document.getElementById('pool-studio').classList.toggle('strong', !Proto.get('removed.studio-2'));
   });
 })();

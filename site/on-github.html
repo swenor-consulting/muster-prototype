@@ -10,15 +10,19 @@
 <script src="assets/app.js" defer></script>
 <script src="assets/on-github.js" defer></script>
 </head>
-<body data-screen="GitHub stand-in" data-no-pools>
+<body data-keeps="first" data-screen="GitHub stand-in" data-no-pools>
 <!--
   This page stands in for github.com. The address says which of GitHub's pages it plays
   (assets/on-github.js reads it and shows the matching [data-for] blocks):
 
   ?for=first    create and install the pool's first App (from first-visit.html).
-                Finishing sets first=github-back and opens first-visit.html.
+                Finishing opens first-visit.html. It sets first=github-back only while the
+                first visit waits at GitHub (first=at-github). Opened any other way it sets
+                nothing, and a purple note says so.
   ?for=org2     the same for a further organization, acme-labs (from github.html).
-                Finishing sets org2=returned and opens github.html.
+                It sets nothing: org2 is github.html's own name, handed over in the address.
+                Finishing opens github.html?show=org2=returned, going back without
+                finishing opens github.html?show=org2=chosen.
   ?for=file     GitHub's view of a workflow file as it stands today (from history.html).
                 Optional: line= the text of the marked line, which is the line as it is in
                 the file now (default "runs-on: 4c-16g"), repo= (default acme/web),
@@ -60,12 +64,20 @@
             <p class="small muted">GitHub lets you limit the installation to selected repositories. You click <strong>Install</strong>, and GitHub sends you back to Hosted Muster.</p>
           </li>
         </ol>
-        <p data-for="first"><a class="btn primary" href="first-visit.html" data-set="first=github-back">Create GitHub App, then Install</a></p>
-        <p data-for="org2"><a class="btn primary" href="github.html" data-set="org2=returned">Create GitHub App, then Install</a></p>
+        <div data-for="first">
+          <p data-show-if="first=at-github"><a class="btn primary" href="first-visit.html" data-set="first=github-back">Create GitHub App, then Install</a></p>
+          <div data-hide-if="first=at-github">
+            <p><a class="btn primary" href="first-visit.html">Create GitHub App, then Install</a></p>
+            <div class="proto" data-proto>
+              <span class="proto-tag">Prototype</span> This stand-in was opened outside a first visit that waits at GitHub, so going back changes nothing there. First visit shows the return from GitHub only after its own Connect GitHub.
+            </div>
+          </div>
+        </div>
+        <p data-for="org2"><a class="btn primary" href="github.html?show=org2=returned#part-15">Create GitHub App, then Install</a></p>
         <div class="proto" data-proto>
           <span class="proto-tag">Prototype control</span> Pretend you are not an owner of <span data-fill="org">acme</span>: GitHub sends the install to an organization owner for approval, and you go back with nothing finished.
           <a class="btn small" href="first-visit.html" data-for="first">Go back without finishing</a>
-          <a class="btn small" href="github.html#part-15" data-for="org2">Go back without finishing</a>
+          <a class="btn small" href="github.html?show=org2=chosen#part-15" data-for="org2">Go back without finishing</a>
         </div>
       </div>
 

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/machines.css">
 <script src="assets/app.js" defer></script>
 </head>
-<body data-screen="Machines (studio)" data-pool="studio" data-tab="machines">
+<body data-keeps="machines" data-screen="Machines (studio)" data-pool="studio" data-tab="machines">
 <main>
 
   <section class="card strong answer">
@@ -18,13 +18,13 @@
     <p>Your target: jobs start within <strong>5 min</strong>. It is set in the pool's file on the main machine.</p>
     <p class="small muted">Which job waits and why, and what would change with another machine (Try a change): not reported by this
       version, Muster 0.8.2. <a href="#part-7">See what the newer release adds</a></p>
-    <p class="fresh" data-heard="studio-1">Heard from studio-1 6 s ago</p>
+    <p class="fresh">Heard from studio-1 4 s ago</p>
   </section>
 
   <section class="card update" id="part-7">
     <h2>Muster 0.9.0 is out. Your machines run 0.8.2.</h2>
-    <p>studio-1 reports Muster 0.8.2. studio-2 last reported Muster 0.8.2 today at 14:14, before it stopped answering.
-      A machine that reports no version shows as "not reported"; the site never guesses one.</p>
+    <p>studio-1 reports Muster 0.8.2. <span data-hide-if="removed.studio-2">studio-2 last reported Muster 0.8.2 today at 14:14, before it
+      stopped answering.</span> A machine that reports no version shows as "not reported"; the site never guesses one.</p>
     <p>You run the update yourself, on your machines. The site never starts an update and sends your pool nothing for it.</p>
     <div class="row">
       <a class="btn" href="https://github.com/swenor-consulting/muster#upgrade-a-joined-pool" target="_blank" rel="noopener">Open the README's update instructions</a>
@@ -71,7 +71,7 @@
         <h3>studio-1 <span class="pill dark">Main machine</span><span class="role">runs the pool and jobs</span></h3>
         <span class="row">
           <span class="state dot ok">Ready</span>
-          <span class="fresh" data-heard="studio-1">Heard from studio-1 6 s ago</span>
+          <span class="fresh">Heard from studio-1 4 s ago</span>
         </span>
       </div>
       <div class="machine-grid">
@@ -95,7 +95,7 @@
         <h3>studio-2 <span class="role">runs jobs</span></h3>
         <span class="row">
           <span class="state dot warn">Stopped answering the main machine 18 min ago</span>
-          <span class="fresh" data-heard="studio-1">Heard from studio-1 6 s ago</span>
+          <span class="fresh">Heard from studio-1 4 s ago</span>
         </span>
       </div>
       <p class="notice warn"><strong>studio-2 needs you.</strong> studio-1 has had no word from it since today at 14:14.
@@ -131,8 +131,8 @@
       <input type="text" id="pool-name" maxlength="40" autocomplete="off" placeholder="for example: game builds">
       <button class="btn" type="submit">Rename the pool</button>
     </form>
-    <p class="notice" data-show-if="poolName.studio">The pool is now called <strong data-pool-name="studio">studio</strong> on every page, in
-      the pool chooser and in messages. Its main machine is still called studio-1. Only your account sees the name, and the pool is not told.</p>
+    <p class="notice" data-show-if="poolName.studio">The pool is now called <strong data-pool-name="studio">studio</strong>, on this page and
+      in the pool chooser at its top. Its main machine is still called studio-1. Only your account sees the name, and the pool is not told.</p>
     <p class="small muted">Leave the name empty to go back to studio.
       To remove the whole pool instead: <a href="remove-pool.html?pool=studio">Remove this pool</a></p>
   </section>

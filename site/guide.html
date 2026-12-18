@@ -21,7 +21,22 @@
       <li><strong>Feedback:</strong> the purple bar on every screen has <em>Feedback on this screen</em>. It opens a new issue with the screen's name filled in.</li>
       <li><strong>Purple dashed boxes</strong> marked <span class="proto-tag">Prototype control</span> stand in for what a real machine or GitHub
         would report. Click them to move a flow forward. They would not be on the real site.</li>
-      <li><strong>Start over</strong> in the purple bar forgets everything you clicked (renames, pauses, added sizes).</li>
+      <li><strong>Start over</strong> in the purple bar forgets everything you clicked.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>A click-through, not a simulation</h2>
+    <p>The prototype is for feedback on what each screen says and offers. It does not work out what a pool would do.</p>
+    <ul>
+      <li><strong>Three flows carry on from screen to screen:</strong> adding a machine (Add a machine, then Machines and Your pools),
+        the first visit (First visit and the GitHub stand-in), and a removal with the pause it is made of (the removal screens, then
+        Machines, Your pools, Account, the Add a machine screen and the problem about a removed machine).</li>
+      <li><strong>Everything else you click belongs to its own screen.</strong> A new pool name, a job size, a wait target, a price, a
+        message address, an answered question: each lasts until you leave or reload that screen, and no other screen follows it. The
+        job counts under the tabs and every other screen show the sample as it starts.</li>
+      <li><strong>Time limits are stated in words.</strong> No command or code here runs out and nothing counts down. The Live view
+        plays one fixed loop of sample reports.</li>
     </ul>
   </div>
 
@@ -37,7 +52,7 @@
       <tr><td>Pause and resume a machine</td><td><a href="machines.html#part-12">Machines</a></td><td>The pool reports the pause, then the resume</td></tr>
       <tr><td>Remove a machine</td><td><a href="remove-machine.html?machine=birch">Remove birch</a></td><td>birch is gone from Machines</td></tr>
       <tr><td>Remove a pool, and the account</td><td><a href="remove-pool.html?pool=studio">Remove studio</a>, <a href="account.html">Account</a></td><td>The page says what is removed and what is left</td></tr>
-      <tr><td>Rename a pool</td><td><a href="machines.html#part-6">Machines</a></td><td>The new name shows on every screen</td></tr>
+      <tr><td>Rename a pool</td><td><a href="machines.html#part-6">Machines</a></td><td>The new name shows in the pool chooser on that screen</td></tr>
       <tr><td>A second organization</td><td><a href="github.html#part-15">GitHub</a></td><td>The pool reports acme-labs</td></tr>
       <tr><td>Try a change</td><td><a href="try-a-change.html#part-22">Try a change</a></td><td>Before and after figures for the last 7 days</td></tr>
       <tr><td>Messages settings</td><td><a href="messages.html#part-16">Messages</a></td><td>The address is confirmed and the sample messages show</td></tr>
@@ -51,7 +66,7 @@
   <table class="list">
     <thead><tr><th>Part</th><th>What to look at</th><th>Open</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td><strong>The command on the first visit.</strong> The command is already showing, with its time left.</td><td><a href="first-visit.html#part-1">First visit</a></td></tr>
+      <tr><td>1</td><td><strong>The command on the first visit.</strong> The command is already showing, with how long it works.</td><td><a href="first-visit.html#part-1">First visit</a></td></tr>
       <tr><td>2</td><td><strong>Setup the owner can watch.</strong> Each step as the machine reports it, the stops, and "Machine added".</td><td><a href="add-machine.html#part-2">Add a machine</a></td></tr>
       <tr><td>3</td><td><strong>First-job check.</strong> "Your pool has run jobs" only on proof.</td><td><a href="first-visit.html#part-3">First visit</a></td></tr>
       <tr><td>4</td><td><strong>The fuller check-in.</strong> What each machine has, the sizes, and "Do you need another machine?"</td><td><a href="machines.html#part-4">Machines</a> · <a href="pools.html">Your pools</a></td></tr>

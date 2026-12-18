@@ -12,15 +12,15 @@
 </head>
 <body data-screen="History (oak)" data-pool="oak" data-tab="history">
 <main>
-  <h1>History of <span data-pool-name="oak">oak</span></h1>
+  <h1>History of oak</h1>
   <p class="lead"><a href="#part-10">Three of your jobs</a> ask for a size that does not match what they used.
     <span data-hide-if="price.oak">What the last 7 days cost is not shown until you <a href="#part-11">say what a machine costs you</a>.</span>
     <span data-show-if="price.oak">At your price, the last 7 days cost about <strong id="lead-cost">an amount worked out below</strong>.</span></p>
-  <p>In the last 7 days the pool saw 1,204 jobs finish. <span id="lead-wait">No counted job waited longer than your target of 5 min.</span></p>
+  <p>In the last 7 days the pool saw 1,204 jobs finish. No counted job waited longer than your target of 5 min.</p>
 
   <section class="grid-2" aria-label="The last 7 days">
     <div class="card" id="part-8">
-      <div class="spread"><h2>Jobs the pool saw finish</h2><span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></div>
+      <div class="spread"><h2>Jobs the pool saw finish</h2><span class="fresh">Heard from oak 4 s ago</span></div>
       <p class="figure">1,204 jobs · 5,310 min <small>in the last 7 days</small></p>
       <div class="table-wrap">
         <table class="list tight">
@@ -45,9 +45,9 @@
     </div>
 
     <div class="card" id="part-23">
-      <div class="spread"><h2>How long jobs waited</h2><span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></div>
+      <div class="spread"><h2>How long jobs waited</h2><span class="fresh">Heard from oak 4 s ago</span></div>
       <p class="figure">9 in 10 started within 20 s</p>
-      <p><span id="wait-target">No counted job waited longer than your target of 5 min: the longest wait was 4 min 10 s.</span>
+      <p>No counted job waited longer than your target of 5 min: the longest wait was 4 min 10 s.
         <a href="job-sizes.html#target">Change the target</a></p>
       <div class="table-wrap">
         <table class="list tight">
@@ -124,7 +124,7 @@
   </section>
 
   <section class="card strong" id="part-10">
-    <div class="spread"><h2>Suggested size changes (3)</h2><span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></div>
+    <div class="spread"><h2>Suggested size changes (3)</h2><span class="fresh">Heard from oak 4 s ago</span></div>
     <p>From what the pool measured on its machines. Nothing is changed for you: the site opens no pull request and cannot write to
       your repositories. You change the line yourself on GitHub.</p>
 
@@ -138,9 +138,7 @@
       <div>
         <p class="small muted">In <code>.github/workflows/ci.yml</code>, job <code>migrate</code>, in place of <code class="was">runs-on: 2c-8g</code>:</p>
         <div class="codeline"><code id="line-migrate">runs-on: 4c-16g</code><button class="btn small" type="button" data-copy="#line-migrate">Copy</button></div>
-        <p class="small muted">A bigger size takes more room: up to
-          <span data-hide-if="elm=6">5 of these fit at once, against 13</span><span data-show-if="elm=6">6 of these fit at once, against 16</span>
-          of <code>2c-8g</code>.</p>
+        <p class="small muted">A bigger size takes more room: up to 5 of these fit at once, against 13 of <code>2c-8g</code>.</p>
       </div>
       <div class="suggestion-act">
         <a class="btn primary" href="on-github.html?for=file&amp;repo=acme/api&amp;job=migrate&amp;line=runs-on%3A%202c-8g">Open the file on GitHub</a>
@@ -196,7 +194,7 @@
   </section>
 
   <section class="card">
-    <div class="spread"><h2>Jobs that got slower (1)</h2><span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></div>
+    <div class="spread"><h2>Jobs that got slower (1)</h2><span class="fresh">Heard from oak 4 s ago</span></div>
     <p><strong><code>acme/web</code> · CI · e2e (shard 1)</strong> takes about 16 min now. It took about 11 min before.</p>
     <p class="small">Now: its last 20 runs. Before: the 20 runs before those. Both on the same job size, <code>4c-16g</code>.
       The slower runs start on Friday.</p>
@@ -204,7 +202,7 @@
   </section>
 
   <section class="card" id="finished">
-    <div class="spread"><h2>Jobs the pool saw finish</h2><span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></div>
+    <div class="spread"><h2>Jobs the pool saw finish</h2><span class="fresh">Heard from oak 4 s ago</span></div>
     <div class="filters">
       <span class="small muted">Latest first.</span>
       <label for="pick-repository">Repository</label>

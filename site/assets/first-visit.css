@@ -20,9 +20,5 @@ ol.big-steps > li.fv-open::before { background: var(--ink); color: #fff; }
 /* setup steps: what happened on the left, when it was heard on the right */
 ol.steps > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
 
-/* the command, and what takes its place when its time has run out */
-.fv-ended { display: none; }
-.is-ended .fv-ended { display: block; }
-.is-ended .fv-live { display: none; }
 .fv-script > summary { display: inline; cursor: pointer; text-decoration: underline; list-style: none; }
 .fv-script > summary::-webkit-details-marker { display: none; }

@@ -47,14 +47,12 @@
     });
   }
 
-  /* ---------- the sample pool as the page knows it ---------- */
-  function machines() {
-    var list = [{ name: 'oak', p: 15, m: 58, docker: true }];
-    if (!Proto.get('removed.birch')) { list.push({ name: 'birch', p: 7, m: 27, docker: false }); }
-    if (!Proto.get('removed.cedar')) { list.push({ name: 'cedar', p: 7, m: 27, docker: false }); }
-    if (String(Proto.get('elm', '')) === '6' && !Proto.get('removed.elm')) { list.push({ name: 'elm', p: 7, m: 27, docker: false }); }
-    return list;
-  }
+  /* ---------- the sample pool as it starts, and the sizes as this page has them ---------- */
+  var MACHINES = [
+    { name: 'oak', p: 15, m: 58, docker: true },
+    { name: 'birch', p: 7, m: 27, docker: false },
+    { name: 'cedar', p: 7, m: 27, docker: false }
+  ];
   function madeHere() { return (Proto.get('sizes.made', []) || []).slice(); }
   function sizes() {
     var changed = Proto.get('sizes.changed', {}) || {};
@@ -75,7 +73,7 @@
 
   /* How many jobs of a size each machine holds when it runs nothing else. */
   function fits(p, m, tool) {
-    return machines().map(function (machine) {
+    return MACHINES.map(function (machine) {
       if (tool === 'docker' && !machine.docker) { return { name: machine.name, count: 0, why: 'docker' }; }
       var count = Math.min(Math.floor(machine.p / p), Math.floor(machine.m / m));
       return { name: machine.name, count: count, why: count ? '' : 'small' };
@@ -105,7 +103,7 @@
       }
       return { ok: true, text: text };
     }
-    var able = machines().filter(function (machine) { return tool !== 'docker' || machine.docker; });
+    var able = MACHINES.filter(function (machine) { return tool !== 'docker' || machine.docker; });
     var big = able.reduce(function (a, b) { return b.m > a.m ? b : a; }, able[0]);
     var whose = tool === 'docker' ? 'The machine set to run Docker jobs, ' + big.name + ', has '
       : 'Your biggest machine, ' + big.name + ', has ';
@@ -404,14 +402,12 @@
       if (ask.kind === 'add') {
         made.push({ name: ask.name, p: ask.p, m: ask.m, tool: ask.tool });
         delete gone[ask.name];
-        Proto.set('sizeAdded', ask.name);
       } else if (ask.kind === 'change') {
         var mine = made.filter(function (s) { return s.name === ask.name; })[0];
         if (mine) { mine.p = ask.p; mine.m = ask.m; } else { changed[ask.name] = { p: ask.p, m: ask.m }; }
       } else if (ask.kind === 'remove') {
         made = made.filter(function (s) { return s.name !== ask.name; });
         gone[ask.name] = ask.tool;
-        if (Proto.get('sizeAdded') === ask.name) { Proto.set('sizeAdded', made.length ? made[made.length - 1].name : ''); }
       } else {
         Proto.set('target.oak', String(ask.minutes));
       }

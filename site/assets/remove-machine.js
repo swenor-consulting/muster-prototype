@@ -1,11 +1,12 @@
 /* Remove a machine: which machine the page is for (?machine=), which view of
    the removal shows, and the clicks that move it on. The states themselves
-   (rm.*, rmHow.*, removing.*, removed.*, paused.*, resume.*) are app.js state. */
+   (rm.*, rmHow.*, removing.*, removed.*, paused.*, resume.*) are the removal
+   flow that app.js keeps between screens. */
 (function () {
   'use strict';
 
   /* What each machine has for jobs, and how many jobs of each size it holds
-     when it runs nothing else: the same counts as on Machines. */
+     when it runs nothing else: the sample's fixed counts. */
   var MACHINES = {
     'oak': { pool: 'oak', main: true, p: 15, gb: 58,
       fits: { '2c-8g': 7, '4c-16g': 3, '1c-4g-browser': 14, '4c-16g-docker': 3, '8c-32g-tools': 1 } },
@@ -189,7 +190,7 @@
       update(named({ rm: 'cancelled', rmHow: '', paused: '', resume: '', removing: '' }));
     },
     'report-gone': function () {
-      update(named({ removed: '1', rm: '', paused: '', resume: '', removing: '' }));
+      Proto.machineGone(m);
       window.scrollTo(0, 0);
     }
   };

@@ -10,7 +10,7 @@
 <script src="assets/app.js" defer></script>
 <script src="assets/remove-pool.js" defer></script>
 </head>
-<body data-screen="Remove a pool">
+<body data-keeps="machines" data-screen="Remove a pool">
 <!--
   One page for both pools: remove-pool.html?pool=oak|studio (default oak).
 
@@ -21,6 +21,7 @@
                machine is in the pool), unfinished (removal started, not finished), removed
   A machine's entry is ticked only by removed.<machine>, which remove-machine.html sets when the removal
   on the site is finished. studio was installed by hand: its last entry takes the pool off this site here.
+  All state read here (removed.*, removing.*, rm.*, elm) is what assets/app.js keeps between screens.
 -->
 <main>
 
@@ -30,8 +31,8 @@
         <span data-in="list">Remove the pool <span data-name="pool" data-pool-name="oak">oak</span>?</span>
         <span data-in="gone">The pool <span data-name="pool" data-pool-name="oak">oak</span> is removed from this site</span>
       </h1>
-      <span class="fresh" data-heard="oak" data-for="oak" data-in="list">Heard from oak 4 s ago</span>
-      <span class="fresh" data-heard="studio-1" data-for="studio" data-in="list">Heard from studio-1 6 s ago</span>
+      <span class="fresh" data-for="oak" data-in="list">Heard from oak 4 s ago</span>
+      <span class="fresh" data-for="studio" data-in="list">Heard from studio-1 4 s ago</span>
     </div>
     <p class="lead" data-for="oak" data-in="list">Removing this pool means removing its machines one at a time, with the main machine, oak, last.
       Nothing is removed until you remove a machine, and you can stop after any of them.</p>
@@ -81,7 +82,7 @@
         </div>
         <details><summary>The README's steps for cedar</summary><div data-readme-of="reachable"></div></details>
       </li>
-      <li data-machine="elm" data-show-if="elm=6">
+      <li data-machine="elm" data-show-if="elm=6|removed.elm">
         <div class="rp-row">
           <div>
             <p><strong>elm</strong> <span class="muted">· runs jobs</span></p>
@@ -209,18 +210,17 @@
       <h2>At GitHub: what is yours to do</h2>
       <ol class="rp-yours">
         <li data-for="oak"><strong>Change the workflow files that ask for this pool's sizes.</strong> Each has a <code>runs-on:</code> line with
-          <span id="rp-oak-sizes"><code>2c-8g</code>, <code>4c-16g</code>, <code>1c-4g-browser</code>, <code>4c-16g-docker</code> or <code>8c-32g-tools</code></span>. A job that
+          <code>2c-8g</code>, <code>4c-16g</code>, <code>1c-4g-browser</code>, <code>4c-16g-docker</code> or <code>8c-32g-tools</code>. A job that
           still asks for one waits at GitHub with no machine to take it.
           <span data-in="list">In the last 7 days the pool saw 1,204 jobs finish.
             <a href="history.html#part-8">History counts them by repository</a>
-            <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></span></li>
+            <span class="fresh">Heard from oak 4 s ago</span></span></li>
         <li data-for="studio"><strong>Change the workflow files that ask for this pool's sizes.</strong> Each has a <code>runs-on:</code> line with
           <code>2c-8g</code> or <code>4c-16g</code>. Once Muster is off the machines, a job that still asks for one waits at GitHub with no
           machine to take it. Which workflows asked for them: not reported by this version, Muster 0.8.2. The pool takes jobs for the
           repositories <strong>studio-games/engine</strong> and <strong>studio-games/tools</strong>.</li>
         <li data-for="oak"><strong>Uninstall the pool's App.</strong> On GitHub, open the organization acme, then Settings, then GitHub Apps, and
           uninstall <code>muster-oak-acme</code>. The README's uninstall leaves the App in place.
-          <span data-show-if="org2=confirmed">Do the same in the organization acme-labs for <code>muster-oak-acme-labs</code>.</span>
           <span data-in="list"><a href="github.html">This pool's GitHub page names its Apps</a></span></li>
         <li data-for="studio"><strong>Uninstall the pool's App.</strong> On GitHub, open the organization studio-games, then Settings, then GitHub
           Apps, and uninstall this pool's App. The README's uninstall leaves the App in place.
@@ -230,8 +230,9 @@
     </section>
   </div>
 
-  <div class="proto" data-proto data-in="gone"><span class="proto-tag">About this prototype</span> The other pages of this prototype keep showing
-    this pool's sample data. "Start over" in the purple bar puts everything back.</div>
+  <div class="proto" data-proto data-in="gone"><span class="proto-tag">About this prototype</span> Only the removal screens and Account show this
+    pool as removed. Every other screen keeps showing the pool, with its main machine in it. "Start over" in the purple bar puts everything
+    back.</div>
   <div class="proto" data-proto data-for="studio" data-in="list"><span class="proto-tag">About this prototype</span> studio stands in for two things
     at once: a pool installed by hand, and a pool with a machine that cannot be reached. On the real site "Remove machine" shows only on a
     machine that was added with the site's own command, so a pool installed by hand would have only its last entry here.</div>

@@ -12,7 +12,7 @@
 </head>
 <body data-screen="Job sizes (oak)" data-pool="oak" data-tab="job-sizes">
 <main>
-  <h1>Job sizes of <span data-pool-name="oak">oak</span></h1>
+  <h1>Job sizes of oak</h1>
   <p class="lead" id="lead">This pool has 5 job sizes, and each fits on at least one machine.</p>
   <p>A job gets the processors and memory of the size it asks for, starts clean, and leaves nothing over for the next job.
     To use a size, put its line in the workflow.</p>
@@ -29,7 +29,7 @@
       <p><strong id="pending-title">Waiting for the pool</strong></p>
       <p id="pending-text">The site is waiting for the pool to report the change.</p>
       <p class="small muted">One request at a time: Add, Change and Remove are back once the pool has answered this one.
-        <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <span class="fresh">Heard from oak 4 s ago</span></p>
       <div class="proto" data-proto>
         <span class="proto-tag">Prototype control</span>
         Pretend the main machine has checked the request:
@@ -40,7 +40,7 @@
 
     <div class="notice" id="outcome" hidden>
       <p id="outcome-text">What the pool reported is shown here.</p>
-      <p class="row"><span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+      <p class="row"><span class="fresh">Heard from oak 4 s ago</span>
         <button class="linklike small" type="button" id="outcome-close">Hide this</button></p>
     </div>
 
@@ -126,7 +126,7 @@
       <p class="small muted">The jobs are counted by whole hours, starting last Tuesday 14:00. The pool counts a job when it sees the job end
         on its machine. If it ended early there, GitHub can still show it as running.</p>
       <p class="spread small"><a href="history.html#part-10">3 suggested size changes from your history</a>
-        <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <span class="fresh">Heard from oak 4 s ago</span></p>
     </div>
 
     <div class="proto" data-proto>
@@ -140,8 +140,8 @@
   <section class="card" id="target">
     <h2>How long may a job wait?</h2>
     <p>Target in force: <strong>jobs start within <span data-text="target.oak">5</span> min.</strong>
-      When the pool answers "Do you need another machine?" on <a href="machines.html">Machines</a>, it sets the waits of the jobs waiting
-      now against this target. <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+      When the pool answers "Do you need another machine?", it sets the waits of the jobs waiting
+      now against this target. <span class="fresh">Heard from oak 4 s ago</span></p>
     <form class="field" id="target-form" novalidate>
       <label for="target-min">Jobs should start within</label>
       <span><input type="number" id="target-min" min="1" max="60" step="1" value="5" inputmode="numeric"> min</span>

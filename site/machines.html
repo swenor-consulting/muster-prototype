@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/machines.css">
 <script src="assets/app.js" defer></script>
 </head>
-<body data-screen="Machines (oak)" data-pool="oak" data-tab="machines">
+<body data-keeps="machines" data-screen="Machines (oak)" data-pool="oak" data-tab="machines">
 <main>
 
   <section class="card strong answer" id="part-4">
@@ -21,16 +21,14 @@
     <ul class="evidence">
       <li>A <code>4c-16g</code> job has waited 2 min 10 s. Every machine that fits 4c-16g is full.</li>
       <li>A <code>4c-16g-docker</code> job has waited 40 s. Only oak takes Docker jobs, and oak is full.</li>
-      <li data-show-if="elm=6,!removed.elm">elm was added a moment ago and has no room for jobs yet. Its row below says why.</li>
+      <li data-show-if="elm=6">elm was added a moment ago and has no room for jobs yet. Its row below says why.</li>
     </ul>
-    <p>Your target: jobs start within <strong><span data-text="target.oak">5</span> min</strong>.
-      <span data-show-if="target.oak>=3|!target.oak">Neither job has waited past it.</span>
-      <span data-show-if="target.oak<=2,target.oak">The 4c-16g job has waited past it.</span>
+    <p>Your target: jobs start within <strong>5 min</strong>. Neither job has waited past it.
       <a href="job-sizes.html">Change the target</a> · <a href="jobs-now.html">See why each job waits</a></p>
     <p class="small muted">The answer is the pool's own, and it goes by the jobs waiting now. For comparison: in the last 7 days
       1,204 jobs finished, 9 in 10 started within 20 s, and the longest wait was 4 min 10 s.
       <strong>Try a change</strong> replays those 7 days with one more machine or more memory.</p>
-    <p class="fresh" data-heard="oak">Heard from oak 4 s ago</p>
+    <p class="fresh">Heard from oak 4 s ago</p>
   </section>
 
   <section id="part-25">
@@ -53,7 +51,7 @@
         <span class="row">
           <span class="state dot ok" data-hide-if="paused.oak=yes">Ready</span>
           <span class="state dot off" data-show-if="paused.oak=yes">Paused: gets no new jobs</span>
-          <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+          <span class="fresh">Heard from oak 4 s ago</span>
         </span>
       </div>
       <p class="notice warn" data-show-if="removing.oak">The removal of oak is not finished, so oak stays in this list. Until it is, no
@@ -77,9 +75,9 @@
             <a href="jobs-now.html">3 jobs running</a>
             <button class="btn small" type="button" data-hide-if="paused.oak" data-set="paused.oak=asked">Pause</button>
             <button class="btn small" type="button" data-show-if="paused.oak=yes,!resume.oak" data-set="resume.oak=asked">Resume</button>
-            <a href="remove-machine.html?machine=oak" data-show-if="removed.birch,removed.cedar,elm!=6,!removing.oak|removed.birch,removed.cedar,removed.elm,!removing.oak">Remove machine</a>
+            <a href="remove-machine.html?machine=oak" data-show-if="removed.birch,removed.cedar,elm!=6,!removing.oak">Remove machine</a>
           </p>
-          <p class="small muted" data-hide-if="removed.birch,removed.cedar,elm!=6|removed.birch,removed.cedar,removed.elm">The main machine
+          <p class="small muted" data-hide-if="removed.birch,removed.cedar,elm!=6">The main machine
             runs the pool. Remove the other machines before removing it.</p>
           <div class="notice" data-show-if="paused.oak=asked">
             <strong>Pause asked for oak.</strong> Waiting for the pool to report it. Until then oak is not shown as paused and can still get new jobs.
@@ -103,7 +101,7 @@
         <span class="row">
           <span class="state dot ok" data-hide-if="paused.birch=yes">Ready</span>
           <span class="state dot off" data-show-if="paused.birch=yes">Paused: gets no new jobs</span>
-          <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+          <span class="fresh">Heard from oak 4 s ago</span>
         </span>
       </div>
       <p class="notice warn" data-show-if="removing.birch">The removal of birch is not finished, so birch stays in this list. Until it is, no
@@ -149,7 +147,7 @@
         <span class="row">
           <span class="state dot ok" data-hide-if="paused.cedar=yes">Ready</span>
           <span class="state dot off" data-show-if="paused.cedar=yes">Paused: gets no new jobs</span>
-          <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+          <span class="fresh">Heard from oak 4 s ago</span>
         </span>
       </div>
       <p class="notice warn" data-show-if="removing.cedar">The removal of cedar is not finished, so cedar stays in this list. Until it is, no
@@ -190,13 +188,13 @@
       </div>
     </article>
 
-    <article class="card machine" id="machine-elm" data-show-if="elm=6,!removed.elm">
+    <article class="card machine" id="machine-elm" data-show-if="elm=6">
       <div class="spread">
         <h3>elm <span class="role">runs jobs</span> <span class="pill">Machine added</span></h3>
         <span class="row">
           <span class="state dot ok" data-hide-if="paused.elm=yes">Ready</span>
           <span class="state dot off" data-show-if="paused.elm=yes">Paused: gets no new jobs</span>
-          <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+          <span class="fresh">Heard from oak 4 s ago</span>
         </span>
       </div>
       <p class="notice warn" data-show-if="removing.elm">The removal of elm is not finished, so elm stays in this list. Until it is, no
@@ -251,8 +249,8 @@
       <input type="text" id="pool-name" maxlength="40" autocomplete="off" placeholder="for example: web builds">
       <button class="btn" type="submit">Rename the pool</button>
     </form>
-    <p class="notice" data-show-if="poolName.oak">The pool is now called <strong data-pool-name="oak">oak</strong> on every page, in the pool
-      chooser and in messages. Its main machine is still called oak. Only your account sees the name, and the pool is not told.</p>
+    <p class="notice" data-show-if="poolName.oak">The pool is now called <strong data-pool-name="oak">oak</strong>, on this page and in the
+      pool chooser at its top. Its main machine is still called oak. Only your account sees the name, and the pool is not told.</p>
     <p class="small muted">Leave the name empty to go back to the main machine's name.
       To remove the whole pool instead: <a href="remove-pool.html?pool=oak">Remove this pool</a></p>
   </section>

@@ -10,26 +10,24 @@
 <script src="assets/app.js" defer></script>
 <script src="assets/pools.js" defer></script>
 </head>
-<body data-screen="Your pools">
+<body data-keeps="machines" data-screen="Your pools">
 <main>
   <div class="spread">
     <h1>Your pools</h1>
     <a class="btn primary" href="add-machine.html">+ Add New Machine</a>
   </div>
-  <p class="lead" data-hide-if="nearlyDismissed">Both pools need you: <span data-pool-name="oak">oak</span> has a question for you, and
-    <span data-pool-name="studio">studio</span> has a machine that stopped answering.</p>
-  <p class="lead" data-show-if="nearlyDismissed">One pool needs you: <span data-pool-name="studio">studio</span> has a machine that stopped
-    answering. <span data-pool-name="oak">oak</span> has no open problem.</p>
+  <p class="lead" data-hide-if="removed.studio-2">Both pools need you: oak has a question for you, and studio has a machine that stopped
+    answering.</p>
+  <p class="lead" data-show-if="removed.studio-2">One pool needs you: oak has a question for you. studio has no open problem.</p>
   <p class="small muted">A pool is a set of your machines that share jobs.</p>
 
   <section class="card strong pool" id="pool-oak">
     <div class="spread">
-      <h2><a href="machines.html" data-pool-name="oak">oak</a> <span class="pool-answer">The pool is full</span></h2>
-      <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+      <h2><a href="machines.html">oak</a> <span class="pool-answer">The pool is full</span></h2>
+      <span class="fresh">Heard from oak 4 s ago</span>
     </div>
-    <p class="needs" data-hide-if="nearlyDismissed"><span class="dot warn"><strong>Needs you: 1 open problem.</strong></span>
+    <p class="needs"><span class="dot warn"><strong>Needs you: 1 open problem.</strong></span>
       A job in acme/api asks for <code>4c-16gb</code>, a size this pool does not have. Did you mean 4c-16g?</p>
-    <p data-show-if="nearlyDismissed"><span class="dot ok">No open problems.</span></p>
     <div class="grid-3 pool-facts">
       <div>
         <h3>Machines</h3>
@@ -39,7 +37,7 @@
       <div>
         <h3>Jobs</h3>
         <p>7 running · 1 starting · 2 waiting</p>
-        <p class="small muted">Longest wait now: 2 min 10 s. Your target: <span data-text="target.oak">5</span> min.</p>
+        <p class="small muted">Longest wait now: 2 min 10 s. Your target: 5 min.</p>
       </div>
       <div>
         <h3>GitHub</h3>
@@ -48,18 +46,19 @@
       </div>
     </div>
     <p class="row">
-      <a class="btn" href="problems.html" data-hide-if="nearlyDismissed">See what to do</a>
+      <a class="btn" href="problems.html">See what to do</a>
       <a class="btn" href="machines.html">Open Machines</a>
     </p>
   </section>
 
   <section class="card strong pool" id="pool-studio">
     <div class="spread">
-      <h2><a href="studio-machines.html" data-pool-name="studio">studio</a> <span class="pool-answer">No job has waited past your target</span></h2>
-      <span class="fresh" data-heard="studio-1">Heard from studio-1 6 s ago</span>
+      <h2><a href="studio-machines.html">studio</a> <span class="pool-answer">No job has waited past your target</span></h2>
+      <span class="fresh">Heard from studio-1 4 s ago</span>
     </div>
-    <p class="needs"><span class="dot warn"><strong>Needs you: 1 open problem.</strong></span>
+    <p class="needs" data-hide-if="removed.studio-2"><span class="dot warn"><strong>Needs you: 1 open problem.</strong></span>
       studio-2 stopped answering the main machine 18 min ago.</p>
+    <p data-show-if="removed.studio-2"><span class="dot ok">No open problems.</span></p>
     <div class="grid-3 pool-facts">
       <div>
         <h3>Machines</h3>
@@ -78,7 +77,7 @@
       </div>
     </div>
     <p class="row">
-      <a class="btn" href="studio-problems.html">See what to do</a>
+      <a class="btn" href="studio-problems.html" data-hide-if="removed.studio-2">See what to do</a>
       <a class="btn" href="studio-machines.html">Open Machines</a>
     </p>
   </section>

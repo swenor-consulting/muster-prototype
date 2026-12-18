@@ -9,19 +9,19 @@
 <link rel="stylesheet" href="assets/problems.css">
 <script src="assets/app.js" defer></script>
 </head>
-<body data-screen="Problems (studio)" data-pool="studio" data-tab="problems">
+<body data-keeps="machines" data-screen="Problems (studio)" data-pool="studio" data-tab="problems">
 <!--
-  Click-through state this page reads (assets/app.js keeps it in localStorage).
+  Click-through state this page reads. assets/app.js keeps it between screens for the
+  removal of a machine; this screen says so with data-keeps="machines".
 
   removed.studio-2   1 once remove-machine.html finished removing studio-2. The problem then
                      shows as ended: a machine that is no longer in the pool ends it.
-  email, emailState  set on messages.html; read here for "Tell me when something needs me".
 -->
 <main>
   <h1>Problems</h1>
   <p class="lead" data-hide-if="removed.studio-2">One problem needs you: studio-2 stopped answering the main machine 18 min ago. No job on another machine is stopped by it.</p>
   <p class="lead" data-show-if="removed.studio-2">No problem that this pool's version reports is open. The one about studio-2 ended when studio-2 left the pool.</p>
-  <p class="fresh"><span data-heard="studio-1">Heard from studio-1 4 s ago</span> · studio-1 runs Muster 0.8.2, which does not report every problem. <a href="#what-it-reports">See which</a></p>
+  <p class="fresh"><span>Heard from studio-1 4 s ago</span> · studio-1 runs Muster 0.8.2, which does not report every problem. <a href="#what-it-reports">See which</a></p>
 
   <section>
     <h2>Open now</h2>
@@ -61,7 +61,7 @@
     </article>
 
     <div class="card" data-show-if="removed.studio-2">
-      <p><span class="dot ok"></span><strong>No open problem of the kinds this pool's version reports.</strong> <span class="fresh" data-heard="studio-1">Heard from studio-1 4 s ago</span></p>
+      <p><span class="dot ok"></span><strong>No open problem of the kinds this pool's version reports.</strong> <span class="fresh">Heard from studio-1 4 s ago</span></p>
       <p class="small muted">studio-1's version does not report a job that asks for a size that is nearly one of yours, so this page cannot say that there is none.</p>
     </div>
   </section>
@@ -87,18 +87,8 @@
 
     <section class="card">
       <h2>Tell me when something needs me</h2>
-      <div data-show-if="!emailState">
-        <p>One email when a problem starts and one when it ends. Nothing else, and never for a single job that failed.</p>
-        <p><a class="btn" href="messages.html">Tell me when something needs me</a></p>
-      </div>
-      <div data-show-if="emailState=sent">
-        <p><span class="dot off"></span>Waiting for you to confirm <strong data-text="email">your address</strong>. No problem message goes to it until you do.</p>
-        <p><a class="btn" href="messages.html">Open Messages</a></p>
-      </div>
-      <div data-show-if="emailState=confirmed">
-        <p><span class="dot ok"></span>Messages go to <strong data-text="email">your address</strong>: one when a problem starts and one when it ends.</p>
-        <p><a class="btn" href="messages.html">Change or remove the address</a></p>
-      </div>
+      <p>One email when a problem starts and one when it ends. Nothing else, and never for a single job that failed.</p>
+      <p><a class="btn" href="messages.html">Tell me when something needs me</a></p>
     </section>
   </div>
 
@@ -116,7 +106,7 @@
         </tbody>
       </table>
     </div>
-    <p class="small">The main machine's version, Muster 0.8.2, does not report the last one. Muster 0.9.0 does: <a href="studio-machines.html#part-7">see the update notice</a>. To see that question with sample data, open <a href="problems.html#part-17">Problems of <span data-pool-name="oak">oak</span></a>.</p>
+    <p class="small">The main machine's version, Muster 0.8.2, does not report the last one. Muster 0.9.0 does: <a href="studio-machines.html#part-7">see the update notice</a>. To see that question with sample data, open <a href="problems.html#part-17">Problems of oak</a>.</p>
     <p class="small"><strong>What it cannot see on any version.</strong> It does not report a job that failed or ran out of memory, that GitHub refuses the pool's App, or that a machine's setup stopped. A full pool is the pool's answer, at the top of every page of this pool. It is not a problem here.</p>
   </section>
 </main>

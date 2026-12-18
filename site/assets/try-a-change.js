@@ -1,24 +1,25 @@
-/* Try a change: switches between prepared replay results. Nothing is
-   computed from real jobs and nothing is kept: a reload forgets the answer,
-   as the real page would. */
+/* Try a change: switches between prepared replay results for the sample as
+   it starts (oak, birch and cedar, a target of 5 min). Nothing is computed
+   from real jobs and nothing is kept: a reload forgets the answer, as the
+   real page would. */
 (function () {
   'use strict';
 
   var JOBS = '1,204';
   var NOW = '14:32';
 
-  /* Waits in seconds. `over[n]` is how many jobs waited more than n + 1
-     minutes; no prepared wait is longer than five minutes. */
-  var ACTUAL = { longest: 250, nine: 20, over: [31, 12, 5, 1] };
+  /* Waits in seconds. No prepared wait is longer than the target of 5 min,
+     so no job waits past it, as it happened or replayed. */
+  var ACTUAL = { longest: 250, nine: 20 };
   var MORE_MACHINE = {
-    small: { longest: 95, nine: 12, over: [4, 0, 0, 0] },
-    large: { longest: 40, nine: 9, over: [0, 0, 0, 0] }
+    small: { longest: 95, nine: 12 },
+    large: { longest: 40, nine: 9 }
   };
   /* More memory in a machine: [from this many GB added, result], smallest
      first. Below the first step the replay shows the waits as they happened. */
   var MORE_MEMORY = {
-    small: [[5, { longest: 225, nine: 20, over: [27, 10, 4, 0] }], [21, { longest: 205, nine: 19, over: [24, 8, 2, 0] }]],
-    large: [[6, { longest: 215, nine: 20, over: [26, 9, 3, 0] }], [22, { longest: 190, nine: 18, over: [22, 7, 1, 0] }]]
+    small: [[5, { longest: 225, nine: 20 }], [21, { longest: 205, nine: 19 }]],
+    large: [[6, { longest: 215, nine: 20 }], [22, { longest: 190, nine: 18 }]]
   };
   var MACHINES = [
     { name: 'oak', shape: 'large', processors: 15, forJobs: 58, all: '16 processors and 64 GB' },
@@ -28,63 +29,24 @@
 
   function byId(id) { return document.getElementById(id); }
   var form = byId('replay-form');
-  if (!form || !window.Proto) { return; }
+  if (!form) { return; }
   var shape = byId('shape'), memMachine = byId('mem-machine'), memGb = byId('mem-gb');
   var asked = 0; /* Only the answer to the latest request is drawn. */
 
-  function target() {
-    var t = Math.round(Number(Proto.get('target.oak', 5)));
-    return t >= 1 && t <= 60 ? t : 5;
-  }
-  function past(result, minutes) { return minutes > result.over.length ? 0 : result.over[minutes - 1]; }
   function wait(seconds) {
     var m = Math.floor(seconds / 60), s = seconds % 60;
     return (m ? m + ' min' : '') + (m && s ? ' ' : '') + (s || !m ? s + ' s' : '');
   }
-  function jobs(n) { return n + (n === 1 ? ' job' : ' jobs'); }
   function machine(name) {
     for (var i = 0; i < MACHINES.length; i += 1) { if (MACHINES[i].name === name) { return MACHINES[i]; } }
     return null;
   }
-  function inPool() {
-    return MACHINES.filter(function (m) { return !Proto.get('removed.' + m.name); });
-  }
   function kind() { return form.querySelector('input[name="kind"]:checked').value; }
-
-  /* The pickers offer only machines that are still in the pool. */
-  function fill(select, machines, text) {
-    var keep = select.value;
-    select.textContent = '';
-    machines.forEach(function (m) {
-      var option = document.createElement('option');
-      option.value = m.name;
-      option.textContent = text(m);
-      select.appendChild(option);
-    });
-    if (machine(keep) && !Proto.get('removed.' + keep)) { select.value = keep; }
-  }
-  function fillPickers() {
-    var machines = inPool();
-    var others = machines.filter(function (m) { return m.name !== 'oak'; });
-    var main = machines.filter(function (m) { return m.name === 'oak'; });
-    fill(shape, others.concat(main), function (m) {
-      return m.name + ' (' + m.processors + ' processors, ' + m.forJobs + ' GB for jobs)';
-    });
-    fill(memMachine, main.concat(others), function (m) { return m.name + ' (' + m.forJobs + ' GB for jobs)'; });
-  }
 
   function set(id, text, cls) {
     var n = byId(id);
     n.textContent = text;
     if (cls !== undefined) { n.className = cls; }
-  }
-
-  function drawBefore() {
-    var t = target(), n = past(ACTUAL, t);
-    set('target-min', String(t));
-    set('before-past', n + ' of ' + JOBS);
-    set('as-it-was', 'In the last 7 days ' + (n ? n + ' of ' + JOBS + ' jobs' : 'no job') +
-      ' waited past your target of ' + t + ' min, and the longest wait was ' + wait(ACTUAL.longest) + '.');
   }
 
   function clearAfter(text) {
@@ -126,28 +88,20 @@
     };
   }
 
-  function sentence(s, t) {
-    var before = past(ACTUAL, t), after = past(s.result, t), text;
+  function sentence(s) {
     if (s.result === ACTUAL) {
       return 'With ' + s.label + ', the replay shows the same waits as it happened. That change would not have helped these jobs.';
     }
-    if (!after) {
-      text = 'With ' + s.label + ', no job would have waited past your target of ' + t + ' min' +
-        (before ? '. As it happened, ' + before + ' did.' : ', and none did as it happened.');
-    } else {
-      text = 'With ' + s.label + ', ' + jobs(after) + ' would have waited past your target of ' + t + ' min, ' +
-        (after === before ? 'the same number as it happened.' : 'instead of ' + before + '.');
-    }
-    return text + ' The longest wait would have been ' + wait(s.result.longest) + ' instead of ' + wait(ACTUAL.longest) + '.';
+    return 'With ' + s.label + ', no job would have waited past your target of 5 min, and none did as it happened.' +
+      ' The longest wait would have been ' + wait(s.result.longest) + ' instead of ' + wait(ACTUAL.longest) + '.';
   }
 
   function draw(s) {
-    var t = target(), r = s.result;
-    var before = past(ACTUAL, t), after = past(r, t);
+    var r = s.result;
     set('result-head', 'The last 7 days with ' + s.label);
     set('after-head', 'Replayed with ' + s.label);
-    set('result-sentence', sentence(s, t), 'answer');
-    set('after-past', after + ' of ' + JOBS, after < before ? 'better' : '');
+    set('result-sentence', sentence(s), 'answer');
+    set('after-past', '0 of ' + JOBS, '');
     set('after-longest', wait(r.longest), r.longest < ACTUAL.longest ? 'better' : '');
     set('after-nine', wait(r.nine), r.nine < ACTUAL.nine ? 'better' : '');
     set('result-basis', s.basis + ' Both columns count the same ' + JOBS + ' jobs; the replay left none out.');
@@ -183,10 +137,5 @@
   });
   Array.prototype.forEach.call(form.querySelectorAll('input[name="kind"]'), function (radio) {
     radio.addEventListener('change', reset);
-  });
-
-  Proto.onChange(function () {
-    fillPickers();
-    drawBefore();
   });
 })();

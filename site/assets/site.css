@@ -65,6 +65,7 @@ pre code { background: none; padding: 0; }
   background: var(--proto); color: #fff; border-radius: 4px; padding: .05rem .4rem; margin-right: .5rem;
 }
 .proto .btn { border-color: var(--proto); color: var(--proto); background: #fff; }
+.proto-about { max-width: 1048px; margin: 2rem auto 1rem; }
 .page-foot { max-width: 1080px; margin: 0 auto; padding: 1rem; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); }
 
 /* top bar, tabs and the strip */

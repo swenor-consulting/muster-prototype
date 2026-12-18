@@ -12,13 +12,14 @@
 </head>
 <body data-screen="Messages">
 <!--
-  Click-through state of this page (assets/app.js keeps it in localStorage).
+  Click-through state of this page. All of it is this page's own: gone when the page is
+  left or loaded again, and no other screen sees it.
 
   email         the one address the owner entered
   emailState    (absent) no address; sent = the message that asks to confirm it went out and
                 the page waits for the owner; confirmed = the owner confirmed the address
-  emailChange   1 while the owner is typing another address. Private to this page.
-  emailRemoved  1 right after the owner removed the address. Private to this page.
+  emailChange   1 while the owner is typing another address.
+  emailRemoved  1 right after the owner removed the address.
 -->
 <main>
   <h1>Messages</h1>
@@ -86,12 +87,12 @@
 
       <div class="mail">
         <dl class="mail-head">
-          <dt>Subject</dt><dd><strong><span data-pool-name="oak">oak</span> needs you: cedar stopped answering the main machine</strong></dd>
+          <dt>Subject</dt><dd><strong>oak needs you: cedar stopped answering the main machine</strong></dd>
           <dt>Sent</dt><dd>once, when a problem starts</dd>
         </dl>
         <div class="mail-body">
           <span class="mail-tag">Sample message</span>
-          <p>Pool: <span data-pool-name="oak">oak</span>. First reported Sunday 09:14.</p>
+          <p>Pool: oak. First reported Sunday 09:14.</p>
           <p><strong>What happened.</strong> The main machine, oak, has no word from cedar.</p>
           <p><strong>What still works.</strong> No job on another machine is stopped by it.</p>
           <p><strong>One thing to do.</strong> Check that cedar is on and can reach the main machine.</p>
@@ -103,12 +104,12 @@
 
       <div class="mail">
         <dl class="mail-head">
-          <dt>Subject</dt><dd><strong><span data-pool-name="oak">oak</span>: ended: cedar stopped answering the main machine</strong></dd>
+          <dt>Subject</dt><dd><strong>oak: ended: cedar stopped answering the main machine</strong></dd>
           <dt>Sent</dt><dd>once, when that problem ends</dd>
         </dl>
         <div class="mail-body">
           <span class="mail-tag">Sample message</span>
-          <p>Pool: <span data-pool-name="oak">oak</span>. First reported Sunday 09:14. Ended Sunday 09:31.</p>
+          <p>Pool: oak. First reported Sunday 09:14. Ended Sunday 09:31.</p>
           <p>The main machine, oak, has word from cedar again.</p>
           <p>The Problems page of this pool:</p>
           <p class="mail-address">https://muster.example/pools/oak/problems</p>
@@ -122,7 +123,7 @@
       <li>One problem sends one message at its start and one at its end. A check-in that ends no problem sends none.</li>
       <li>Nothing goes out for a single job that failed, for a full pool or as a summary: only the problems the Problems page can report.</li>
     </ul>
-    <p class="small">The problems of your pools: <a href="problems.html">Problems of <span data-pool-name="oak">oak</span></a> · <a href="studio-problems.html">Problems of <span data-pool-name="studio">studio</span></a></p>
+    <p class="small">The problems of your pools: <a href="problems.html">Problems of oak</a> · <a href="studio-problems.html">Problems of studio</a></p>
   </section>
 </main>
 </body>

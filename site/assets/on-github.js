@@ -2,7 +2,9 @@
    GitHub's pages it plays: ?for=first or ?for=org2 (create and install an
    App), ?for=file (a workflow file), ?for=search (code search). This script
    shows the matching blocks and fills in the names. The buttons that finish
-   are plain addresses with data-set in the page. Nothing here reaches GitHub. */
+   are plain addresses in the page; the only data-set is the first visit's
+   return, which app.js shows while the first visit waits at GitHub. Nothing
+   here reaches GitHub. */
 (function () {
   'use strict';
 

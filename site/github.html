@@ -11,14 +11,18 @@
 </head>
 <body data-screen="GitHub (oak)" data-pool="oak" data-tab="github">
 <!--
-  Click-through state of this page (assets/app.js keeps it in localStorage).
+  Click-through state of this page. org2 is this page's own name: it lasts until the page is
+  left or loaded again. The stand-in for GitHub hands a value back in the address (?show=).
 
   org2   the story of adding a further organization, acme-labs:
-    (absent)   nothing started; the picker and "Add GitHub App" show
-    chosen     the owner chose acme-labs and went to GitHub; GitHub has not sent them back
-    returned   set by on-github.html: GitHub sent the owner back. Nothing is claimed;
-               the page waits for the owner's yes on the main machine
+    (absent)   nothing started; the picker and "Add GitHub App" show. A plain github.html
+               shows this. "Add GitHub App" sets nothing: it opens on-github.html?for=org2
+    chosen     the owner came back from GitHub without finishing
+               (on-github.html opens github.html?show=org2=chosen)
+    returned   GitHub sent the owner back (on-github.html opens github.html?show=org2=returned).
+               Nothing is claimed; the page waits for the owner's yes on the main machine
     confirmed  the pool reports an App for acme-labs, so it is listed
+               (set by the purple control of the returned state, on this page)
 -->
 <main>
   <h1>GitHub</h1>
@@ -30,7 +34,7 @@
   <section class="card strong" id="part-19">
     <div class="spread">
       <h2>The Apps this pool uses</h2>
-      <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+      <span class="fresh">Heard from oak 4 s ago</span>
     </div>
     <div class="table-wrap">
       <table class="list">
@@ -92,7 +96,7 @@
         <div class="field">
           <label for="org2-pick">GitHub organization</label>
           <select id="org2-pick"><option>acme-labs</option></select>
-          <a class="btn primary" href="on-github.html?for=org2" data-set="org2=chosen">Add GitHub App</a>
+          <a class="btn primary" href="on-github.html?for=org2">Add GitHub App</a>
         </div>
         <p class="small muted">Organizations you own are listed. acme is in this pool already. Organization missing? You have to be an owner of it on GitHub.</p>
       </div>
@@ -128,7 +132,7 @@
       </div>
 
       <div data-show-if="org2=confirmed">
-        <p role="status"><span class="dot ok"></span><strong>acme-labs is in this pool.</strong> Your pool reports its App, <code>muster-oak-acme-labs</code>. <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <p role="status"><span class="dot ok"></span><strong>acme-labs is in this pool.</strong> Your pool reports its App, <code>muster-oak-acme-labs</code>. <span class="fresh">Heard from oak 4 s ago</span></p>
         <p>A pool reports a further organization only after the yes on its main machine. A job in a repository of acme-labs asks for this pool with the same lines as a job in acme, for example:</p>
         <div class="codeline"><code id="org2-line">runs-on: 2c-8g</code><button type="button" class="btn small" data-copy="#org2-line">Copy</button></div>
         <p class="small muted">This page does not say that a job of acme-labs has run. The latest job above is the pool's latest, whichever organization it came from.</p>
@@ -137,7 +141,7 @@
 
       <div class="proto" data-proto data-show-if="org2">
         <span class="proto-tag">Prototype control</span>
-        <button type="button" class="btn small" data-set="org2=">Start this story again</button>
+        <a class="btn small" href="github.html#part-15">Start this story again</a>
       </div>
     </section>
 

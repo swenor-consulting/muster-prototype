@@ -7,7 +7,8 @@ button), has no duplicate id, opens only files and anchors that exist, opens
 no outside address but Muster's own repositories and GitHub's documentation,
 can be reached from the first page, and shows none of the words the design of
 record rules out. It also checks that the guide opens every one of the 25
-parts.
+parts, that a screen uses what is kept between screens only when it says so
+(README, "A click-through, not a simulation"), and that nothing counts down.
 """
 from __future__ import annotations
 
@@ -18,6 +19,15 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 PARTS = range(1, 26)
+
+# What assets/app.js keeps between screens, by the flow that needs it. A screen
+# names its flow in <body data-keeps="...">; every other name is a page's own.
+KEPT = {
+    "machines": re.compile(r"^(?:elm|elmStop|(?:rm|rmHow|removing|removed|paused|resume)\.[\w-]*)$"),
+    "first": re.compile(r"^first$"),
+}
+# The one screen that moves by itself: the Live view's fixed loop.
+MOVING = {"live.js"}
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 # End tags HTML lets an author leave out; a mismatch closes them silently.
@@ -49,6 +59,8 @@ class Page(HTMLParser):
         self.refs: list[str] = []
         self.words: list[str] = []
         self.robots = self.lang = self.title = self.screen = False
+        self.keeps = ""
+        self.names: list[tuple[int, str]] = []  # (line, state name used in an attribute)
         self.assets: set[str] = set()
         self.mains = 0
 
@@ -64,13 +76,27 @@ class Page(HTMLParser):
             self.robots = True
         if tag == "body" and a.get("data-screen"):
             self.screen = True
+        if tag == "body":
+            self.keeps = a.get("data-keeps", "")
+            if self.keeps and self.keeps not in KEPT:
+                self.error_at(f'data-keeps="{self.keeps}" names no flow that keeps state')
+        if "data-countdown" in a:
+            self.error_at("data-countdown: time limits are stated in words, nothing counts down")
+        line, _ = self.getpos()
+        for name in condition_names(a.get("data-show-if", "")) + condition_names(a.get("data-hide-if", "")):
+            self.names.append((line, name))
+        for part in a.get("data-set", "").split(";"):
+            if "=" in part:
+                self.names.append((line, part.split("=", 1)[0].strip()))
+        if a.get("data-text"):
+            self.names.append((line, a["data-text"]))
         if tag == "main":
             self.mains += 1
         if "id" in a:
             self.ids[a["id"]] = self.ids.get(a["id"], 0) + 1
             if self.ids[a["id"]] == 2:
                 self.error_at(f'id "{a["id"]}" is used twice')
-        for name in ("href", "src", "action", "data-go"):
+        for name in ("href", "src", "action"):
             if a.get(name):
                 self.refs.append(a[name])
                 if name in ("href", "src") and a[name].startswith("assets/"):
@@ -120,6 +146,17 @@ class Page(HTMLParser):
                 self.errors.append(f"{self.path.name}: {message}")
 
 
+def condition_names(expr: str) -> list[str]:
+    """The state names in a data-show-if or data-hide-if value."""
+    found = (re.match(r"!?\s*([\w.-]+)", cond.strip()) for alt in expr.split("|") for cond in alt.split(","))
+    return [m.group(1) for m in found if m]
+
+
+def not_kept_here(name: str, keeps: str) -> bool:
+    """True when the name is kept between screens by a flow this screen does not name."""
+    return any(pattern.match(name) for flow, pattern in KEPT.items() if flow != keeps)
+
+
 def main() -> int:
     errors: list[str] = []
     pages: dict[str, Page] = {}
@@ -133,8 +170,17 @@ def main() -> int:
         errors.append("no pages under site/")
 
     script_refs: dict[str, list[str]] = {}
+    script_names: dict[str, list[str]] = {}
     for script in sorted((SITE / "assets").glob("*.js")):
-        script_refs[script.name] = re.findall(r"""['"]([\w./-]+\.html(?:#[\w-]+)?)['"]""", script.read_text(encoding="utf-8"))
+        text = script.read_text(encoding="utf-8")
+        script_refs[script.name] = re.findall(r"""['"]([\w./-]+\.html(?:#[\w-]+)?)['"]""", text)
+        script_names[script.name] = re.findall(r"""Proto\.(?:get|set)\(\s*['"]([\w.-]+)['"]""", text)
+        script_names[script.name] += [n for expr in re.findall(r"""Proto\.holds\(\s*['"]([^'"]+)['"]""", text)
+                                      for n in condition_names(expr)]
+        if "Proto.machineGone(" in text:
+            script_names[script.name].append("removed.")
+        if script.name not in MOVING and re.search(r"\bsetInterval\(|data-countdown", text):
+            errors.append(f"assets/{script.name}: nothing counts down or moves by itself outside the Live view")
 
     graph: dict[str, set[str]] = {name: set() for name in pages}
 
@@ -162,12 +208,20 @@ def main() -> int:
                 errors.append(f"{source}: {ref}: no id \"{fragment}\" in {name}")
 
     for name, page in pages.items():
+        outside = "is kept between screens, and this screen's data-keeps does not name its flow"
+        for line, state_name in page.names:
+            if not_kept_here(state_name, page.keeps):
+                errors.append(f"{name}:{line}: {state_name} {outside}")
         for ref in page.refs:
             resolve(name, ref, name)
             used = ref.split("?", 1)[0].split("#", 1)[0]
             if used.endswith(".js") and used.startswith("assets/"):
-                for target in script_refs.get(used[len("assets/"):], []):
-                    resolve(f"assets/{used[len('assets/'):]}", target, name)
+                script = used[len("assets/"):]
+                for target in script_refs.get(script, []):
+                    resolve(f"assets/{script}", target, name)
+                for state_name in () if script == "app.js" else script_names.get(script, []):
+                    if not_kept_here(state_name, page.keeps):
+                        errors.append(f"{name}: assets/{script}: {state_name} {outside}")
 
     seen, queue = set(), ["index.html"]
     while queue:

@@ -8,16 +8,16 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/account.css">
 <script src="assets/app.js" defer></script>
-<script src="assets/account.js" defer></script>
 </head>
-<body data-screen="Account">
+<body data-keeps="machines" data-screen="Account">
 <!--
-  Click-through state on this page (kept by assets/app.js):
+  Click-through state on this page.
+  The page's own, gone when the page is left or loaded again:
     existing      (absent), code = a connection code was asked for, reported = the pool's first report arrived
     acctNoPools   1 = show the page as it is for an account that has no pool left
     acct          removed = the account was removed
-  Read from other pages: removed.oak, removed.studio-1 (remove-machine.html, remove-pool.html),
-  emailState and email (messages.html), org2 (github.html).
+  Kept between screens by assets/app.js, and only read here:
+    removed.oak, removed.studio-1   1 once that pool's main machine, and so the pool, is removed
 -->
 <main>
 
@@ -49,21 +49,9 @@
 
       <section class="card">
         <h2>Where messages go</h2>
-        <div data-show-if="!emailState">
-          <p><strong>Nowhere yet.</strong> The site has no address for you, so it sends you nothing.</p>
-          <p class="small muted">With an address it sends one email when a problem starts and one when it ends. Email is the only way it sends.</p>
-          <p class="row"><a class="btn" href="messages.html">Give an address</a></p>
-        </div>
-        <div data-show-if="emailState=sent">
-          <p><strong>Nowhere yet.</strong> The site waits for you to confirm <strong data-text="email">your address</strong>. Until then no problem
-            message goes there.</p>
-          <p class="row"><a class="btn" href="messages.html">Open Messages</a></p>
-        </div>
-        <div data-show-if="emailState=confirmed">
-          <p>To <strong data-text="email">your address</strong>, which you confirmed: one email when a problem starts and one when it ends.</p>
-          <p class="small muted">Email is the only way the site sends.</p>
-          <p class="row"><a class="btn" href="messages.html">Change or remove it</a></p>
-        </div>
+        <p><strong>Nowhere yet.</strong> The site has no address for you, so it sends you nothing.</p>
+        <p class="small muted">With an address it sends one email when a problem starts and one when it ends. Email is the only way it sends.</p>
+        <p class="row"><a class="btn" href="messages.html">Give an address</a></p>
       </section>
     </div>
 
@@ -100,14 +88,14 @@
       <div class="grid-2 acct-connect">
         <div>
           <h3>1. Get a connection code</h3>
-          <p data-show-if="!existing">A code works once and ends ten minutes after you get it.</p>
-          <p class="row" data-show-if="!existing"><button class="btn primary" type="button" data-set="existing=code" data-new-code>Get a connection code</button></p>
+          <p data-show-if="!existing">A code works once and ends 10 minutes after it was made.</p>
+          <p class="row" data-show-if="!existing"><button class="btn primary" type="button" data-set="existing=code">Get a connection code</button></p>
           <div data-show-if="existing=code">
             <div class="codeline"><code id="acct-code">SAMPLEONLYSAMPLEONLY234567</code><button class="btn small" type="button" data-copy="#acct-code">Copy</button></div>
-            <p class="small">It works once, and ends in <strong id="acct-code-left" data-countdown="600">10:00</strong>. This is a sample, not a real code.</p>
+            <p class="small">It works once and ends 10 minutes after it was made. This is a sample, not a real code.</p>
           </div>
           <p data-show-if="existing=reported">Your code was used. It does not work again.
-            <button class="btn small" type="button" data-set="existing=code" data-new-code>Get another code</button></p>
+            <button class="btn small" type="button" data-set="existing=code">Get another code</button></p>
 
           <h3>2. Run one command on that pool's main machine</h3>
           <div class="codeline"><code id="acct-command">sudo muster link</code><button class="btn small" type="button" data-copy="#acct-command">Copy</button></div>
@@ -168,7 +156,7 @@
 
       <div data-show-if="acctNoPools|removed.oak,removed.studio-1">
         <p><strong>No pool is left, so the account can be removed.</strong> This cannot be taken back.</p>
-        <p class="row"><button class="btn danger" type="button" data-set="acct=removed; email=; emailState=; emailChange=; emailRemoved=">Remove account</button></p>
+        <p class="row"><button class="btn danger" type="button" data-set="acct=removed">Remove account</button></p>
       </div>
 
       <div class="proto" data-proto data-show-if="!removed.oak|!removed.studio-1"><span class="proto-tag">Prototype control</span> See this page for an account with no pool left:
@@ -197,8 +185,8 @@
       </dl>
       <p class="row"><a class="btn primary" href="index.html">Back to the start</a></p>
     </section>
-    <div class="proto" data-proto><span class="proto-tag">Prototype control</span> The bar above and the other pages keep showing mira and the sample
-      pools. <button class="btn small" type="button" data-set="acct=; acctNoPools=">Show the account again</button></div>
+    <div class="proto" data-proto><span class="proto-tag">Prototype control</span> Only this view shows the account as removed: the bar above and
+      every other screen keep showing mira. <button class="btn small" type="button" data-set="acct=; acctNoPools=">Show the account again</button></div>
   </div>
 
 </main>

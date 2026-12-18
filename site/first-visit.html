@@ -10,11 +10,12 @@
 <script src="assets/app.js" defer></script>
 <script src="assets/first-visit.js" defer></script>
 </head>
-<body data-screen="First visit" data-no-pools>
+<body data-keeps="first" data-screen="First visit" data-no-pools>
 <!--
-  Click-through state of this page. assets/app.js keeps it in localStorage.
+  Click-through state of this page.
 
-  first       where the first-visit story is. This page owns the values:
+  first       where the first-visit story is, kept between screens by assets/app.js (the GitHub
+              stand-in sets github-back). This page owns the values:
     (absent)      new account; the add-machine command is showing; nothing has used it
     1             command used on a machine named oak; the machine is checking itself
     2             Machine checked; it is joining the pool's private network
@@ -27,9 +28,8 @@
     offered       the pool's report names a job size to use: the runs-on line shows, "Waiting for your first job"
     ran           the pool reported a job that GitHub reported completed: "Your pool has run jobs"
 
-  firstCmd    "N:seconds": which sample command is showing and when it was made, so that opening the
-              page again shows the same command with the time it has left. Private to this page.
-  firstCode   1 once the owner asked for a connection code (existing installation). Private to this page.
+  firstCode   1 once the owner asked for a connection code (existing installation). This page's own:
+              empty again on every load, like the sample command, which starts as the first one.
 -->
 <main>
 <div class="fv-layout">
@@ -60,58 +60,47 @@
           <p class="muted small">The site keeps none of it. These reads start after GitHub setup. Pasting the command is your yes to them.</p>
         </div>
 
-        <div id="fv-command">
-          <div class="fv-live">
-            <p>Paste this in a terminal on the machine, from a directory only you can write. It installs Muster and adds the machine to your account.</p>
-            <pre class="command"><code id="first-command">curl -fsSL https://muster.example/install/v0.9.0/add-machine.sh | sh -s -- SAMPLEONLYSAMPLEONLYSAMPLEONLY22</code></pre>
-            <p class="row">
-              <button type="button" class="btn primary" data-copy="#first-command">Copy</button>
-              <span>Works once</span>
-              <span>Time left: <strong id="first-left" data-countdown="900">15 min 00 s</strong></span>
-              <button type="button" class="linklike" data-new-command>Make a new command</button>
-            </p>
-            <p class="small" role="status" id="fv-new-note" hidden>New command made. The one before it no longer works.</p>
-            <p class="muted small">Opening this page again shows this same command while it is unused and has time left. Making a new one ends this one.</p>
-            <details class="fv-script small">
-              <summary>View the script</summary>
-              <div class="proto" data-proto><span class="proto-tag">Prototype</span> The real site opens the installer script at the command's address here, to read before pasting. The sample address serves nothing.</div>
-            </details>
-            <p class="small">The machine needs Ubuntu 24.04 or newer, 2 processors or more and its firewall turned on. If the firewall is off, the command stops before it is used and says so. <a href="#part-20">What the machine needs, in full</a></p>
-            <p role="status"><span class="dot off"></span><strong>Waiting for the new machine.</strong> Nothing has used this command yet.</p>
-          </div>
-          <div class="fv-ended">
-            <p><strong>No current command.</strong> The last one ran out of time and adds no machine now. Make a new one when you are ready.</p>
-            <p><button type="button" class="btn primary" data-new-command>Make a new command</button></p>
-          </div>
+        <p>Paste this in a terminal on the machine, from a directory only you can write. It installs Muster and adds the machine to your account.</p>
+        <pre class="command"><code id="first-command">curl -fsSL https://muster.example/install/v0.9.0/add-machine.sh | sh -s -- SAMPLEONLYSAMPLEONLYSAMPLEONLY22</code></pre>
+        <p class="row">
+          <button type="button" class="btn primary" data-copy="#first-command">Copy</button>
+          <span>Works once. Ends 15 minutes after it was made.</span>
+          <button type="button" class="linklike" id="fv-new-command">Make a new command</button>
+        </p>
+        <p class="small" role="status" id="fv-new-note" hidden>New command made. The one before it no longer works.</p>
+        <details class="fv-script small">
+          <summary>View the script</summary>
+          <div class="proto" data-proto><span class="proto-tag">Prototype</span> The real site opens the installer script at the command's address here, to read before pasting. The sample address serves nothing.</div>
+        </details>
+        <p class="small">The machine needs Ubuntu 24.04 or newer, 2 processors or more and its firewall turned on. If the firewall is off, the command stops before it is used and says so. <a href="#part-20">What the machine needs, in full</a></p>
+        <p role="status"><span class="dot off"></span><strong>Waiting for the new machine.</strong> Nothing has used this command yet.</p>
 
-        <div class="proto fv-live" data-proto>
+        <div class="proto" data-proto>
           <span class="proto-tag">Prototype control</span> Pretend what the machine would report:
           <button type="button" class="btn small" data-set="first=1">The command is pasted on a machine named oak</button>
           <button type="button" class="btn small" data-set="first=5">Skip to Machine added</button>
-          <button type="button" class="btn small" data-run-out>The 15 minutes run out</button>
           <br>Stops (firewall not on, machine too small, machine gone quiet) are played on <a href="add-machine.html#part-2">Add a machine</a>.
-        </div>
         </div>
       </div>
 
       <div data-show-if="first>=1,first<5">
         <div class="spread">
           <h3>Setting up oak</h3>
-          <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+          <span class="fresh">Heard from oak 4 s ago</span>
         </div>
         <ol class="steps" id="fv-steps">
           <li><span>Command used on a machine named <strong>oak</strong></span><span class="fresh">today 14:12</span></li>
           <li><span>Machine checked</span>
-            <span class="fresh" data-show-if="first=1">running · <span data-heard="oak">Heard from oak 4 s ago</span></span>
+            <span class="fresh" data-show-if="first=1">running · <span>Heard from oak 4 s ago</span></span>
             <span class="fresh" data-show-if="first>=2">took 4 s</span></li>
           <li><span>Joined your pool's private network</span>
-            <span class="fresh" data-show-if="first=2">running · <span data-heard="oak">Heard from oak 4 s ago</span></span>
+            <span class="fresh" data-show-if="first=2">running · <span>Heard from oak 4 s ago</span></span>
             <span class="fresh" data-show-if="first>=3">took 18 s</span></li>
           <li><span>Installing what jobs need</span>
-            <span class="fresh" data-show-if="first=3">running · <span data-heard="oak">Heard from oak 4 s ago</span></span>
+            <span class="fresh" data-show-if="first=3">running · <span>Heard from oak 4 s ago</span></span>
             <span class="fresh" data-show-if="first>=4">took 3 min 49 s</span></li>
           <li><span>Machine added</span>
-            <span class="fresh" data-show-if="first=4">waiting for your pool's own report · <span data-heard="oak">Heard from oak 4 s ago</span></span></li>
+            <span class="fresh" data-show-if="first=4">waiting for your pool's own report · <span>Heard from oak 4 s ago</span></span></li>
         </ol>
         <p class="small" data-show-if="first=4">oak has finished its own steps. This page says "Machine added" only when your pool itself reports the machine.</p>
         <p class="muted small">You can close this page. Setup carries on in the machine's terminal, and this page shows where it is when you come back.</p>
@@ -170,7 +159,7 @@
 
       <div data-show-if="first=github-back|first=offered|first=ran">
         <p>GitHub sent you back here today 14:20, and this site passed GitHub's answer on to your pool. That is no proof that your pool took the App, so this step is never marked as finished. The proof is a job that runs: see step 3.</p>
-        <p role="status" data-show-if="first=github-back"><span class="dot off"></span><strong>Waiting for your pool to report a job size it can run for acme.</strong> <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <p role="status" data-show-if="first=github-back"><span class="dot off"></span><strong>Waiting for your pool to report a job size it can run for acme.</strong> <span class="fresh">Heard from oak 4 s ago</span></p>
         <p class="muted small" data-show-if="first=ran">A job has run since. That is about the past: the App can be removed on GitHub afterwards.</p>
         <div class="proto" data-proto data-show-if="first=github-back">
           <span class="proto-tag">Prototype control</span> Pretend the pool's next report arrives:
@@ -191,7 +180,7 @@
 
       <div data-show-if="first=ran">
         <h3>Your pool has run jobs</h3>
-        <p role="status">Latest finished job: <strong>unit</strong> <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <p role="status">Latest finished job: <strong>unit</strong> <span class="fresh">Heard from oak 4 s ago</span></p>
         <dl class="facts">
           <dt>Repository</dt><dd>acme/web</dd>
           <dt>Workflow</dt><dd>CI</dd>
@@ -214,7 +203,7 @@
           <button type="button" class="btn primary small" data-copy="#first-line" data-show-if="first=offered">Copy</button>
           <button type="button" class="btn small" data-copy="#first-line" data-show-if="first=ran">Copy</button>
         </div>
-        <p class="muted small">2c-8g is 2 processors and 8 GB, the job size your pool reported. It takes the place of a line such as <code>runs-on: ubuntu-latest</code>. <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+        <p class="muted small">2c-8g is 2 processors and 8 GB, the job size your pool reported. It takes the place of a line such as <code>runs-on: ubuntu-latest</code>. <span class="fresh">Heard from oak 4 s ago</span></p>
         <p class="muted small" data-show-if="first=offered">The proof is a job that GitHub reports as completed, passed or failed, and that your pool then reports here.</p>
         <div class="proto" data-proto data-show-if="first=offered">
           <span class="proto-tag">Prototype control</span> Pretend you ran a workflow with that line:
@@ -227,7 +216,7 @@
 
   <div class="proto" data-proto data-show-if="first">
     <span class="proto-tag">Prototype control</span>
-    <button type="button" class="btn small" data-set="first=; firstCmd=; firstCode=">Start this story again</button>
+    <button type="button" class="btn small" data-set="first=; firstCode=">Start this story again</button>
   </div>
 </div>
 
@@ -264,7 +253,7 @@
     <h2>Already run Muster on a machine?</h2>
     <p class="small">Follow the README's steps for an installation you made by hand. They ask for a connection code from this site. <a href="https://github.com/swenor-consulting/muster#link-an-installed-pool-to-muster-hosted">Open the README</a></p>
     <p data-show-if="!firstCode"><button type="button" class="btn small" data-set="firstCode=1">Get a connection code</button></p>
-    <p class="small" data-show-if="firstCode">Connection code: <code>SAMPLEONLYSAMPLEONLY234567</code>. It expires in ten minutes. Type it only at the hidden prompt of the README's command, on your main machine.</p>
+    <p class="small" data-show-if="firstCode">Connection code: <code>SAMPLEONLYSAMPLEONLY234567</code>. It works once and ends 10 minutes after it was made. Type it only at the hidden prompt of the README's command, on your main machine.</p>
   </div>
 </aside>
 </div>

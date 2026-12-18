@@ -11,17 +11,17 @@
 </head>
 <body data-screen="Problems (oak)" data-pool="oak" data-tab="problems">
 <!--
-  Click-through state of this page (assets/app.js keeps it in localStorage).
+  Click-through state of this page. It is this page's own: gone when the page is left or
+  loaded again, and no other screen sees it.
 
   nearlyDismissed   1 once the owner dismissed the question about the name 4c-16gb.
-                    The page frame counts this pool's open problems from it.
-  email, emailState set on messages.html; read here for "Tell me when something needs me".
+                    The frame of this page (top bar and strip) counts the open problems from it.
 -->
 <main>
   <h1>Problems</h1>
   <p class="lead" data-hide-if="nearlyDismissed">One question needs you: a job asks for a job size this pool does not have. Nothing in the pool has failed.</p>
   <p class="lead" data-show-if="nearlyDismissed">Nothing needs you: this pool has no open problem.</p>
-  <p class="fresh"><span data-heard="oak">Heard from oak 4 s ago</span> · oak runs Muster 0.9.0, which checks everything this page can report.</p>
+  <p class="fresh"><span>Heard from oak 4 s ago</span> · oak runs Muster 0.9.0, which checks everything this page can report.</p>
 
   <section>
     <h2>Open now</h2>
@@ -65,7 +65,7 @@
     </article>
 
     <div class="card" data-show-if="nearlyDismissed">
-      <p><span class="dot ok"></span><strong>No open problem.</strong> oak's latest check-in reports none, and the site hears from oak. <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span></p>
+      <p><span class="dot ok"></span><strong>No open problem.</strong> oak's latest check-in reports none, and the site hears from oak. <span class="fresh">Heard from oak 4 s ago</span></p>
       <p class="small muted">You dismissed the question about <code>4c-16gb</code> today 14:32. It stays away for that name. The job still waits at GitHub until its line is changed or the job is cancelled there.</p>
       <div class="proto" data-proto>
         <span class="proto-tag">Prototype control</span>
@@ -104,18 +104,8 @@
 
     <section class="card">
       <h2>Tell me when something needs me</h2>
-      <div data-show-if="!emailState">
-        <p>One email when a problem starts and one when it ends. Nothing else, and never for a single job that failed.</p>
-        <p><a class="btn" href="messages.html">Tell me when something needs me</a></p>
-      </div>
-      <div data-show-if="emailState=sent">
-        <p><span class="dot off"></span>Waiting for you to confirm <strong data-text="email">your address</strong>. No problem message goes to it until you do.</p>
-        <p><a class="btn" href="messages.html">Open Messages</a></p>
-      </div>
-      <div data-show-if="emailState=confirmed">
-        <p><span class="dot ok"></span>Messages go to <strong data-text="email">your address</strong>: one when a problem starts and one when it ends.</p>
-        <p><a class="btn" href="messages.html">Change or remove the address</a></p>
-      </div>
+      <p>One email when a problem starts and one when it ends. Nothing else, and never for a single job that failed.</p>
+      <p><a class="btn" href="messages.html">Tell me when something needs me</a></p>
     </section>
   </div>
 

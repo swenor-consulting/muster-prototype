@@ -16,13 +16,6 @@ body[data-v="new"] [data-in]:not([data-in~="new"]) { display: none !important; }
 .am-list { margin: .4rem 0; padding-left: 1.2rem; }
 .am-list li + li { margin-top: .3rem; }
 
-/* the command, and what takes its place when its time has run out */
-.am-ended { display: none; }
-.is-ended .am-ended { display: block; }
-.is-ended .am-live { display: none; }
-.am-when-ended { display: none; }
-body[data-ended] .am-when-ended { display: inline; }
-body[data-ended] .am-needs-command { display: none; }
 .am-script > summary { display: inline; cursor: pointer; text-decoration: underline; list-style: none; }
 .am-script > summary::-webkit-details-marker { display: none; }
 

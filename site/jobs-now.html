@@ -14,13 +14,6 @@
   <h1>Jobs now</h1>
   <p class="lead">7 jobs are running, 1 is starting and 2 are waiting, because every machine that fits them is full. One of the two is likely to start in about 3 min.</p>
 
-  <p class="notice" data-show-if="paused.oak=yes"><strong>oak takes no new jobs.</strong> The pool reports that you paused it. Jobs already on it finish as usual, and it still runs the pool. <a href="machines.html#part-12">Resume it on Machines</a></p>
-  <p class="notice" data-show-if="paused.oak=asked">You asked to pause oak. The pool has not reported it yet, so oak can still take new jobs.</p>
-  <p class="notice" data-show-if="paused.birch=yes"><strong>birch takes no new jobs.</strong> The pool reports that you paused it. Jobs already on it finish as usual. <a href="machines.html#part-12">Resume it on Machines</a></p>
-  <p class="notice" data-show-if="paused.birch=asked">You asked to pause birch. The pool has not reported it yet, so birch can still take new jobs.</p>
-  <p class="notice" data-show-if="paused.cedar=yes"><strong>cedar takes no new jobs.</strong> The pool reports that you paused it. Jobs already on it finish as usual. <a href="machines.html#part-12">Resume it on Machines</a></p>
-  <p class="notice" data-show-if="paused.cedar=asked">You asked to pause cedar. The pool has not reported it yet, so cedar can still take new jobs.</p>
-
   <section class="machines-now" aria-label="Memory on each machine right now">
     <div class="machine-now">
       <div class="spread"><strong>oak</strong><span class="small muted">48 of 58 GB held · 10 GB free</span></div>
@@ -38,14 +31,14 @@
       <span class="bar-key"><span><i class="used"></i>in use</span><span><i class="held"></i>held</span><span><i></i>free</span></span>
       · Room right now: 1 more <code>2c-8g</code> job (on cedar), or up to 4 more <code>1c-4g-browser</code> jobs; no room for <code>4c-16g</code>.
       <a href="machines.html#part-25">The full bars are on Machines</a>
-      · <span data-heard="oak">Heard from oak 4 s ago</span>
+      · <span>Heard from oak 4 s ago</span>
     </p>
   </section>
 
   <section class="card strong" id="part-9">
     <div class="spread">
       <h2>Waiting to start (2)</h2>
-      <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+      <span class="fresh">Heard from oak 4 s ago</span>
     </div>
     <p>The pool knows at once that a job of a size is waiting, but not which job: it learns a job's name when the job starts. So these rows have a size and no name.</p>
     <div class="table-wrap">
@@ -82,8 +75,8 @@
   <section class="card" id="part-24">
     <div class="spread">
       <h2>Named jobs waiting at GitHub <span data-hide-if="jn.github=old">(2)</span></h2>
-      <span class="fresh" data-hide-if="jn.github=old">The pool read this from GitHub 20 s ago · <span data-heard="oak">Heard from oak 4 s ago</span></span>
-      <span class="fresh" data-show-if="jn.github=old" data-heard="oak">Heard from oak 4 s ago</span>
+      <span class="fresh" data-hide-if="jn.github=old">The pool read this from GitHub 20 s ago · <span>Heard from oak 4 s ago</span></span>
+      <span class="fresh" data-show-if="jn.github=old">Heard from oak 4 s ago</span>
     </div>
     <div data-hide-if="jn.github=old">
       <p>GitHub's own list of the jobs that wait for this pool, by name. The pool reads it from GitHub while it sees jobs waiting.</p>
@@ -111,9 +104,9 @@
       <p class="small muted">The names come back with the pool's next read of GitHub.</p>
     </div>
     <div class="proto" data-proto><span class="proto-tag">Prototype control</span>
-      <span data-hide-if="jn.github=old">Pretend the pool's read of GitHub has run out.</span>
+      <span data-hide-if="jn.github=old">Pretend the pool has no current read of GitHub.</span>
       <span data-show-if="jn.github=old">Pretend the pool has read GitHub again.</span>
-      <button type="button" class="btn small" data-set="jn.github=old" data-hide-if="jn.github=old">The read runs out</button>
+      <button type="button" class="btn small" data-set="jn.github=old" data-hide-if="jn.github=old">The pool has no current read</button>
       <button type="button" class="btn small" data-set="jn.github=" data-show-if="jn.github=old">The pool reads GitHub again</button>
     </div>
   </section>
@@ -122,7 +115,7 @@
     <section class="card">
       <div class="spread">
         <h2>Starting (1)</h2>
-        <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+        <span class="fresh">Heard from oak 4 s ago</span>
       </div>
       <p><strong>A <code>2c-8g</code> job is starting on cedar.</strong> It has been up 12 s and holds 8 GB already. GitHub has not given it a job yet, so it has no name.</p>
       <p class="mem small muted"><span class="bar unknown mini" role="img" aria-label="not measured yet"></span>Memory in use: not measured yet</p>
@@ -131,7 +124,7 @@
     <section class="card">
       <div class="spread">
         <h2>Running (7)</h2>
-        <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+        <span class="fresh">Heard from oak 4 s ago</span>
       </div>
       <div class="table-wrap">
         <table class="list">
@@ -199,7 +192,7 @@
   <section class="card" id="part-23">
     <div class="spread">
       <h2>Jobs the pool saw finish in the last ten minutes</h2>
-      <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
+      <span class="fresh">Heard from oak 4 s ago</span>
     </div>
     <div class="table-wrap">
       <table class="list">
