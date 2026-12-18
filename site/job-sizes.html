@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Job sizes · oak · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/job-sizes.css">
+<script src="assets/app.js" defer></script>
+<script src="assets/job-sizes.js" defer></script>
+</head>
+<body data-screen="Job sizes (oak)" data-pool="oak" data-tab="job-sizes">
+<main>
+  <h1>Job sizes of oak</h1>
+  <p class="lead" id="lead">This pool has 5 job sizes, and each fits on at least one machine.</p>
+  <p>A job gets the processors and memory of the size it asks for, starts clean, and leaves nothing over for the next job.
+    To use a size, put its line in the workflow.</p>
+
+  <section id="part-14">
+    <div class="head-row">
+      <h2>Your job sizes</h2>
+      <button class="btn primary" type="button" id="add-open">+ Add a job size</button>
+      <p class="small" id="add-full" hidden><strong>No more sizes from the site.</strong> This pool has 12 job sizes, the most the site adds to.
+        Remove one first, or add the size on the main machine, where 12 is not the limit.</p>
+    </div>
+
+    <div class="notice" id="pending" hidden>
+      <p><strong id="pending-title">Waiting for the pool</strong></p>
+      <p id="pending-text">The site is waiting for the pool to report the change.</p>
+      <p class="small muted">One request at a time: Add, Change and Remove are back once the pool has answered this one.
+        <span class="fresh">Heard from oak 4 s ago</span></p>
+      <div class="proto" data-proto>
+        <span class="proto-tag">Prototype control</span>
+        Pretend the main machine has checked the request:
+        <button class="btn small" type="button" id="ask-report">The pool reports the change</button>
+        <button class="btn small" type="button" id="ask-refuse">The main machine refuses the request</button>
+      </div>
+    </div>
+
+    <div class="notice" id="outcome" hidden>
+      <p id="outcome-text">What the pool reported is shown here.</p>
+      <p class="row"><span class="fresh">Heard from oak 4 s ago</span>
+        <button class="linklike small" type="button" id="outcome-close">Hide this</button></p>
+    </div>
+
+    <form class="card strong" id="add-form" hidden novalidate>
+      <h3>Add a job size</h3>
+      <div class="field">
+        <label for="add-p">Processors</label>
+        <input type="number" id="add-p" min="1" step="1" value="2" inputmode="numeric">
+        <label for="add-m">Memory</label>
+        <span><input type="number" id="add-m" min="1" step="1" value="4" inputmode="numeric"> GB</span>
+      </div>
+      <fieldset class="tools">
+        <legend>Ready-made tools</legend>
+        <label><input type="radio" name="add-tool" value="" checked> None</label>
+        <label><input type="radio" name="add-tool" value="browser"> Browser testing
+          <span class="muted">· what Playwright's Chromium needs, already installed</span></label>
+        <label><input type="radio" name="add-tool" value="docker"> Docker in its own small VM
+          <span class="muted">· the job can build and run containers; only on machines set to run Docker jobs</span></label>
+      </fieldset>
+      <div class="field">
+        <label for="add-name">Name</label>
+        <input type="text" id="add-name" maxlength="45" spellcheck="false" autocomplete="off" value="2c-4g">
+        <span class="small muted">made from your choices; you can change it now, and not later</span>
+      </div>
+      <div class="fit" id="add-fit" role="status">
+        <p id="add-fit-text"><span class="dot ok">Fits on oak (7 at once), birch (3) and cedar (3).</span></p>
+        <p class="small" id="add-name-stop" hidden>The name needs a change.</p>
+        <p class="small muted">Workflows will use <code id="add-line">runs-on: 2c-4g</code> once the pool reports the size.</p>
+      </div>
+      <p class="row">
+        <button class="btn primary" type="submit" id="add-save">Add size</button>
+        <button class="btn" type="button" data-cancel>Cancel</button>
+        <span class="small muted">Asks the main machine, oak, to add it. The main machine checks the request again. Running jobs are not touched.</span>
+      </p>
+      <p class="small muted">A size on your own image is not added from the site. Write it in the pool's file on the main machine and run
+        <code data-real>muster install</code> there.</p>
+    </form>
+
+    <form class="card strong" id="change-form" hidden novalidate>
+      <h3>Change <code id="change-name">2c-8g</code></h3>
+      <div class="field">
+        <label for="change-p">Processors</label>
+        <input type="number" id="change-p" min="1" step="1" value="2" inputmode="numeric">
+        <label for="change-m">Memory</label>
+        <span><input type="number" id="change-m" min="1" step="1" value="8" inputmode="numeric"> GB</span>
+      </div>
+      <div class="fit" id="change-fit" role="status">
+        <p id="change-fit-text"><span class="dot ok">Fits on oak (7 at once), birch (3) and cedar (3).</span></p>
+        <p class="small muted">The name and the tools stay as they are, so workflows keep using <code id="change-line">runs-on: 2c-8g</code>.
+          If the name should say what a job gets, add a new size instead.</p>
+      </div>
+      <p class="row">
+        <button class="btn primary" type="submit" id="change-save">Save the change</button>
+        <button class="btn" type="button" data-cancel>Cancel</button>
+        <span class="small muted">Jobs running now finish with what they have. Jobs that start after the pool reports the change get the new figures.</span>
+      </p>
+    </form>
+
+    <div class="card strong" id="remove-panel" hidden>
+      <h3>Remove <code id="remove-name">2c-4g</code>?</h3>
+      <p id="remove-used">The pool saw no job of this size finish in the last 7 days.</p>
+      <p>Once it is gone, a job that still asks for <code id="remove-line">runs-on: 2c-4g</code> waits at GitHub, and GitHub cancels a job
+        that has waited 24 hours. The name stays tied to its tools: it can come back only as the same kind of size.</p>
+      <p><a id="remove-search" href="on-github.html?for=search&amp;size=2c-4g" target="_blank" rel="noopener">Search acme's workflows for it on GitHub</a>
+        <span class="small muted">(opens in a new tab, so this question stays open; in the prototype it is a stand-in page for GitHub)</span></p>
+      <p class="row">
+        <button class="btn danger" type="button" id="remove-go">Remove this size</button>
+        <button class="btn" type="button" data-cancel>Keep it</button>
+        <span class="small muted">Asks the main machine, oak, to remove it.</span>
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table class="list sizes">
+          <thead><tr><th>A job gets</th><th>To use it, put this in the workflow</th><th>Fits on</th>
+            <th class="right">Jobs the pool saw finish, last 7 days</th><th>Change or remove</th></tr></thead>
+          <tbody id="size-rows"></tbody>
+        </table>
+      </div>
+      <p class="small muted">"Fits on" counts a size on its own, on a machine that runs nothing else. It is not a promise that a job starts:
+        sizes share the same machines. <a href="machines.html#part-25">Machines shows the room right now.</a></p>
+      <p class="small muted">The jobs are counted by whole hours, starting last Tuesday 14:00. The pool counts a job when it sees the job end
+        on its machine. If it ended early there, GitHub can still show it as running.</p>
+      <p class="spread small"><a href="history.html#part-10">3 suggested size changes from your history</a>
+        <span class="fresh">Heard from oak 4 s ago</span></p>
+    </div>
+
+    <div class="proto" data-proto>
+      <span class="proto-tag">Prototype control</span>
+      Pretend the pool reports 12 job sizes, the most the site adds to (the list keeps showing the sample sizes):
+      <button class="btn small" type="button" data-set="sizes.twelve=1" data-hide-if="sizes.twelve">The pool has 12 sizes</button>
+      <button class="btn small" type="button" data-set="sizes.twelve=" data-show-if="sizes.twelve">Back to the sample sizes</button>
+    </div>
+  </section>
+
+  <section class="card" id="target">
+    <h2>How long may a job wait?</h2>
+    <p>Target in force: <strong>jobs start within <span data-text="target.oak">5</span> min.</strong>
+      When the pool answers "Do you need another machine?", it sets the waits of the jobs waiting
+      now against this target. <span class="fresh">Heard from oak 4 s ago</span></p>
+    <form class="field" id="target-form" novalidate>
+      <label for="target-min">Jobs should start within</label>
+      <span><input type="number" id="target-min" min="1" max="60" step="1" value="5" inputmode="numeric"> min</span>
+      <button class="btn" type="submit" id="target-save">Change the target</button>
+      <span class="small muted" id="target-hint">A whole number of minutes from 1 to 60. The pool keeps the target; the site keeps none of its own.</span>
+    </form>
+  </section>
+
+  <section class="card quiet">
+    <h2>What the site changes here, and what it leaves to the main machine</h2>
+    <ul class="limits">
+      <li>A request from the site says four things at most: a size's name, its processors, its memory and one of Muster's ready-made tools.
+        It names no image and no command.</li>
+      <li>A size on your own image, like <code>8c-32g-tools</code>, is made and changed on the main machine.</li>
+      <li>From the site, Docker always means Docker in its own small VM. Such a size is not changed in place: remove it and add a new one.</li>
+      <li>A size keeps its name and its tools. A pool takes at most 12 sizes from the site and always keeps at least one.</li>
+      <li>The main machine checks every request and takes it whole or refuses it whole. It writes each change to its own log, with the
+        values before and after. One command on the main machine turns changes from the site off, and on again.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

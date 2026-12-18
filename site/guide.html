@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Guide to every part · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-screen="Guide to every part">
+<main data-proto>
+  <h1>Guide to every part</h1>
+  <p class="lead">This page is not part of the site. It opens every screen of the prototype, part by part, so nothing is missed.</p>
+
+  <div class="card">
+    <h2>How to use the prototype</h2>
+    <ul>
+      <li><strong>Everything is sample data.</strong> One owner, mira, with two pools: <strong>oak</strong> (three machines, busy, on the newest
+        release, everything offered) and <strong>studio</strong> (two machines, an older release, one machine that stopped answering).</li>
+      <li><strong>Feedback:</strong> the purple bar on every screen has <em>Feedback on this screen</em>. It opens a new issue with the screen's name filled in.</li>
+      <li><strong>Purple dashed boxes</strong> marked <span class="proto-tag">Prototype control</span> stand in for what a real machine or GitHub
+        would report. Click them to move a flow forward. They would not be on the real site.</li>
+      <li><strong>Start over</strong> in the purple bar forgets everything you clicked.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>A click-through, not a simulation</h2>
+    <p>The prototype is for feedback on what each screen says and offers. It does not work out what a pool would do.</p>
+    <ul>
+      <li><strong>Three flows carry on from screen to screen:</strong> adding a machine (Add a machine, then Machines and Your pools),
+        the first visit (First visit and the GitHub stand-in), and a removal with the pause it is made of (the removal screens, then
+        Machines, Your pools, the Add a machine screen and the problem about a removed machine). Once a pool's main machine is removed,
+        Your pools and Account show the pool as gone; the bar at the top and the pool's own screens keep showing it.</li>
+      <li><strong>Everything else you click belongs to its own screen.</strong> A new pool name, a job size, a wait target, a price, a
+        message address, an answered question: each lasts until you leave or reload that screen, and no other screen follows it. The
+        job counts under the tabs and every other screen, with the bar at its top, show the sample as it starts.</li>
+      <li><strong>Time limits are stated in words.</strong> No command or code here runs out and nothing counts down. The Live view
+        plays one fixed loop of sample reports.</li>
+      <li><strong>Made-up commands and real ones.</strong> The command that adds a machine and the codes are made up and work nowhere.
+        Text marked From the README is real Muster: its commands are for your own machines, and this prototype gives them no Copy
+        button.</li>
+    </ul>
+  </div>
+
+  <h2>Flows to click from start to end</h2>
+  <div class="table-wrap">
+  <table class="list">
+    <thead><tr><th>Flow</th><th>Start here</th><th>Ends when</th></tr></thead>
+    <tbody>
+      <tr><td>A new account's first visit</td><td><a href="index.html">Sign in</a>, then <a href="first-visit.html">First visit</a></td><td>"Your pool has run jobs"</td></tr>
+      <tr><td>Add a machine</td><td><a href="add-machine.html">+ Add New Machine</a></td><td>"Machine added", and elm shows in Machines</td></tr>
+      <tr><td>Connect GitHub</td><td><a href="first-visit.html">First visit, step 2</a> or <a href="github.html">GitHub</a></td><td>The pool reports a job it ran</td></tr>
+      <tr><td>Add a job size</td><td><a href="job-sizes.html#part-14">Job sizes</a></td><td>The pool reports the new size</td></tr>
+      <tr><td>Pause and resume a machine</td><td><a href="machines.html#part-12">Machines</a></td><td>The pool reports the pause, then the resume</td></tr>
+      <tr><td>Remove a machine</td><td><a href="remove-machine.html?machine=birch">Remove birch</a></td><td>birch is gone from Machines</td></tr>
+      <tr><td>Remove a pool, and the account</td><td><a href="remove-pool.html?pool=studio">Remove studio</a>, <a href="account.html">Account</a></td><td>The page says what is removed and what is left</td></tr>
+      <tr><td>Rename a pool</td><td><a href="machines.html#part-6">Machines</a></td><td>The new name shows in the pool chooser on that screen</td></tr>
+      <tr><td>A second organization</td><td><a href="github.html#part-15">GitHub</a></td><td>The pool reports acme-labs</td></tr>
+      <tr><td>Try a change</td><td><a href="try-a-change.html#part-22">Try a change</a></td><td>Before and after figures for the last 7 days</td></tr>
+      <tr><td>Messages settings</td><td><a href="messages.html#part-16">Messages</a></td><td>The address is confirmed and the sample messages show</td></tr>
+      <tr><td>A pool on an older release</td><td><a href="studio-machines.html">studio</a>, then each tab</td><td>Every tab says what that version does not report</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>The 25 parts</h2>
+  <div class="table-wrap">
+  <table class="list">
+    <thead><tr><th>Part</th><th>What to look at</th><th>Open</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>The command on the first visit.</strong> The command is already showing, with how long it works.</td><td><a href="first-visit.html#part-1">First visit</a></td></tr>
+      <tr><td>2</td><td><strong>Setup the owner can watch.</strong> Each step as the machine reports it, the stops, and "Machine added".</td><td><a href="add-machine.html#part-2">Add a machine</a></td></tr>
+      <tr><td>3</td><td><strong>First-job check.</strong> "Your pool has run jobs" only on proof.</td><td><a href="first-visit.html#part-3">First visit</a></td></tr>
+      <tr><td>4</td><td><strong>The fuller check-in.</strong> What each machine has, the sizes, and "Do you need another machine?"</td><td><a href="machines.html#part-4">Machines</a> · <a href="pools.html">Your pools</a></td></tr>
+      <tr><td>5</td><td><strong>Problem messages.</strong> What happened, what still works, one thing to do.</td><td><a href="studio-problems.html#part-5">Problems (studio)</a> · <a href="problems.html">Problems (oak)</a></td></tr>
+      <tr><td>6</td><td><strong>Pool names.</strong> Rename a pool; the main machine keeps its own name.</td><td><a href="machines.html#part-6">Machines</a></td></tr>
+      <tr><td>7</td><td><strong>Versions.</strong> Each machine's version and the notice of a newer release.</td><td><a href="studio-machines.html#part-7">Machines (studio)</a></td></tr>
+      <tr><td>8</td><td><strong>The live board.</strong> The last 7 days and the jobs the pool saw finish.</td><td><a href="history.html#part-8">History</a></td></tr>
+      <tr><td>9</td><td><strong>Why a job waits.</strong> The reason, and when it is likely to start with its basis.</td><td><a href="jobs-now.html#part-9">Jobs now</a></td></tr>
+      <tr><td>10</td><td><strong>Open the file on GitHub.</strong> A suggested size change with its evidence and the changed line.</td><td><a href="history.html#part-10">History</a></td></tr>
+      <tr><td>11</td><td><strong>Cost.</strong> Nothing until you type your own monthly price per machine.</td><td><a href="history.html#part-11">History</a></td></tr>
+      <tr><td>12</td><td><strong>Pause and resume.</strong> The page never says paused before the pool reports it.</td><td><a href="machines.html#part-12">Machines</a></td></tr>
+      <tr><td>13</td><td><strong>Guided removal.</strong> Jobs at risk, "Let it finish, then remove", the README's steps.</td><td><a href="remove-machine.html#part-13">Remove a machine</a> · <a href="remove-pool.html">Remove a pool</a> · <a href="account.html">Account</a></td></tr>
+      <tr><td>14</td><td><strong>Job sizes from the site.</strong> Add, change and remove a size; "Fits on" before saving.</td><td><a href="job-sizes.html#part-14">Job sizes</a></td></tr>
+      <tr><td>15</td><td><strong>A further organization.</strong> Its own App, then one command on the main machine.</td><td><a href="github.html#part-15">GitHub</a></td></tr>
+      <tr><td>16</td><td><strong>Messages.</strong> One email address; one message when a problem starts, one when it ends.</td><td><a href="messages.html#part-16">Messages</a></td></tr>
+      <tr><td>17</td><td><strong>A size that is nearly right.</strong> "Did you mean 4c-16g?" as a question you can dismiss.</td><td><a href="problems.html#part-17">Problems (oak)</a></td></tr>
+      <tr><td>18</td><td><strong>The gate between Add and removal.</strong> No add command while a removal is not finished.</td><td><a href="add-machine.html#part-18">Add a machine</a></td></tr>
+      <tr><td>19</td><td><strong>The connected App.</strong> Which App the pool uses, shown only with proof.</td><td><a href="github.html#part-19">GitHub</a> · <a href="studio-github.html">GitHub (studio)</a></td></tr>
+      <tr><td>20</td><td><strong>Words only.</strong> What a machine needs, the permission lines, what the site never asks for, the README's removal steps.</td><td><a href="first-visit.html#part-20">First visit</a> · <a href="on-github.html?for=org2">GitHub stand-in</a></td></tr>
+      <tr><td>21</td><td><strong>The Live view.</strong> A moving picture that shows its age and stops when the pool goes quiet.</td><td><a href="live.html#part-21">Live view</a> · <a href="studio-live.html">Live view (studio)</a></td></tr>
+      <tr><td>22</td><td><strong>Try a change.</strong> The last 7 days replayed with another machine or more memory.</td><td><a href="try-a-change.html#part-22">Try a change</a></td></tr>
+      <tr><td>23</td><td><strong>How long jobs waited, and the jobs just finished.</strong></td><td><a href="history.html#part-23">History</a> · <a href="jobs-now.html#part-23">Jobs now</a></td></tr>
+      <tr><td>24</td><td><strong>The named jobs waiting at GitHub.</strong> A separate list, never joined to the pool's own.</td><td><a href="jobs-now.html#part-24">Jobs now</a></td></tr>
+      <tr><td>25</td><td><strong>The live lists and room.</strong> Running jobs with memory in use and held; room right now per size.</td><td><a href="jobs-now.html#part-25">Jobs now</a> · <a href="machines.html#part-25">Machines</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Every screen</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Before a pool</h3>
+      <p><a href="index.html">Sign in</a><br><a href="first-visit.html">First visit</a><br><a href="add-machine.html">Add a machine</a><br><a href="on-github.html?for=first">GitHub stand-in</a></p>
+      <h3>The account</h3>
+      <p><a href="pools.html">Your pools</a><br><a href="account.html">Account</a><br><a href="messages.html">Messages</a><br>
+        <a href="remove-machine.html">Remove a machine</a><br><a href="remove-pool.html">Remove a pool</a></p>
+    </div>
+    <div class="card">
+      <h3>Pool oak</h3>
+      <p><a href="machines.html">Machines</a><br><a href="try-a-change.html">Try a change</a><br><a href="jobs-now.html">Jobs now</a><br>
+        <a href="history.html">History</a><br><a href="job-sizes.html">Job sizes</a><br><a href="github.html">GitHub</a><br>
+        <a href="problems.html">Problems</a><br><a href="live.html">Live view</a></p>
+    </div>
+    <div class="card">
+      <h3>Pool studio (older release)</h3>
+      <p><a href="studio-machines.html">Machines</a><br><a href="studio-jobs-now.html">Jobs now</a><br><a href="studio-history.html">History</a><br>
+        <a href="studio-job-sizes.html">Job sizes</a><br><a href="studio-github.html">GitHub</a><br><a href="studio-problems.html">Problems</a><br>
+        <a href="studio-live.html">Live view</a></p>
+    </div>
+  </div>
+
+  <h2>Left out on purpose</h2>
+  <p>The design leaves these out, so the prototype has no screen for them: stopping a job, opening a pull request, job logs,
+    teammates and roles, billing, messages other than email, own-image and privileged Docker sizes from the site,
+    starting an update from the site, job history kept by the site, and a public status page.</p>
+</main>
+</body>
+</html>

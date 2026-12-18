@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Job sizes · studio · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/job-sizes.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-screen="Job sizes (studio)" data-pool="studio" data-tab="job-sizes">
+<main>
+  <h1>Job sizes of studio</h1>
+  <p class="lead">This pool has 2 job sizes. The site shows them and changes neither: studio was
+    installed by hand, so its sizes are changed on its main machine.</p>
+  <p>A job gets the processors and memory of the size it asks for, starts clean, and leaves nothing over for the next job.
+    To use a size, put its line in the workflow.</p>
+
+  <section class="card">
+    <div class="spread"><h2>Your job sizes</h2><span class="fresh">Heard from studio-1 4 s ago</span></div>
+    <div class="table-wrap">
+      <table class="list sizes">
+        <thead><tr><th>A job gets</th><th>To use it, put this in the workflow</th><th>Fits on</th>
+          <th>Jobs the pool saw finish, last 7 days</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>2 processors · 8 GB</strong></td>
+            <td><div class="codeline"><code id="line-2c-8g">runs-on: 2c-8g</code><button class="btn small" type="button" data-copy="#line-2c-8g">Copy</button></div></td>
+            <td>studio-1 5
+              <span class="sub">studio-2: not known now. It held 3 when it last reported, today at 14:14.</span></td>
+            <td><span class="dot off">Not reported by this version</span></td>
+          </tr>
+          <tr>
+            <td><strong>4 processors · 16 GB</strong></td>
+            <td><div class="codeline"><code id="line-4c-16g">runs-on: 4c-16g</code><button class="btn small" type="button" data-copy="#line-4c-16g">Copy</button></div></td>
+            <td>studio-1 2
+              <span class="sub">studio-2: not known now. It held 1 when it last reported, today at 14:14.</span></td>
+            <td><span class="dot off">Not reported by this version</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">"Fits on" counts a size on its own, on a machine that runs nothing else. It is not a promise that a job starts:
+      sizes share the same machines. studio-2 stopped answering the main machine 18 min ago, so the site does not count on it.
+      <a href="studio-machines.html">See the machines</a></p>
+    <p class="small muted">The jobs of each size are not zero: Muster 0.8.2 does not tell the site about finished jobs.
+      <a href="studio-history.html#turn-on">What turns that on</a></p>
+  </section>
+
+  <section class="card strong">
+    <h2>The site sends this pool no changes</h2>
+    <p>studio was installed by hand and brought onto the site later. Such a pool reports to the
+      site and takes no request from it, on any version. So this page has no Add, Change or Remove, and the wait target is not set here either.</p>
+    <dl class="facts">
+      <dt>To add, change or remove a size</dt>
+      <dd>Write it in the pool's file on the main machine, studio-1, and run the install command there again. Jobs running at that
+        moment finish with what they have. A pool keeps at least one size.</dd>
+      <dt>Wait target</dt>
+      <dd>Jobs start within <strong>5 min</strong>. It is set in the pool's file on the main machine too, and changed the same way.</dd>
+    </dl>
+    <div class="readme" data-readme><span class="readme-tag">From the README</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
+      On an installed pool, run <code>sudo ./muster install --address NAME --config FILE</code> with the <strong>exact serving build</strong> to reconcile settings.
+    </div>
+    <p class="small muted">Use the address and the file you installed the pool with. Once the pool reports the change, this page shows it.</p>
+    <p class="small muted">Updating to Muster 0.9.0 and turning the site's reading on adds what the pool reports: the jobs of each size
+      here, and <a href="studio-history.html">History</a>. It does not add changes from the site.
+      To see Add, Change and Remove with sample data, open <a href="job-sizes.html">Job sizes of oak</a>,
+      a pool that was added from the site.</p>
+  </section>
+</main>
+</body>
+</html>

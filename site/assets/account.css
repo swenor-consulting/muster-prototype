@@ -1,0 +1,10 @@
+/* Account: page-only styles. */
+.acct-top { align-items: stretch; }
+.acct-top > .card { margin: 0; }
+.acct-top h2, #connect-existing h2, #remove-account h2 { margin-top: 0; }
+.acct-act { text-align: right; white-space: nowrap; }
+.acct-connect { align-items: start; gap: .5rem 2rem; }
+.acct-connect h3:first-child { margin-top: .4rem; }
+.acct-connect .readme { margin-top: .4rem; }
+#remove-account .notice p { margin: .2rem 0; }
+[id] { scroll-margin-top: 3.5rem; }

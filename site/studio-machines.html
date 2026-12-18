@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Machines · studio · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/machines.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-keeps="machines" data-screen="Machines (studio)" data-pool="studio" data-tab="machines">
+<main>
+
+  <section class="card strong answer">
+    <h1>Do you need another machine?</h1>
+    <p class="lead">No job has waited past your target: 2 jobs are running, none is starting and 1 is waiting.</p>
+    <p>Your target: jobs start within <strong>5 min</strong>. It is set in the pool's file on the main machine.</p>
+    <p class="small muted">Which job waits and why, and what would change with another machine (Try a change): not reported by this
+      version, Muster 0.8.2. <a href="#part-7">See what the newer release adds</a></p>
+    <p class="fresh">Heard from studio-1 4 s ago</p>
+  </section>
+
+  <section class="card update" id="part-7">
+    <h2>Muster 0.9.0 is out. Your machines run 0.8.2.</h2>
+    <p>studio-1 reports Muster 0.8.2. <span data-hide-if="removed.studio-2">studio-2 last reported Muster 0.8.2 today at 14:14, before it
+      stopped answering.</span> A machine that reports no version shows as "not reported"; the site never guesses one.</p>
+    <p>You run the update yourself, on your machines. The site never starts an update and sends your pool nothing for it.</p>
+    <div class="row">
+      <a class="btn" href="https://github.com/swenor-consulting/muster#upgrade-a-joined-pool" target="_blank" rel="noopener">Open the README's update instructions</a>
+      <details>
+        <summary class="btn">Show the update step and what 0.9.0 adds</summary>
+        <div class="readme" data-readme>
+          <span class="readme-tag">From the README, under "Upgrade a joined pool"</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
+          <p>Keep the old binary and use a new version tag for the new build. Use the same pool settings and install arguments
+            throughout. Do not change GitHub repository visibility or App grants during the upgrade window. Run <code>install</code>
+            on the control, then run <code>join</code> with the exact target binary on each worker, one at a time:</p>
+          <pre class="command"><code>sudo ./muster join --kubeconfig /root/muster-pool.kubeconfig</code></pre>
+        </div>
+        <p class="small muted">That is the last step of the README's section. Read the whole section first: it says what to check before
+          you start. The README calls the main machine "the control".</p>
+
+        <h3>What 0.9.0 adds for this pool</h3>
+        <ul>
+          <li>On this page: each machine's bar of in use, held and free, the room right now for each job size, and Try a change.</li>
+          <li>They show once the main machine runs 0.9.0 and you have turned the site's reading of the pool on there:</li>
+        </ul>
+        <div class="readme" data-readme>
+          <span class="readme-tag">From the README</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
+          <p>Upgrading an earlier link does not grant reads, even if you accepted a shorter notice in a development build. To turn
+            reads on for that link, run <code>sudo muster link --enable-reads</code> on the main machine and type <code>yes</code>
+            when prompted. This reconnects the pool to Hosted; finish any GitHub setup before enabling reads.</p>
+        </div>
+        <div class="codeline" data-real><code>sudo muster link --enable-reads</code></div><p class="real-note" data-proto>From the README; run on your own main machine, not from here. It is a real command, so this prototype gives it no Copy button.</p>
+        <p><strong>What no update adds: Pause.</strong> This pool was installed by hand and brought onto the site later. Such a pool
+          reports to the site and takes no request from it, on any version.</p>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="spread">
+      <h2>Machines in this pool</h2>
+      <a class="btn primary" href="add-machine.html?pool=studio">+ Add New Machine</a>
+    </div>
+    <p class="small muted">This version reports each machine's state, what it has for jobs and how many jobs of each size it holds.
+      It reports no memory in use, held or free, so no bar is drawn and no room right now is given.</p>
+
+    <article class="card machine" id="machine-studio-1">
+      <div class="spread">
+        <h3>studio-1 <span class="pill dark">Main machine</span><span class="role">runs the pool and jobs</span></h3>
+        <span class="row">
+          <span class="state dot ok">Ready</span>
+          <span class="fresh">Heard from studio-1 4 s ago</span>
+        </span>
+      </div>
+      <div class="machine-grid">
+        <div>
+          <p><strong>For jobs:</strong> 11 processors, 42 GB <span class="muted">(the machine has 12 processors and 48 GB in all)</span></p>
+          <p><strong>Holds at once, when it runs nothing else:</strong> 5 × 2c-8g · 2 × 4c-16g</p>
+          <p><strong>In use, held and free:</strong> not reported by this version</p>
+        </div>
+        <div>
+          <p><strong>Room right now:</strong> not reported by this version</p>
+          <p><strong>Jobs on this machine:</strong> not reported by this version. The pool reports 2 running in all.</p>
+          <p class="small muted">Muster 0.8.2 · 0.9.0 is out</p>
+          <p class="small muted" data-hide-if="removed.studio-2">The main machine runs the pool. Remove the other machines before removing it.</p>
+          <p class="small" data-show-if="removed.studio-2"><a href="remove-pool.html?pool=studio">Remove this pool</a></p>
+        </div>
+      </div>
+    </article>
+
+    <article class="card machine" id="machine-studio-2" data-hide-if="removed.studio-2">
+      <div class="spread">
+        <h3>studio-2 <span class="role">runs jobs</span></h3>
+        <span class="row">
+          <span class="state dot warn">Stopped answering the main machine 18 min ago</span>
+          <span class="fresh">Heard from studio-1 4 s ago</span>
+        </span>
+      </div>
+      <p class="notice warn"><strong>studio-2 needs you.</strong> studio-1 has had no word from it since today at 14:14.
+        <a class="btn small" href="studio-problems.html">See what to do</a></p>
+      <p class="notice warn" data-show-if="removing.studio-2">The removal of studio-2 is not finished, so studio-2 stays in this list.
+        <a class="btn small" href="remove-machine.html?machine=studio-2">Finish removing studio-2</a></p>
+      <div class="machine-grid as-of">
+        <div>
+          <p><strong>The last picture of studio-2, from today at 14:14. It is not current.</strong></p>
+          <p><strong>For jobs:</strong> 7 processors, 27 GB <span class="muted">(the machine has 8 processors and 32 GB in all)</span></p>
+          <p><strong>Holds at once, when it runs nothing else:</strong> 3 × 2c-8g · 1 × 4c-16g</p>
+          <p><strong>In use, held and free:</strong> not reported by this version</p>
+        </div>
+        <div>
+          <p><strong>Room right now:</strong> not reported by this version</p>
+          <p><strong>Jobs on this machine:</strong> not known. The site cannot tell whether a job is running on studio-2 now.</p>
+          <p class="small muted">Muster 0.8.2, as last reported today at 14:14</p>
+          <p class="small actions"><a href="remove-machine.html?machine=studio-2" data-hide-if="removing.studio-2">Remove machine</a></p>
+        </div>
+      </div>
+    </article>
+
+    <p class="notice"><strong>No Pause on this pool.</strong> It was installed by hand and brought onto the site later, and such a pool takes
+      no request from the site, on any version. A pool takes Pause when its main machine was added from the site and runs 0.9.0,
+      as your other pool does.</p>
+  </section>
+
+  <section class="card quiet rename" id="rename">
+    <h2>This pool's name</h2>
+    <p>This pool is called <strong data-pool-name="studio">studio</strong>. Its main machine is studio-1.</p>
+    <form class="field" data-set="poolName.studio=@#pool-name">
+      <label for="pool-name">New name</label>
+      <input type="text" id="pool-name" maxlength="40" autocomplete="off" placeholder="for example: game builds">
+      <button class="btn" type="submit">Rename the pool</button>
+    </form>
+    <p class="notice" data-show-if="poolName.studio">The pool is now called <strong data-pool-name="studio">studio</strong>, on this page and
+      in the pool chooser at its top. Its main machine is still called studio-1. Only your account sees the name, and the pool is not told.</p>
+    <p class="small muted">Leave the name empty to go back to studio.
+      To remove the whole pool instead: <a href="remove-pool.html?pool=studio">Remove this pool</a></p>
+  </section>
+
+</main>
+</body>
+</html>

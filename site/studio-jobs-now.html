@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jobs now · studio · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/jobs-now.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-screen="Jobs now (studio)" data-pool="studio" data-tab="jobs-now">
+<main>
+  <h1>Jobs now</h1>
+  <p class="lead">2 jobs are running and 1 is waiting. This page cannot say which jobs or why one waits: the machines of studio run Muster 0.8.2, which reports counts and no lists.</p>
+
+  <section class="card strong">
+    <div class="spread">
+      <h2>Counts from the check-in</h2>
+      <span class="fresh">Heard from studio-1 4 s ago</span>
+    </div>
+    <div class="counts">
+      <div class="count"><b>2</b>running</div>
+      <div class="count"><b>0</b>starting</div>
+      <div class="count"><b>1</b>waiting</div>
+    </div>
+    <p class="small muted">The main machine, studio-1, sends these three counts with each check-in. The 0 is a count it reported, not a gap.</p>
+  </section>
+
+  <section class="card">
+    <h2>The lists</h2>
+    <p>The main machine's version does not offer the live board, so the site has not been told any of these. None of them is empty or zero.</p>
+    <div class="table-wrap">
+      <table class="list">
+        <thead>
+          <tr><th>What Jobs now shows</th><th>For this pool</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Why the waiting job waits, and when it is likely to start</td><td><span class="dot off">Not reported by this version</span></td></tr>
+          <tr><td>Named jobs waiting at GitHub</td><td><span class="dot off">Not reported by this version</span></td></tr>
+          <tr><td>Starting jobs, with their machine</td><td><span class="dot off">Not reported by this version</span></td></tr>
+          <tr><td>Running jobs, with machine, size, time and memory in use</td><td><span class="dot off">Not reported by this version</span></td></tr>
+          <tr><td>Jobs the pool saw finish in the last ten minutes</td><td><span class="dot off">Not reported by this version</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">To see these lists with sample jobs, open <a href="jobs-now.html">Jobs now for oak</a>.</p>
+  </section>
+
+  <section class="card" id="turn-on">
+    <h2>What turns the lists on</h2>
+    <p>Two steps, both on your own machines. Jobs keep running before, between and after them.</p>
+    <ol class="big-steps">
+      <li>
+        <h3>Update the pool to Muster 0.9.0</h3>
+        <p>Muster 0.9.0 is out. Your machines run 0.8.2. The site never starts an update: you run it yourself, by the README's update instructions. <a href="studio-machines.html#part-7">See the update notice on Machines</a></p>
+      </li>
+      <li>
+        <h3>Then allow the site to read the lists</h3>
+        <p>This lets the site read from the pool, only while you are signed in and have a page of this pool open: the repository, workflow and job names of its finished and running jobs; how long its jobs waited; and the repository, job name, branch and pull request number of a job that waits at GitHub. The site stores none of it.</p>
+        <p>On the main machine, studio-1, run this and type <code>yes</code> when it asks:</p>
+        <div class="codeline" data-real><code>sudo muster link --enable-reads</code></div><p class="real-note" data-proto>From the README; run on your own main machine, not from here. It is a real command, so this prototype gives it no Copy button.</p>
+        <div class="readme" data-readme><span class="readme-tag">From the README</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span>
+          Upgrading an earlier link does not grant reads, even if you accepted a shorter notice in a development build. To turn reads on for that link, run <code>sudo muster link --enable-reads</code> on the main machine and type <code>yes</code> when prompted. This reconnects the pool to Hosted; finish any GitHub setup before enabling reads.
+        </div>
+      </li>
+    </ol>
+    <p>After both steps this page shows the lists once the pool answers with them, and not before. Until then it keeps showing the counts.</p>
+  </section>
+
+  <p><strong>This site cannot stop a job.</strong> To stop one, cancel it on GitHub. The site shows no logs either: they stay on GitHub.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add a machine · Hosted Muster prototype</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/add-machine.css">
+<script src="assets/app.js" defer></script>
+<script src="assets/add-machine.js" defer></script>
+</head>
+<body data-keeps="machines" data-screen="Add a machine" data-v="command">
+<!--
+  Click-through state of this page (kept between screens by assets/app.js):
+    elm       absent: no machine has used the command. 1 command used on a machine named elm, 2 machine
+              checked, 3 joined the private network, 4 installed what jobs need, 5 main machine confirmed
+              it, 6 Machine added. The step after the last one reported is the one shown as running.
+    elmStop   firewall: a machine reported that its firewall is not on, before the command was used.
+              small: setup stopped at "Machine checked", elm is too small.
+              quiet: the site stopped hearing from elm while a step was running.
+    removing.<machine>  1 while the removal of that machine is started and not finished (set by
+              remove-machine.html, or by the Prototype control here). While one of oak's machines
+              has it, oak gets no command.
+    removed.<machine>   1 once that machine left its pool. Adding elm clears removed.elm.
+
+  assets/add-machine.js puts one of five views on <body data-v>, and add-machine.css shows only the
+  elements whose data-in names it: command (oak, unused command), setup (elm is setting up), gate (no
+  command: a removal is not finished), by-hand (studio), new (a new pool). The pool choice is kept in
+  the address: add-machine.html?pool=studio or ?pool=new.
+-->
+<main>
+  <div class="spread">
+    <h1>
+      <span data-in="command setup gate">Add a machine to oak</span>
+      <span data-in="by-hand">Add a machine to studio</span>
+      <span data-in="new">Add the main machine of a new pool</span>
+    </h1>
+    <div class="row am-choice" role="group" aria-label="Adding to">
+      <span class="muted">Adding to:</span>
+      <button type="button" class="pill" data-add-to="oak" aria-pressed="true">oak</button>
+      <button type="button" class="pill" data-add-to="studio" aria-pressed="false">studio</button>
+      <button type="button" class="pill" data-add-to="new" aria-pressed="false">New pool</button>
+    </div>
+  </div>
+
+  <div data-in="command">
+    <p class="lead" data-show-if="elmStop!=firewall">Paste one command on the new machine. This page then shows each setup step as the machine reports it, and what to do if it stops.</p>
+    <p class="lead" data-show-if="elmStop=firewall">The command stopped before it was used: the machine's firewall is not on. Turn it on, then paste the same command again.</p>
+  </div>
+  <div data-in="setup">
+    <p class="lead" data-show-if="elm<6,!elmStop">elm is setting up. Each step shows here as elm reports it.</p>
+    <p class="lead" data-show-if="elmStop=small">Setup of elm stopped: elm is too small. There is one thing to do.</p>
+    <p class="lead" data-show-if="elmStop=quiet">The site has stopped hearing from elm, so it cannot tell whether setup is still going.</p>
+    <p class="lead" data-show-if="elm=6">Machine added: elm joined oak.</p>
+  </div>
+  <p class="lead" data-in="gate">No command was made: the removal of <span data-gate-name>birch</span> from oak is not finished.</p>
+  <p class="lead" data-in="by-hand">This site cannot add a machine to studio, because studio was installed by hand.</p>
+  <p class="lead" data-in="new">Paste one command on the machine that will run the new pool. This page then shows that a machine used it.</p>
+
+  <div class="notice" data-in="command new">
+    <p data-in="command"><strong>What this site reads.</strong> Adding a machine changes nothing about that. While you are signed in, this site already reads the dashboard of oak from its main machine, and jobs on the new machine will be among them:</p>
+    <p data-in="new"><strong>What pasting the command lets this site read.</strong> The command starts a new pool. While you are signed in, this site can then read that pool's dashboard from its main machine:</p>
+    <ul class="am-list">
+      <li>the repository, workflow and job names of its finished and running jobs;</li>
+      <li>how long its jobs waited, for each job and as figures over all jobs and over each job size;</li>
+      <li>the repository, job name, branch and pull request number of a job that waits at GitHub.</li>
+    </ul>
+    <p class="muted small">The site keeps none of it. <span data-in="new">For a new pool these reads start after GitHub setup. Pasting the command is your yes to them.</span></p>
+  </div>
+
+  <section id="part-18">
+    <div class="card strong" data-in="command new">
+      <p data-in="command">Paste this in a terminal on the new machine, from a directory only you can write. It adds the machine to oak.</p>
+      <p data-in="new">Paste this in a terminal on the machine that will run the new pool, from a directory only you can write.</p>
+      <pre class="command"><code id="add-command">curl -fsSL https://muster.example/install/v0.9.0/add-machine.sh | sh -s -- SAMPLEONLYSAMPLEONLYSAMPLEONLY22</code></pre>
+      <p class="row">
+        <button type="button" class="btn primary" data-copy="#add-command">Copy</button>
+        <span>Works once. Ends 15 minutes after it was made.</span>
+        <button type="button" class="linklike" data-new-command>Make a new command</button>
+      </p>
+      <p class="small" role="status" id="am-new-note" hidden>New command made. The one before it no longer works.</p>
+      <details class="am-script small">
+        <summary>View the script</summary>
+        <div class="proto" data-proto><span class="proto-tag">Prototype</span> The real site opens the installer script at the command's address here, to read before pasting. The sample address serves nothing.</div>
+      </details>
+      <p class="muted small" data-in="command">The machine needs Ubuntu 24.04 or newer, its firewall turned on and a name of at most 63 characters. Once added, it takes whichever of your job sizes fit on it.</p>
+      <p class="muted small" data-in="new">The machine needs Ubuntu 24.04 or newer, 2 processors or more and its firewall turned on.</p>
+    </div>
+
+    <div class="problem" data-in="gate">
+      <h2>No command was made for oak</h2>
+      <dl class="parts">
+        <dt>What happened</dt>
+        <dd>The removal of <strong data-gate-name>birch</strong> was started and is not finished. Until it is, this site makes no add-machine command for oak.</dd>
+        <dt>What still works</dt>
+        <dd>The machines and jobs of oak carry on. Your other pools are not affected, and you can still start a new pool. A command made earlier is not changed.</dd>
+        <dt>One thing to do</dt>
+        <dd>Finish removing <span data-gate-name>birch</span>. It is still listed under Machines.
+          <p><a class="btn primary" id="am-finish" href="remove-machine.html?machine=birch">Finish removing <span data-gate-name>birch</span></a></p></dd>
+      </dl>
+      <p class="muted small">It ends when that removal is finished: this page then shows a command again. The site knows this from its own records, so this message shows first, also when the main machine cannot be reached.</p>
+    </div>
+
+    <div class="card" data-in="by-hand">
+      <h2>No command for studio</h2>
+      <p>studio was installed by hand and brought onto this site afterwards. The site shows what it reports and makes no add-machine command for it.</p>
+      <p>Add a machine to it from its main machine, studio-1, with the README's steps.</p>
+      <p><a class="btn" href="https://github.com/swenor-consulting/muster#add-or-remove-a-shared-worker">Open the README's steps</a></p>
+      <p class="muted small">You can still add a machine to oak or start a new pool from this page.</p>
+    </div>
+
+    <p class="muted" data-in="setup">The command was used today 14:21, on elm. It adds no other machine.</p>
+
+    <div class="proto" data-proto data-in="command gate">
+      <span class="proto-tag">Prototype control</span>
+      <span data-in="command" data-hide-if="removed.birch">See the gate between adding and removing: <button type="button" class="btn small" data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now; elmStop=">Pretend the removal of birch was started and not finished</button></span>
+      <span data-in="command" data-show-if="removed.birch">The gate between adding and removing shows here while the removal of a machine of oak is started and not finished.</span>
+      <span data-in="gate">The gate is on for oak. Choose "New pool" above to see that another pool still gets a command, or <button type="button" class="btn small" data-gate-done>Pretend that removal is finished</button></span>
+    </div>
+    <div class="proto" data-proto data-in="new" data-show-if="removing.oak|removing.birch|removing.cedar|removing.elm">
+      <span class="proto-tag">Prototype</span> A removal in oak is still not finished, and this new pool gets its command all the same.
+    </div>
+    <div class="proto" data-proto data-in="setup">
+      <span class="proto-tag">Prototype control</span> The gate between adding and removing shows before a command is made:
+      <button type="button" class="btn small" data-hide-if="removed.birch" data-start-again data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now">Start this page again with the removal of birch not finished</button>
+      <span data-show-if="removed.birch">birch is no longer in this pool, so this page has no unfinished removal to show it with.</span>
+    </div>
+  </section>
+
+  <section id="part-2">
+    <div class="card" data-in="command">
+      <p role="status" data-show-if="elmStop!=firewall"><span class="dot off"></span><strong>Waiting for the new machine.</strong> Nothing has used this command yet. When a machine does, this card turns into its setup steps.</p>
+      <div data-show-if="elmStop=firewall">
+        <div class="spread">
+          <h2><span class="dot warn"></span>The command stopped: the machine's firewall is not on</h2>
+          <span class="fresh">The command reported it today 14:21</span>
+        </div>
+        <dl class="parts">
+          <dt>What happened</dt>
+          <dd>A machine ran the command, and the command stopped at its own first check. It is still unused. The site was not told the machine's name.</dd>
+          <dt>What still works</dt>
+          <dd>The same command. It ends 15 minutes after it was made.</dd>
+          <dt>One thing to do</dt>
+          <dd>Turn the machine's firewall on, then paste the same command again.
+            <div class="readme" data-readme><span class="readme-tag">From the README</span><span class="real-note" data-proto>Real Muster text: run its commands on your own machines only, not from here.</span> For stock OpenSSH, run <code>sudo ufw allow OpenSSH</code> before <code>sudo ufw enable</code> to keep remote access; for a custom SSH service, allow its actual endpoint instead. If UFW is inactive, the command stops before redeeming the key. After enabling UFW, paste the same command again.</div></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card" data-in="new">
+      <p role="status"><span class="dot off"></span><strong>Waiting for the new machine.</strong> Nothing has used this command yet.</p>
+      <div class="proto" data-proto><span class="proto-tag">Prototype</span> The setup of a new pool's first machine is played on <a href="first-visit.html">First visit</a>. This page plays elm joining oak.</div>
+    </div>
+
+    <div class="card strong" data-in="setup">
+      <div class="spread">
+        <h2 data-show-if="elm<6">Setting up elm</h2>
+        <h2 data-show-if="elm=6">elm</h2>
+        <span class="fresh" data-show-if="elm<6,!elmStop">Heard from elm 4 s ago</span>
+        <span class="fresh" data-show-if="elmStop=small">Last heard from elm today 14:21, when it stopped</span>
+        <span class="fresh" data-show-if="elmStop=quiet">Last heard from elm 6 min ago</span>
+        <span class="fresh" data-show-if="elm=6">Last heard from elm today 14:23</span>
+      </div>
+      <ol class="steps" id="am-steps">
+        <li><span>Command used on a machine named <strong>elm</strong></span><span class="fresh">today 14:21</span></li>
+        <li><span>Machine checked</span>
+          <span class="fresh" data-show-if="elm=1,!elmStop">running · <span>Heard from elm 4 s ago</span></span>
+          <span class="fresh" data-show-if="elm=1,elmStop=small">stopped: too small</span>
+          <span class="fresh" data-show-if="elm=1,elmStop=quiet">running when last heard, 6 min ago</span>
+          <span class="fresh" data-show-if="elm>=2">took 4 s</span></li>
+        <li><span>Joined your pool's private network</span>
+          <span class="fresh" data-show-if="elm=2,!elmStop">running · <span>Heard from elm 4 s ago</span></span>
+          <span class="fresh" data-show-if="elm=2,elmStop=quiet">running when last heard, 6 min ago</span>
+          <span class="fresh" data-show-if="elm>=3">took 13 s</span></li>
+        <li><span>Installing what jobs need</span>
+          <span class="fresh" data-show-if="elm=3,!elmStop">running · <span>Heard from elm 4 s ago</span></span>
+          <span class="fresh" data-show-if="elm=3,elmStop=quiet">running when last heard, 6 min ago</span>
+          <span class="fresh" data-show-if="elm>=4">took 1 min 34 s</span></li>
+        <li><span>Main machine confirms it</span>
+          <span class="fresh" data-show-if="elm=4,!elmStop">waiting for oak, the main machine · <span>Heard from elm 4 s ago</span></span>
+          <span class="fresh" data-show-if="elm=4,elmStop=quiet">waiting when last heard, 6 min ago</span>
+          <span class="fresh" data-show-if="elm>=5">took 5 s</span></li>
+        <li><span>Machine added</span>
+          <span class="fresh" data-show-if="elm=5">waiting for elm's own signed proof · <span>Heard from elm 4 s ago</span></span>
+          <span class="fresh" data-show-if="elm=6">today 14:23</span></li>
+      </ol>
+
+      <div class="notice warn" data-show-if="elmStop=small">
+        <p><strong>Setup stopped at "Machine checked": elm is too small.</strong></p>
+        <dl class="parts">
+          <dt>What happened</dt>
+          <dd>elm reported that it is too small. The site is told that cause and nothing else about the machine: elm's terminal says what it is short of.</dd>
+          <dt>What still works</dt>
+          <dd>The machines and jobs of oak carry on. elm takes no job.</dd>
+          <dt>One thing to do</dt>
+          <dd>Give elm more memory or processors. Then run this on elm to carry on. It needs no new command.
+            <div class="codeline" data-real><code>sudo /var/lib/muster-machine-add/muster add</code></div><p class="real-note" data-proto>From the README; run on your own machine, not from here. It is a real command, so this prototype gives it no Copy button.</p></dd>
+        </dl>
+      </div>
+
+      <div class="notice warn" data-show-if="elmStop=quiet">
+        <p><strong>No further progress has been reported.</strong></p>
+        <dl class="parts">
+          <dt>What happened</dt>
+          <dd>The site last heard from elm 6 min ago. The step may still be running, or elm may be off: the site cannot tell which.</dd>
+          <dt>What still works</dt>
+          <dd>The machines and jobs of oak carry on.</dd>
+          <dt>One thing to do</dt>
+          <dd>Check elm's terminal: its last line names the step it is on. If it asks you to carry on, run this on elm. It needs no new command.
+            <div class="codeline" data-real><code>sudo /var/lib/muster-machine-add/muster add</code></div><p class="real-note" data-proto>From the README; run on your own machine, not from here. It is a real command, so this prototype gives it no Copy button.</p></dd>
+        </dl>
+      </div>
+
+      <div data-show-if="elm=6">
+        <p><strong>Machine added.</strong> This says elm joined oak. It does not say elm can take a job: Machines shows which job sizes fit on it.</p>
+        <p><a class="btn primary" href="machines.html">Open Machines</a></p>
+      </div>
+
+      <p class="muted small" data-show-if="elm<6,!elmStop">You can close this page. Setup carries on in elm's terminal, and Machines lists elm once it is added. A command adds one machine, once.</p>
+    </div>
+
+    <div class="proto" data-proto data-in="command setup">
+      <span class="proto-tag">Prototype control</span> Pretend what the machine would report:
+      <span data-in="command">
+        <span data-show-if="elmStop!=firewall">
+          <button type="button" class="btn small" data-set="elm=1; elmStop=; removed.elm=">The command is pasted on a machine named elm</button>
+          <button type="button" class="btn small" data-set="elmStop=firewall">Its firewall is not on</button>
+          <button type="button" class="btn small" data-set="elm=6; elmStop=; removed.elm=">Skip to Machine added</button>
+        </span>
+        <span data-show-if="elmStop=firewall">
+          <button type="button" class="btn small" data-set="elm=1; elmStop=; removed.elm=">The firewall is turned on and the same command is pasted again</button>
+          <button type="button" class="btn small" data-set="elmStop=">Clear the stop</button>
+        </span>
+      </span>
+      <span data-in="setup">
+        <button type="button" class="btn small" data-set="elm=2" data-show-if="elm=1,!elmStop">elm checks itself</button>
+        <button type="button" class="btn small" data-set="elm=3" data-show-if="elm=2,!elmStop">elm joins the pool's private network</button>
+        <button type="button" class="btn small" data-set="elm=4" data-show-if="elm=3,!elmStop">elm installs what jobs need</button>
+        <button type="button" class="btn small" data-set="elm=5" data-show-if="elm=4,!elmStop">The main machine confirms elm</button>
+        <button type="button" class="btn small" data-set="elm=6; removed.elm=" data-show-if="elm=5,!elmStop">elm sends its signed proof</button>
+        <button type="button" class="btn small" data-set="elmStop=small" data-show-if="elm=1,!elmStop">The check finds elm too small</button>
+        <button type="button" class="btn small" data-set="elmStop=quiet" data-show-if="elm<5,!elmStop">elm goes quiet</button>
+        <button type="button" class="btn small" data-set="elm=6; removed.elm=" data-show-if="elm<5,!elmStop">Skip to Machine added</button>
+        <button type="button" class="btn small" data-set="elm=2; elmStop=" data-show-if="elmStop=small">elm gets more memory and the carry-on line is run</button>
+        <button type="button" class="btn small" data-set="elmStop=" data-show-if="elmStop=quiet">elm reports again</button>
+        <button type="button" class="btn small" data-start-again>Start this page again</button>
+      </span>
+    </div>
+  </section>
+
+  <p class="small"><a href="machines.html">Back to Machines</a></p>
+</main>
+</body>
+</html>

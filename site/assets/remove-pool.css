@@ -1,0 +1,21 @@
+/* Remove a pool: page-only styles. */
+.card > .spread > h2 { margin-top: 0; }
+.rp-list > li { padding: .6rem 0 .6rem 1.9rem; border-bottom: 1px solid #e3e5e1; }
+.rp-list > li:last-child { border-bottom: 0; }
+.rp-list > li::before { top: .55rem; }
+.rp-list > li.todo { color: inherit; }
+.rp-list > li.todo .rp-row { color: var(--muted); }
+.rp-list p { margin: .1rem 0; }
+.rp-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .4rem 1.5rem; }
+.rp-row > div:first-child { flex: 1 1 24rem; }
+.rp-act { flex: none; }
+.rp-list details { margin-top: .3rem; font-size: .9rem; }
+.rp-list summary { cursor: pointer; color: var(--muted); }
+.rp-list details[open] > summary { color: var(--ink); }
+
+.rp-github { align-items: start; }
+.rp-github > .card { margin: 0; }
+.rp-github h2 { margin-top: 0; }
+.rp-yours { margin: .4rem 0; padding-left: 1.3rem; }
+.rp-yours li + li { margin-top: .6rem; }
+.rp-yours .fresh { display: block; }

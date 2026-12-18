@@ -1,0 +1,26 @@
+/* Jobs now (oak and studio): the small machine bars, per-job memory bars
+   and the counts of a pool that reports no lists. */
+.machines-now {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem 1.5rem; margin: .9rem 0 .4rem;
+}
+.machine-now .bar { margin-top: .2rem; }
+.machines-now-note { grid-column: 1 / -1; margin: .2rem 0 0; }
+
+.basis { display: block; font-size: .875rem; color: var(--muted); margin-top: .15rem; }
+.waits th:nth-child(4), .waits th:nth-child(5) { width: 33%; }
+
+.bar.mini { display: inline-flex; width: 7.5rem; min-width: 0; height: 9px; vertical-align: middle; margin-right: .55rem; }
+.mem { white-space: nowrap; }
+table.list td code { white-space: nowrap; }
+
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: .6rem 0; }
+.count { border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .8rem; }
+.count b { display: block; font-size: 1.8rem; line-height: 1.2; }
+
+@media (max-width: 720px) {
+  .machines-now, .counts { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .mem { white-space: normal; }
+}
