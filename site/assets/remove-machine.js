@@ -1,6 +1,6 @@
 /* Remove a machine: which machine the page is for (?machine=), which view of
    the removal shows, and the clicks that move it on. The states themselves
-   (rm.*, rmHow.*, removing, removed.*, paused.*, resume.*) are app.js state. */
+   (rm.*, rmHow.*, removing.*, removed.*, paused.*, resume.*) are app.js state. */
 (function () {
   'use strict';
 
@@ -49,17 +49,6 @@
   }
   function present() { return pool.machines.filter(inPool); }
 
-  /* `removing` names one machine. When this one stops being it, another
-     machine whose removal was started and is not finished takes its place. */
-  function nextRemoving() {
-    if (String(Proto.get('removing', '')) !== m) { return Proto.get('removing', ''); }
-    var names = Object.keys(MACHINES).filter(function (name) {
-      var st = String(Proto.get('rm.' + name, ''));
-      return name !== m && !Proto.get('removed.' + name) && st !== '' && st !== 'cancelled';
-    });
-    return names.length ? names[0] : '';
-  }
-
   function view() {
     var st = state('rm');
     if (Proto.get('removed.' + m)) { return 'gone'; }
@@ -79,9 +68,7 @@
       return true;
     }
     if (paused === '') {
-      var changes = named({ rm: 'cancelled', rmHow: '', resume: '' });
-      changes.removing = nextRemoving();
-      update(changes);
+      update(named({ rm: 'cancelled', rmHow: '', resume: '', removing: '' }));
       return true;
     }
     return false;
@@ -180,8 +167,7 @@
   }
 
   function start(how) {
-    var changes = named({ rmHow: how });
-    changes.removing = m;
+    var changes = named({ rmHow: how, removing: '1' });
     if (how === 'finish' && state('paused') !== 'yes') {
       changes['rm.' + m] = 'asked';
       changes['paused.' + m] = 'asked';
@@ -200,14 +186,10 @@
     'retry': function () { update(named({ rm: 'removal' })); },
     'resume': function () { update(named({ resume: 'asked' })); },
     'report-resumed': function () {
-      var changes = named({ rm: 'cancelled', rmHow: '', paused: '', resume: '' });
-      changes.removing = nextRemoving();
-      update(changes);
+      update(named({ rm: 'cancelled', rmHow: '', paused: '', resume: '', removing: '' }));
     },
     'report-gone': function () {
-      var changes = named({ removed: '1', rm: '', paused: '', resume: '' });
-      changes.removing = nextRemoving();
-      update(changes);
+      update(named({ removed: '1', rm: '', paused: '', resume: '', removing: '' }));
       window.scrollTo(0, 0);
     }
   };

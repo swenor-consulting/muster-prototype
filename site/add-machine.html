@@ -52,7 +52,7 @@
     <p class="lead" data-show-if="elmStop=quiet">The site has stopped hearing from elm, so it cannot tell whether setup is still going.</p>
     <p class="lead" data-show-if="elm=6">Machine added: elm joined <span data-pool-name="oak">oak</span>.</p>
   </div>
-  <p class="lead" data-in="gate">No command was made: the removal of <span data-text="removing">birch</span> from <span data-pool-name="oak">oak</span> is not finished.</p>
+  <p class="lead" data-in="gate">No command was made: the removal of <span data-gate-name>birch</span> from <span data-pool-name="oak">oak</span> is not finished.</p>
   <p class="lead" data-in="by-hand">This site cannot add a machine to <span data-pool-name="studio">studio</span>, because <span data-pool-name="studio">studio</span> was installed by hand.</p>
   <p class="lead" data-in="new">Paste one command on the machine that will run the new pool. This page then shows that a machine used it.</p>
 
@@ -97,12 +97,12 @@
       <h2>No command was made for <span data-pool-name="oak">oak</span></h2>
       <dl class="parts">
         <dt>What happened</dt>
-        <dd>The removal of <strong data-text="removing">birch</strong> was started and is not finished. Until it is, this site makes no add-machine command for <span data-pool-name="oak">oak</span>.</dd>
+        <dd>The removal of <strong data-gate-name>birch</strong> was started and is not finished. Until it is, this site makes no add-machine command for <span data-pool-name="oak">oak</span>.</dd>
         <dt>What still works</dt>
         <dd>The machines and jobs of <span data-pool-name="oak">oak</span> carry on. Your other pools are not affected, and you can still start a new pool. A command made earlier is not changed.</dd>
         <dt>One thing to do</dt>
-        <dd>Finish removing <span data-text="removing">birch</span>. It is still listed under Machines.
-          <p><a class="btn primary" id="am-finish" href="remove-machine.html?machine=birch">Finish removing <span data-text="removing">birch</span></a></p></dd>
+        <dd>Finish removing <span data-gate-name>birch</span>. It is still listed under Machines.
+          <p><a class="btn primary" id="am-finish" href="remove-machine.html?machine=birch">Finish removing <span data-gate-name>birch</span></a></p></dd>
       </dl>
       <p class="muted small">It ends when that removal is finished: this page then shows a command again. The site knows this from its own records, so this message shows first, also when the main machine cannot be reached.</p>
     </div>
@@ -119,15 +119,17 @@
 
     <div class="proto" data-proto data-in="command gate">
       <span class="proto-tag">Prototype control</span>
-      <span data-in="command">See the gate between adding and removing: <button type="button" class="btn small" data-set="removing=birch; elmStop=">Pretend the removal of birch was started and not finished</button></span>
-      <span data-in="gate">The gate is on for oak. Choose "New pool" above to see that another pool still gets a command, or <button type="button" class="btn small" data-set="removing=">Pretend that removal is finished</button></span>
+      <span data-in="command" data-hide-if="removed.birch">See the gate between adding and removing: <button type="button" class="btn small" data-set="removing.birch=1; rm.birch=removal; rmHow.birch=now; elmStop=">Pretend the removal of birch was started and not finished</button></span>
+      <span data-in="command" data-show-if="removed.birch">The gate between adding and removing shows here while the removal of a machine of oak is started and not finished.</span>
+      <span data-in="gate">The gate is on for oak. Choose "New pool" above to see that another pool still gets a command, or <button type="button" class="btn small" data-gate-done>Pretend that removal is finished</button></span>
     </div>
-    <div class="proto" data-proto data-in="new" data-show-if="removing">
+    <div class="proto" data-proto data-in="new" data-show-if="removing.oak|removing.birch|removing.cedar|removing.elm">
       <span class="proto-tag">Prototype</span> A removal in oak is still not finished, and this new pool gets its command all the same.
     </div>
     <div class="proto" data-proto data-in="setup">
       <span class="proto-tag">Prototype control</span> The gate between adding and removing shows before a command is made:
-      <button type="button" class="btn small" data-set="elm=; elmStop=; removing=birch">Start this page again with the removal of birch not finished</button>
+      <button type="button" class="btn small" data-hide-if="removed.birch" data-set="elm=; elmStop=; removing.birch=1; rm.birch=removal; rmHow.birch=now">Start this page again with the removal of birch not finished</button>
+      <span data-show-if="removed.birch">birch is no longer in this pool, so this page has no unfinished removal to show it with.</span>
     </div>
   </section>
 
@@ -228,14 +230,15 @@
     <div class="proto" data-proto data-in="command setup">
       <span class="proto-tag">Prototype control</span> Pretend what the machine would report:
       <span data-in="command">
+        <span class="am-when-ended">The command ran out of time, so no machine can use it. Make a new command above first.</span>
         <span data-show-if="elmStop!=firewall">
-          <button type="button" class="btn small" data-set="elm=1; elmStop=">The command is pasted on a machine named elm</button>
-          <button type="button" class="btn small" data-set="elmStop=firewall">Its firewall is not on</button>
-          <button type="button" class="btn small" data-run-out>The 15 minutes run out</button>
-          <button type="button" class="btn small" data-set="elm=6; elmStop=">Skip to Machine added</button>
+          <button type="button" class="btn small am-needs-command" data-set="elm=1; elmStop=">The command is pasted on a machine named elm</button>
+          <button type="button" class="btn small am-needs-command" data-set="elmStop=firewall">Its firewall is not on</button>
+          <button type="button" class="btn small am-needs-command" data-run-out>The 15 minutes run out</button>
+          <button type="button" class="btn small am-needs-command" data-set="elm=6; elmStop=">Skip to Machine added</button>
         </span>
         <span data-show-if="elmStop=firewall">
-          <button type="button" class="btn small" data-set="elm=1; elmStop=">The firewall is turned on and the same command is pasted again</button>
+          <button type="button" class="btn small am-needs-command" data-set="elm=1; elmStop=">The firewall is turned on and the same command is pasted again</button>
           <button type="button" class="btn small" data-set="elmStop=">Clear the stop</button>
         </span>
       </span>

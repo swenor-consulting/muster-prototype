@@ -37,11 +37,18 @@
     ['job-sizes', 'Job sizes'], ['github', 'GitHub']];
 
   /* ---------- state ---------- */
-  function load() {
-    try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+  /* Every open tab shares one stored record. A change is made to the record
+     as it is stored now, not as this tab read it when it opened, so a tab left
+     open cannot bring back what "Start over" in another tab removed. */
+  function stored() {
+    try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return null; }
   }
-  var state = load();
+  var state = stored() || {};
   var listeners = [];
+  function refresh() {
+    var now = stored();
+    if (now) { state = now; } /* no storage (private mode): keep what this tab has */
+  }
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode: keep in memory */ }
   }
@@ -49,6 +56,7 @@
     return Object.prototype.hasOwnProperty.call(state, name) ? state[name] : fallback;
   }
   function set(name, value) {
+    refresh();
     if (value === null || value === undefined || value === '') { delete state[name]; } else { state[name] = value; }
     save();
     apply();
@@ -99,6 +107,7 @@
   /* `data-set="a=1; b=@#input; c=+1; d="`: literal, value of a form field,
      increment, or clear. */
   function runSet(spec) {
+    refresh();
     spec.split(';').forEach(function (part) {
       var i = part.indexOf('=');
       if (i < 0) { return; }
@@ -182,7 +191,7 @@
         if (id === poolId) { link.setAttribute('aria-current', 'true'); }
         choices.push(link);
       });
-      choices.push(el('a', { href: 'add-machine.html', text: '+ New pool' }));
+      choices.push(el('a', { href: 'add-machine.html?pool=new', text: '+ New pool' }));
       left.push(menu(poolId ? poolName(poolId) : 'All pools', choices, 'pool-chooser'));
     }
     if (poolId) {
@@ -292,6 +301,11 @@
       n.textContent = left ? clock(left) : 'ended';
     });
   }, 1000);
+
+  /* another tab changed or cleared the record */
+  window.addEventListener('storage', function (ev) {
+    if (ev.key === null || ev.key === STORE) { refresh(); apply(); }
+  });
 
   window.Proto = {
     get: get, set: set, reset: reset, apply: apply, holds: holds, poolName: poolName,

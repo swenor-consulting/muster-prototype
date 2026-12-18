@@ -20,3 +20,7 @@ table.list td code { white-space: nowrap; }
 @media (max-width: 720px) {
   .machines-now, .counts { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 560px) {
+  .mem { white-space: normal; }
+}

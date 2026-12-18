@@ -27,7 +27,7 @@
         note = ' (not answering)';
       } else {
         ready += 1;
-        if (Proto.get('removing') === name) {
+        if (Proto.get('removing.' + name)) {
           note = ' (removal not finished)';
         } else if (Proto.get('paused.' + name) === 'yes') {
           note = ' (paused)';

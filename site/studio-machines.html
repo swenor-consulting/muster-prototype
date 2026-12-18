@@ -61,7 +61,7 @@
   <section>
     <div class="spread">
       <h2>Machines in this pool</h2>
-      <a class="btn primary" href="add-machine.html">+ Add New Machine</a>
+      <a class="btn primary" href="add-machine.html?pool=studio">+ Add New Machine</a>
     </div>
     <p class="small muted">This version reports each machine's state, what it has for jobs and how many jobs of each size it holds.
       It reports no memory in use, held or free, so no bar is drawn and no room right now is given.</p>
@@ -100,7 +100,7 @@
       </div>
       <p class="notice warn"><strong>studio-2 needs you.</strong> studio-1 has had no word from it since today at 14:14.
         <a class="btn small" href="studio-problems.html">See what to do</a></p>
-      <p class="notice warn" data-show-if="removing=studio-2">The removal of studio-2 is not finished, so studio-2 stays in this list.
+      <p class="notice warn" data-show-if="removing.studio-2">The removal of studio-2 is not finished, so studio-2 stays in this list.
         <a class="btn small" href="remove-machine.html?machine=studio-2">Finish removing studio-2</a></p>
       <div class="machine-grid as-of">
         <div>
@@ -113,7 +113,7 @@
           <p><strong>Room right now:</strong> not reported by this version</p>
           <p><strong>Jobs on this machine:</strong> not known. The site cannot tell whether a job is running on studio-2 now.</p>
           <p class="small muted">Muster 0.8.2, as last reported today at 14:14</p>
-          <p class="small actions"><a href="remove-machine.html?machine=studio-2" data-hide-if="removing=studio-2">Remove machine</a></p>
+          <p class="small actions"><a href="remove-machine.html?machine=studio-2" data-hide-if="removing.studio-2">Remove machine</a></p>
         </div>
       </div>
     </article>

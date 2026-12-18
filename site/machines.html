@@ -56,7 +56,7 @@
           <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
         </span>
       </div>
-      <p class="notice warn" data-show-if="removing=oak">The removal of oak is not finished, so oak stays in this list. Until it is, no
+      <p class="notice warn" data-show-if="removing.oak">The removal of oak is not finished, so oak stays in this list. Until it is, no
         machine can be added to this pool. <a class="btn small" href="remove-machine.html?machine=oak">Finish removing oak</a></p>
       <div class="machine-grid">
         <div>
@@ -77,7 +77,7 @@
             <a href="jobs-now.html">3 jobs running</a>
             <button class="btn small" type="button" data-hide-if="paused.oak" data-set="paused.oak=asked">Pause</button>
             <button class="btn small" type="button" data-show-if="paused.oak=yes,!resume.oak" data-set="resume.oak=asked">Resume</button>
-            <a href="remove-machine.html?machine=oak" data-show-if="removed.birch,removed.cedar,elm!=6,removing!=oak|removed.birch,removed.cedar,removed.elm,removing!=oak">Remove machine</a>
+            <a href="remove-machine.html?machine=oak" data-show-if="removed.birch,removed.cedar,elm!=6,!removing.oak|removed.birch,removed.cedar,removed.elm,!removing.oak">Remove machine</a>
           </p>
           <p class="small muted" data-hide-if="removed.birch,removed.cedar,elm!=6|removed.birch,removed.cedar,removed.elm">The main machine
             runs the pool. Remove the other machines before removing it.</p>
@@ -106,7 +106,7 @@
           <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
         </span>
       </div>
-      <p class="notice warn" data-show-if="removing=birch">The removal of birch is not finished, so birch stays in this list. Until it is, no
+      <p class="notice warn" data-show-if="removing.birch">The removal of birch is not finished, so birch stays in this list. Until it is, no
         machine can be added to this pool. <a class="btn small" href="remove-machine.html?machine=birch">Finish removing birch</a></p>
       <div class="machine-grid">
         <div>
@@ -123,9 +123,9 @@
           <p class="small muted">Muster 0.9.0 · Ubuntu 24.04</p>
           <p class="row small actions">
             <a href="jobs-now.html">3 jobs running</a>
-            <button class="btn small" type="button" data-hide-if="paused.birch|removing=birch" data-set="paused.birch=asked">Pause</button>
-            <button class="btn small" type="button" data-show-if="paused.birch=yes,!resume.birch,removing!=birch" data-set="resume.birch=asked">Resume</button>
-            <a href="remove-machine.html?machine=birch" data-hide-if="removing=birch">Remove machine</a>
+            <button class="btn small" type="button" data-hide-if="paused.birch|removing.birch" data-set="paused.birch=asked">Pause</button>
+            <button class="btn small" type="button" data-show-if="paused.birch=yes,!resume.birch,!removing.birch" data-set="resume.birch=asked">Resume</button>
+            <a href="remove-machine.html?machine=birch" data-hide-if="removing.birch">Remove machine</a>
           </p>
           <div class="notice" data-show-if="paused.birch=asked">
             <strong>Pause asked for birch.</strong> Waiting for the pool to report it. Until then birch is not shown as paused and can still get new jobs.
@@ -152,7 +152,7 @@
           <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
         </span>
       </div>
-      <p class="notice warn" data-show-if="removing=cedar">The removal of cedar is not finished, so cedar stays in this list. Until it is, no
+      <p class="notice warn" data-show-if="removing.cedar">The removal of cedar is not finished, so cedar stays in this list. Until it is, no
         machine can be added to this pool. <a class="btn small" href="remove-machine.html?machine=cedar">Finish removing cedar</a></p>
       <div class="machine-grid">
         <div>
@@ -170,9 +170,9 @@
           <p class="small muted">Muster 0.9.0 · Ubuntu 24.04</p>
           <p class="row small actions">
             <a href="jobs-now.html">1 job running, 1 starting</a>
-            <button class="btn small" type="button" data-hide-if="paused.cedar|removing=cedar" data-set="paused.cedar=asked">Pause</button>
-            <button class="btn small" type="button" data-show-if="paused.cedar=yes,!resume.cedar,removing!=cedar" data-set="resume.cedar=asked">Resume</button>
-            <a href="remove-machine.html?machine=cedar" data-hide-if="removing=cedar">Remove machine</a>
+            <button class="btn small" type="button" data-hide-if="paused.cedar|removing.cedar" data-set="paused.cedar=asked">Pause</button>
+            <button class="btn small" type="button" data-show-if="paused.cedar=yes,!resume.cedar,!removing.cedar" data-set="resume.cedar=asked">Resume</button>
+            <a href="remove-machine.html?machine=cedar" data-hide-if="removing.cedar">Remove machine</a>
           </p>
           <div class="notice" data-show-if="paused.cedar=asked">
             <strong>Pause asked for cedar.</strong> Waiting for the pool to report it. Until then cedar is not shown as paused and can still get new jobs.
@@ -199,7 +199,7 @@
           <span class="fresh" data-heard="oak">Heard from oak 4 s ago</span>
         </span>
       </div>
-      <p class="notice warn" data-show-if="removing=elm">The removal of elm is not finished, so elm stays in this list. Until it is, no
+      <p class="notice warn" data-show-if="removing.elm">The removal of elm is not finished, so elm stays in this list. Until it is, no
         machine can be added to this pool. <a class="btn small" href="remove-machine.html?machine=elm">Finish removing elm</a></p>
       <div class="machine-grid">
         <div>
@@ -217,9 +217,9 @@
           <p class="small muted">Muster 0.9.0 · Ubuntu 24.04</p>
           <p class="row small actions">
             <span>No job on elm</span>
-            <button class="btn small" type="button" data-hide-if="paused.elm|removing=elm" data-set="paused.elm=asked">Pause</button>
-            <button class="btn small" type="button" data-show-if="paused.elm=yes,!resume.elm,removing!=elm" data-set="resume.elm=asked">Resume</button>
-            <a href="remove-machine.html?machine=elm" data-hide-if="removing=elm">Remove machine</a>
+            <button class="btn small" type="button" data-hide-if="paused.elm|removing.elm" data-set="paused.elm=asked">Pause</button>
+            <button class="btn small" type="button" data-show-if="paused.elm=yes,!resume.elm,!removing.elm" data-set="resume.elm=asked">Resume</button>
+            <a href="remove-machine.html?machine=elm" data-hide-if="removing.elm">Remove machine</a>
           </p>
           <div class="notice" data-show-if="paused.elm=asked">
             <strong>Pause asked for elm.</strong> Waiting for the pool to report it. Until then elm is not shown as paused and can still get new jobs.
