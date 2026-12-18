@@ -10,7 +10,10 @@ export type Machine = {
   jobs: number | null;
   version: string | null;
   fits: { size: string; jobs: number | null }[];
+  pendingPause?: 'pause' | 'resume';
+  drained?: boolean;
 };
+export type Removal = { machineId: string; name: string; choice: 'now' | 'after-job'; needsSiteFinish?: boolean };
 
 export type FinishedJob = {
   name: string;
@@ -36,6 +39,8 @@ export type Pool = {
   report: Report;
   app: { name: string; organization: string } | null;
   finished: FinishedJob[];
+  removal?: Removal;
+  removed: string[];
 };
 
 const sizesThatFit = (small: number | null, medium: number | null, docker: number | null) => [
@@ -48,7 +53,7 @@ export const sampleUpdate = { older: 'v0.8.2', newer: 'v0.9.0' };
 export const initialPools: Pool[] = [
   {
     id: 'oak', name: 'Oak', managed: true, main: 'oak-01', freshness: '4 s ago', stale: false,
-    running: 7, waiting: 2, longestWait: 130, typicalWait: 38, waitTarget: 300, report: initialReport('oak'), app: sampleApp,
+    running: 7, waiting: 2, longestWait: 130, typicalWait: 38, waitTarget: 300, report: initialReport('oak'), app: sampleApp, removed: [],
     machines: [
       { id: 'oak-01', name: 'oak-01', state: 'Ready', processors: 12, memory: { inUse: 20, held: 25, total: 32 }, jobs: 3, version: 'v0.9.0', fits: sizesThatFit(6, 2, 0) },
       { id: 'cedar-02', name: 'cedar-02', state: 'Ready', processors: 8, memory: { inUse: 16, held: 25, total: 32 }, jobs: 3, version: 'v0.9.0', fits: sizesThatFit(4, 2, null) },
@@ -63,14 +68,14 @@ export const initialPools: Pool[] = [
   },
   {
     id: 'studio', name: 'Studio', managed: false, main: 'studio-01', freshness: '2 h ago', stale: true,
-    running: null, waiting: null, longestWait: null, typicalWait: null, waitTarget: 300, report: initialReport('studio'), app: null,
+    running: null, waiting: null, longestWait: null, typicalWait: null, waitTarget: 300, report: initialReport('studio'), app: null, removed: [],
     machines: [{ id: 'studio-01', name: 'studio-01', state: 'Ready', processors: 8, memory: null, jobs: null, version: 'v0.8.2', fits: [] }],
     finished: [],
   },
 ];
 
 export function nextSampleMachine(pool: Pool): Machine {
-  const name = 'elm-' + String(pool.machines.length + 1).padStart(2, '0');
+  const name = 'elm-' + String(pool.machines.length + pool.removed.length + 1).padStart(2, '0');
   return { id: name, name, state: 'Ready', processors: 2, memory: { inUse: 0, held: 0, total: 2 }, jobs: 0, version: 'v0.9.0', fits: sizesThatFit(0, 0, 0) };
 }
 

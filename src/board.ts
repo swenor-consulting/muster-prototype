@@ -39,7 +39,7 @@ export const unnamedWaits = [
 export const namedWaits = [
   { id: 'named-a', name: 'Run integration checks', repository: 'willow-labs / api', branch: 'sample-checks', pull: 42, size: '4c-16g' },
 ];
-export const starting = [{ id: 'starting-a', size: '2c-4g', time: 23 }];
+export const starting = [{ id: 'starting-a', machine: 'cedar-02', size: '2c-4g', time: 23 }];
 export const liveSizes = ['2c-4g', '4c-16g', '4c-16g-docker'];
 export const liveRoom = [
   { machine: 'oak-01', slots: [0, 0, 0], memory: { inUse: 20, held: 25, total: 32 }, processor: { inUse: 6, held: 9, total: 12 } },

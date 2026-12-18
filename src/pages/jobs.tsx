@@ -56,6 +56,9 @@ export function FinishedTable({ records, details = false }: { records: Job[]; de
 export function Jobs({ pool }: { pool: Pool }) {
   const [selected, setSelected] = useState<Picture>('current');
   const picture = pictureFor(pool, selected);
+  const stillWorking = (id: string) => pool.machines.some((machine) => machine.id === id && !machine.drained);
+  const running = runningJobs.filter((job) => stillWorking(job.machine));
+  const startingNow = starting.filter((job) => stillWorking(job.machine));
   return <>
     <PageHeader title="Jobs now" summary="See what is waiting, starting and running in this pool." action={<PictureMenu onPicture={setSelected} />} />
     <PictureStatus pool={pool} picture={picture} />
@@ -74,10 +77,10 @@ export function Jobs({ pool }: { pool: Pool }) {
       </div>
       <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <BoardCard title="Running" note="Memory measured and held for the jobs in this picture.">
-          <ul className="divide-y">{runningJobs.map((job) => <li key={job.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,0.65fr)] sm:items-center sm:px-5"><div><p className="text-sm font-medium">{job.name}</p><p className="text-xs text-muted-foreground">{job.repository} · {job.machine} · {job.size}</p></div><div className="space-y-1 text-xs text-muted-foreground">{job.measured === null ? 'Not measured · ' + job.held + ' GB held' : <>{job.measured} / {job.held} GB held<MemoryBar memory={{ inUse: job.measured, held: job.held, total: job.held }} /></>}</div></li>)}</ul>
+          {running.length ? <ul className="divide-y">{running.map((job) => <li key={job.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,0.65fr)] sm:items-center sm:px-5"><div><p className="text-sm font-medium">{job.name}</p><p className="text-xs text-muted-foreground">{job.repository} · {job.machine} · {job.size}</p></div><div className="space-y-1 text-xs text-muted-foreground">{job.measured === null ? 'Not measured · ' + job.held + ' GB held' : <>{job.measured} / {job.held} GB held<MemoryBar memory={{ inUse: job.measured, held: job.held, total: job.held }} /></>}</div></li>)}</ul> : <p className="px-4 py-3 text-xs text-muted-foreground">No running jobs in this picture.</p>}
         </BoardCard>
         <BoardCard title="Starting" note="A job size can be known before the job’s name.">
-          <ul>{starting.map((job) => <li key={job.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5"><span className="flex items-center gap-2 text-sm font-medium"><ListTodo aria-hidden="true" className="size-4 text-muted-foreground" />{job.size}</span><span className="text-xs text-muted-foreground">{duration(job.time)} starting</span></li>)}</ul>
+          {startingNow.length ? <ul>{startingNow.map((job) => <li key={job.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5"><span className="flex items-center gap-2 text-sm font-medium"><ListTodo aria-hidden="true" className="size-4 text-muted-foreground" />{job.size}</span><span className="text-xs text-muted-foreground">{duration(job.time)} starting</span></li>)}</ul> : <p className="px-4 py-3 text-xs text-muted-foreground">No starting jobs in this picture.</p>}
         </BoardCard>
       </div>
       <BoardCard title="Finished in the ten minutes before the answer" note="Latest first. A job that ended just before the pool answered can be missing."><FinishedTable records={recentReceipts} /></BoardCard>

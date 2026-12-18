@@ -49,7 +49,11 @@ export function AddMachine(props: SetupProps) {
             <SheetDescription>Add a machine to {props.pool.name}.</SheetDescription>
           </div>
         </SheetHeader>
-        {open && <DrawerSetup {...props} />}
+        {open && (props.pool.removal ? <div className="space-y-3 p-5 sm:p-6">
+          <h3 className="font-semibold">Finish removing {props.pool.removal.name} first</h3>
+          <p className="text-sm text-muted-foreground">No new command for this pool until removal finishes in Your machines. Other pools and earlier commands aren’t affected.</p>
+          <Link className="inline-flex items-center gap-1.5 text-sm font-medium text-good underline underline-offset-2" to={'/removal?machine=' + props.pool.removal.machineId}>Go to removal <ArrowRight aria-hidden="true" className="size-4" /></Link>
+        </div> : props.pool.stale ? <div className="space-y-1 p-5 sm:p-6"><h3 className="font-semibold">No current report from {props.pool.main}</h3><p className="text-sm text-muted-foreground">A new machine needs the main machine online.</p></div> : <DrawerSetup {...props} />)}
         <SheetFooter className="mt-auto flex-row items-center justify-between gap-2 border-t px-5 py-3 sm:flex-row sm:px-6">
           <Feedback screen="Add New Machine" />
           <SheetClose asChild><Button variant="outline" size="sm">Close</Button></SheetClose>
