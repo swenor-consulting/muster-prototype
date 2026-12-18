@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowDownRight, ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, Copy, Github, KeyRound, Layers2, LockKeyhole, Moon, Play, Server, Sun, Workflow } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, Copy, Github, KeyRound, Layers2, LockKeyhole, Moon, Play, Server, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Feedback, PageHeader } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +12,7 @@ import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { createSetupState, SetupFlow, type SetupState } from './add-machine';
 
-const sampleMachine: Machine = { id: 'spruce-01', name: 'spruce-01', state: 'Ready', processors: 8, memory: null, jobs: null, version: null, room: [] };
+const sampleMachine: Machine = { id: 'spruce-01', name: 'spruce-01', state: 'Ready', processors: 8, memory: null, jobs: null, version: null, fits: [] };
 const readme = 'https://github.com/swenor-consulting/muster/blob/main/README.md';
 const workflowLine = 'runs-on: spruce-2c-4g';
 const permissions = [
@@ -184,17 +184,4 @@ export function FirstVisitAccount({ inactive }: { inactive: boolean }) {
         </div>
       </Card>
   </JourneyShell>;
-}
-
-export function Settings() {
-  return <>
-    <PageHeader title="Settings" summary="Manage pool settings and explore a first visit in a separate sample account." />
-    <Card className="w-full max-w-xl gap-4 p-5 shadow-xs sm:p-6">
-      <div className="flex items-start gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-good"><Workflow aria-hidden="true" className="size-5" /></span><div><h2 className="font-semibold">First visit</h2><p className="mt-1 text-sm text-muted-foreground">Set up a first machine and see what happens before the first job.</p></div></div>
-      <div className="flex flex-wrap gap-2 border-t pt-4">
-        <Link className={buttonVariants({ size: 'sm' })} to="/first-visit">Preview first visit <ArrowRight aria-hidden="true" /></Link>
-        <Link className={buttonVariants({ variant: 'ghost', size: 'sm' })} to="/first-visit/sign-in">Preview sign-in <ArrowDownRight aria-hidden="true" /></Link>
-      </div>
-    </Card>
-  </>;
 }

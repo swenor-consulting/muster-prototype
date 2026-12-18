@@ -1,3 +1,5 @@
+import { initialReport, type Report } from '@/report';
+
 export type Memory = { inUse: number; held: number; total: number };
 export type Machine = {
   id: string;
@@ -7,7 +9,7 @@ export type Machine = {
   memory: Memory | null;
   jobs: number | null;
   version: string | null;
-  room: { size: string; jobs: number | null }[];
+  fits: { size: string; jobs: number | null }[];
 };
 
 export type FinishedJob = {
@@ -31,23 +33,27 @@ export type Pool = {
   longestWait: number | null;
   typicalWait: number | null;
   waitTarget: number;
-  problems: number;
+  report: Report;
+  app: { name: string; organization: string } | null;
   finished: FinishedJob[];
 };
 
-const sizeRoom = (small: number | null, medium: number | null, docker: number | null) => [
+const sizesThatFit = (small: number | null, medium: number | null, docker: number | null) => [
   { size: '2c-4g', jobs: small }, { size: '4c-16g', jobs: medium }, { size: '4c-16g-docker', jobs: docker },
 ];
+
+export const sampleApp = { name: 'Willow Builds', organization: 'willow-labs' };
+export const sampleUpdate = { older: 'v0.8.2', newer: 'v0.9.0' };
 
 export const initialPools: Pool[] = [
   {
     id: 'oak', name: 'Oak', managed: true, main: 'oak-01', freshness: '4 s ago', stale: false,
-    running: 7, waiting: 2, longestWait: 130, typicalWait: 38, waitTarget: 300, problems: 1,
+    running: 7, waiting: 2, longestWait: 130, typicalWait: 38, waitTarget: 300, report: initialReport('oak'), app: sampleApp,
     machines: [
-      { id: 'oak-01', name: 'oak-01', state: 'Ready', processors: 12, memory: { inUse: 20, held: 25, total: 32 }, jobs: 3, version: 'v0.9.0', room: sizeRoom(1, 0, 0) },
-      { id: 'cedar-02', name: 'cedar-02', state: 'Ready', processors: 8, memory: { inUse: 16, held: 25, total: 32 }, jobs: 3, version: 'v0.9.0', room: sizeRoom(1, 0, null) },
-      { id: 'birch-03', name: 'birch-03', state: 'Ready', processors: 4, memory: { inUse: 6, held: 12, total: 16 }, jobs: 1, version: 'v0.9.0', room: sizeRoom(1, 0, null) },
-      { id: 'pine-04', name: 'pine-04', state: 'Offline', processors: 4, memory: null, jobs: null, version: null, room: [] },
+      { id: 'oak-01', name: 'oak-01', state: 'Ready', processors: 12, memory: { inUse: 20, held: 25, total: 32 }, jobs: 3, version: 'v0.9.0', fits: sizesThatFit(6, 2, 0) },
+      { id: 'cedar-02', name: 'cedar-02', state: 'Ready', processors: 8, memory: { inUse: 16, held: 25, total: 32 }, jobs: 3, version: 'v0.9.0', fits: sizesThatFit(4, 2, null) },
+      { id: 'birch-03', name: 'birch-03', state: 'Ready', processors: 4, memory: { inUse: 6, held: 12, total: 16 }, jobs: 1, version: 'v0.9.0', fits: sizesThatFit(2, 1, null) },
+      { id: 'pine-04', name: 'pine-04', state: 'Offline', processors: 4, memory: null, jobs: null, version: null, fits: [] },
     ],
     finished: [
       { name: 'Build and test', project: 'willow-labs / web', machine: 'oak-01', result: 'Passed', finished: '2 min ago' },
@@ -57,15 +63,15 @@ export const initialPools: Pool[] = [
   },
   {
     id: 'studio', name: 'Studio', managed: false, main: 'studio-01', freshness: '2 h ago', stale: true,
-    running: null, waiting: null, longestWait: null, typicalWait: null, waitTarget: 300, problems: 1,
-    machines: [{ id: 'studio-01', name: 'studio-01', state: 'Ready', processors: 8, memory: null, jobs: null, version: 'v0.8.2', room: [] }],
+    running: null, waiting: null, longestWait: null, typicalWait: null, waitTarget: 300, report: initialReport('studio'), app: null,
+    machines: [{ id: 'studio-01', name: 'studio-01', state: 'Ready', processors: 8, memory: null, jobs: null, version: 'v0.8.2', fits: [] }],
     finished: [],
   },
 ];
 
 export function nextSampleMachine(pool: Pool): Machine {
   const name = 'elm-' + String(pool.machines.length + 1).padStart(2, '0');
-  return { id: name, name, state: 'Ready', processors: 2, memory: { inUse: 0, held: 0, total: 2 }, jobs: 0, version: 'v0.9.0', room: sizeRoom(0, 0, 0) };
+  return { id: name, name, state: 'Ready', processors: 2, memory: { inUse: 0, held: 0, total: 2 }, jobs: 0, version: 'v0.9.0', fits: sizesThatFit(0, 0, 0) };
 }
 
 export function duration(seconds: number) {

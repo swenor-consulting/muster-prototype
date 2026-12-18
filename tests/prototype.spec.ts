@@ -51,7 +51,7 @@ test('machine search, state filter, details and pool switch preserve context', a
   await oak.click();
   const detail = page.getByRole('dialog', { name: 'oak-01' });
   await expect(detail.getByText('5 GB held, not in use')).toBeVisible();
-  await expect(detail.getByText('Room for 1 job')).toBeVisible();
+  await expect(detail.getByText('Up to 6 at once')).toBeVisible();
   await checkWords(page);
   await page.keyboard.press('Escape');
   await expect(detail).not.toBeVisible();
@@ -116,7 +116,7 @@ test('copy, recovery and reported admission do not depend on room for jobs', asy
   await drawer.getByRole('link', { name: 'View machines' }).click();
   await expect(screenHeading(page, 'Machines')).toBeVisible();
   await page.getByRole('button', { name: /elm-05/ }).click();
-  await expect(page.getByRole('dialog', { name: 'elm-05' }).getByText('No room now').first()).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'elm-05' }).getByText('Does not fit').first()).toBeVisible();
 });
 
 test('an expired command cannot be copied or used in the sample', async ({ page }) => {
