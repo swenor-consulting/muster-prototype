@@ -92,6 +92,8 @@ test('a reporting-only pool cannot create an App here but its failed job is stil
   await page.getByRole('button', { name: 'More GitHub examples' }).click();
   await page.getByRole('menuitem', { name: 'Show a pool that only reports' }).click();
   await expect(page.getByText('This pool can report jobs but can’t create an App here.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'See the README’s reinstall steps' })).toHaveAttribute('href', 'https://github.com/swenor-consulting/muster/blob/main/README.md#let-install-create-the-organization-app');
+  await expect(page.getByText('Muster Hosted has no job size to suggest for this pool.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Preview GitHub setup' })).toHaveCount(0);
   await page.getByRole('button', { name: 'More job examples' }).click();
   await page.getByRole('menuitem', { name: 'Show a job that failed' }).click();

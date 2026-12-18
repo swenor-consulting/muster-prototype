@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { createSetupState, SetupFlow, type SetupState } from './add-machine';
 
 const sampleMachine: Machine = { id: 'spruce-01', name: 'spruce-01', state: 'Ready', processors: 8, memory: null, jobs: null, version: null, room: [] };
-const readme = 'https://github.com/swenor-consulting/muster/blob/main/README.md#link-an-installed-pool-to-muster-hosted';
+const readme = 'https://github.com/swenor-consulting/muster/blob/main/README.md';
 const workflowLine = 'runs-on: spruce-2c-4g';
 const permissions = [
   ['Organization', 'Self-hosted runners', 'Read and write'],
@@ -74,7 +74,8 @@ function GitHubStep({ available, status, onChange }: { available: boolean; statu
       </div>}
       {recover && <div className="space-y-1.5 rounded-lg border border-attention-border bg-attention-surface p-3">
         <p className="flex items-start gap-1.5 font-medium text-attention"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{status === 'expired' ? 'Muster could not confirm GitHub setup.' : 'This pool can report jobs but can’t create an App here.'}</p>
-        <a className="text-xs font-medium text-good underline underline-offset-2" href={readme} target="_blank" rel="noreferrer">See the README’s recovery steps</a>
+        {status === 'expired' ? <a className="text-xs font-medium text-good underline underline-offset-2" href={readme + '#link-an-installed-pool-to-muster-hosted'} target="_blank" rel="noreferrer">See the README’s recovery steps</a>
+          : <p className="text-xs text-muted-foreground">If you removed and reinstalled an existing App, update its installation ID before reconciling. <a className="font-medium text-good underline underline-offset-2" href={readme + '#let-install-create-the-organization-app'} target="_blank" rel="noreferrer">See the README’s reinstall steps</a>.</p>}
       </div>}
       {status === 'forwarded' && <p className="text-sm text-muted-foreground">Muster sent GitHub’s response to the main machine. That does not confirm the App is installed.</p>}
       {status === 'removed' && <p className="text-sm text-muted-foreground">The sample App was removed. It does not change the jobs the pool already ran.</p>}
@@ -116,7 +117,7 @@ function JobStep({ github, job, onJob, onAppRemoved }: { github: GitHub; job: Jo
         </div>
         {github !== 'removed' && <Button size="sm" variant="ghost" className="px-1 text-muted-foreground" onClick={onAppRemoved}>Preview after removing the sample App</Button>}
       </> : job === 'not-reported' ? <p className="text-sm text-muted-foreground">The pool didn’t report whether a job has run.</p>
-        : !canShowJob ? <p className="text-sm text-muted-foreground">Wait for a response from GitHub before trying a job.</p>
+        : !canShowJob ? <p className="text-sm text-muted-foreground">{github === 'reporting-only' ? 'Muster Hosted has no job size to suggest for this pool.' : 'Muster Hosted shows a sample job size after it forwards GitHub’s response and gets a current report.'}</p>
         : job === 'not-current' ? <div className="text-sm"><p className="font-medium">No recent report from your main machine.</p><p className="mt-1 text-xs text-muted-foreground">Last reported size: spruce-2c-4g</p></div>
         : <>
           <div><p className="text-sm font-semibold">Waiting for your first job</p><p className="mt-0.5 text-xs text-muted-foreground">Use a job size from the latest report in your GitHub Actions workflow.</p></div>
