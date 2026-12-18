@@ -50,7 +50,7 @@ function WaitChart({ pool }: { pool: Pool }) {
           <AreaChart accessibilityLayer data={data} margin={{ left: 0, right: 15, top: 9, bottom: 1 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="time" minTickGap={30} tick={{ fill: 'var(--muted-foreground)' }} tickLine={false} axisLine={false} tickMargin={9} interval="preserveStartEnd" />
-            <YAxis width={47} domain={[0, pool.waitTarget]} ticks={[0, 60, 120, 180, 240, 300].filter((value) => value <= pool.waitTarget)} tick={{ fill: 'var(--muted-foreground)' }} tickLine={false} axisLine={false} tickFormatter={(value: number) => value === 0 ? '0' : duration(value)} />
+            <YAxis width={47} domain={[0, (max: number) => Math.max(max, pool.waitTarget)]} tick={{ fill: 'var(--muted-foreground)' }} tickLine={false} axisLine={false} tickFormatter={(value: number) => value === 0 ? '0' : duration(value)} />
             <ReferenceLine y={pool.waitTarget} stroke="var(--plot-target)" strokeDasharray="4 4" />
             <ChartTooltip isAnimationActive={false} content={<ChartTooltipContent formatter={(value) => <><span className="text-muted-foreground">Wait</span><span className="ml-auto pl-2 font-semibold tabular-nums">{duration(Number(value))}</span></>} />} />
             <Area type="monotone" dataKey="seconds" stroke="var(--color-seconds)" fill="var(--color-seconds)" fillOpacity={0.14} strokeWidth={2} isAnimationActive={false} />
