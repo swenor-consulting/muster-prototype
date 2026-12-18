@@ -105,6 +105,11 @@
   :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
 }
 
+@keyframes reported-move {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(12px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

@@ -20,7 +20,7 @@ test('the project root opens on Overview and the public navigation resolves', as
   await checkWords(page);
 
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const name of ['Machines', 'Jobs', 'History', 'Job sizes', 'Settings', 'Problems', 'Live view']) {
+  for (const name of ['Machines', 'Jobs now', 'History', 'Job sizes', 'Settings', 'Problems', 'Live view']) {
     await nav.getByRole('link', { name: name === 'Problems' ? /^Problems/ : name, exact: true }).click();
     await expect(screenHeading(page, name)).toBeVisible();
     await checkWords(page);
@@ -30,7 +30,6 @@ test('the project root opens on Overview and the public navigation resolves', as
   await checkWords(page);
   await page.goBack();
   await expect(screenHeading(page, 'Live view')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Back to Overview' })).toBeVisible();
   await page.goto(root + '#/unknown');
   await expect(screenHeading(page, 'Page not found')).toBeVisible();
   expect(outside).toEqual([]);

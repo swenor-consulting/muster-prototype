@@ -15,7 +15,7 @@ import { problemCount } from '@/report';
 export const primary = [
   { path: '/', name: 'Overview', icon: LayoutDashboard },
   { path: '/machines', name: 'Machines', icon: Server },
-  { path: '/jobs', name: 'Jobs', icon: ListTodo },
+  { path: '/jobs', name: 'Jobs now', icon: ListTodo },
   { path: '/history', name: 'History', icon: ChartNoAxesCombined },
   { path: '/job-sizes', name: 'Job sizes', icon: SlidersHorizontal },
   { path: '/settings', name: 'Settings', icon: Settings },

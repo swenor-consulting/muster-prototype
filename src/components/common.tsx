@@ -43,7 +43,7 @@ export function PoolStrip({ pool, action }: { pool: Pool; action?: ReactNode }) 
         </div>
         <div className="min-w-0">
           <p className="text-sm leading-snug font-semibold">{summary}</p>
-          {pool.longestWait !== null && <p className="mt-0.5 text-xs text-attention">Longest wait: {duration(pool.longestWait)}</p>}
+          {pool.longestWait !== null && <p className="mt-0.5 text-xs text-attention">{pool.stale ? 'Last reported longest wait' : 'Longest wait'}: {duration(pool.longestWait)}</p>}
           <div className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-xs">
             {count > 0 ? <Link to="/problems" className="font-medium text-attention underline underline-offset-2">{count} open {count === 1 ? 'problem' : 'problems'}</Link> : !evidence && <span className="text-muted-foreground">No open problems reported</span>}
             {evidence && <span className="text-muted-foreground">{evidence}</span>}
