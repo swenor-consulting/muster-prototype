@@ -73,10 +73,10 @@ test('the setup command is preceded by the complete read notice', async ({ page 
   await page.getByRole('button', { name: 'Add New Machine' }).click();
   const drawer = page.getByRole('dialog', { name: 'Add New Machine' });
   const notice = drawer.getByRole('region', { name: 'What Muster reads' });
-  await expect(notice.getByText(/allowed those reads and the pool verified its GitHub App installation/)).toBeVisible();
+  await expect(notice.getByText(/currently reads Finished jobs and Usage.*allowed those reads and the pool verified its GitHub App installation/)).toBeVisible();
   await expect(notice.getByText(/Repository, workflow and job names for finished and running jobs/)).toBeVisible();
   await expect(notice.getByText(/each job, all jobs together and by job size/)).toBeVisible();
-  await expect(notice.getByText(/Repository, job name, branch and pull request number for jobs waiting at GitHub/)).toBeVisible();
+  await expect(notice.getByText(/Planned GitHub queue view: repository, job name, branch and pull request number for jobs waiting at GitHub/)).toBeVisible();
   await expect(notice.getByText(/planned Room read needs the owner’s approval/)).toBeVisible();
   await expect(notice.getByText(/Which machine each running job is on, its job size, and the memory it holds and uses/)).toBeVisible();
   await expect(notice.getByText(/waiting or starting entry’s size, time spent waiting and whether it is over target/)).toBeVisible();

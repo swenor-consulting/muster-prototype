@@ -133,11 +133,12 @@ export function SetupFlow({ mode, machine, poolName, state, onState, onComplete 
     <div className="min-w-0 space-y-5">
       {showingCommand && <section aria-labelledby="read-notice-heading" className="rounded-xl border bg-card px-3.5 py-3 text-xs leading-relaxed sm:px-4">
         <h2 id="read-notice-heading" className="font-semibold">What Muster reads</h2>
-        <p className="mt-1 text-muted-foreground">Muster can read this while you’re signed in with the pool page visible, if the owner allowed those reads and the pool verified its GitHub App installation:</p>
+        <p className="mt-1 text-muted-foreground">Hosted currently reads Finished jobs and Usage after GitHub setup, while the owner is signed in and viewing History or Job sizes, if the owner allowed those reads and the pool verified its GitHub App installation.</p>
+        <p className="mt-2 text-muted-foreground">The live board notice names:</p>
         <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-muted-foreground">
           <li>Repository, workflow and job names for finished and running jobs.</li>
           <li>How long jobs waited: each job, all jobs together and by job size.</li>
-          <li>Repository, job name, branch and pull request number for jobs waiting at GitHub.</li>
+          <li>Planned GitHub queue view: repository, job name, branch and pull request number for jobs waiting at GitHub.</li>
         </ul>
         <p className="mt-2 text-muted-foreground">The planned Room read needs the owner’s approval for these additional details:</p>
         <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-muted-foreground">
