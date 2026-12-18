@@ -13,6 +13,23 @@ async function selectPool(page: Page, from: string, to: string) {
   await page.getByRole('menuitemradio', { name: to, exact: true }).click();
 }
 
+test('waiting, over target and an open problem are three separate signals', async ({ page }) => {
+  await page.goto(path + '#/problems');
+  const status = page.getByRole('region', { name: 'Pool status' });
+  const problem = status.getByRole('link', { name: '1 open problem' });
+  await expect(status.getByText('2 jobs are waiting for room')).toBeVisible();
+  await expect(status.getByText(/^Over target/)).toHaveCount(0);
+
+  await preview(page, 'A job waited over target');
+  const waiting = status.getByText('1 job is waiting for room');
+  const overTarget = status.getByText('Over target · 5 min');
+  await expect(waiting).toBeVisible();
+  await expect(overTarget).toBeVisible();
+  await expect(problem).toBeVisible();
+  const colors = await Promise.all([waiting, overTarget, problem].map((item) => item.evaluate((element) => getComputedStyle(element).color)));
+  expect(new Set(colors).size).toBe(3);
+});
+
 test('missing, omitted and unknown evidence do not close an open size problem', async ({ page }) => {
   await page.goto(path + '#/problems');
   await preview(page, 'A job size fits nowhere');
@@ -48,7 +65,7 @@ test('a stale main-machine problem ends even with a check-in missing the Problem
 
 test('a similar-size question stays open after an uncovered read and dismissal persists for the name', async ({ page }) => {
   await page.goto(path + '#/problems');
-  await preview(page, 'A job asked for a similar size');
+  await page.getByRole('button', { name: 'Preview a similar size' }).click();
   const question = open(page).getByRole('heading', { name: 'Did you mean 4c-16g?' });
   await preview(page, 'Read did not cover the repository');
   await expect(question).toBeVisible();
@@ -57,9 +74,9 @@ test('a similar-size question stays open after an uncovered read and dismissal p
   await preview(page, 'Covered read no longer shows the job');
   await expect(question).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Recently ended' }).getByRole('heading', { name: 'Did you mean 4c-16g?' })).toBeVisible();
-  await preview(page, 'A job asked for a similar size');
+  await page.getByRole('button', { name: 'Preview a similar size' }).click();
   await page.getByRole('button', { name: 'Dismiss for 4c-16gb' }).click();
-  await preview(page, 'A job asked for a similar size');
+  await page.getByRole('button', { name: 'Preview a similar size' }).click();
   await expect(question).toHaveCount(0);
 });
 
@@ -80,6 +97,7 @@ test('rename is text scoped to the pool; versions and App identity never guess',
   await expect(machines.getByRole('button', { name: /oak-01/ })).toBeVisible();
   await expect(machines.getByRole('row', { name: /pine-04/ }).getByText('Not reported').last()).toBeVisible();
   await selectPool(page, rename, 'Studio');
+  await page.getByRole('link', { name: 'Overview', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Update instructions' })).toHaveAttribute('href', /\/README\.md#upgrade-a-joined-pool$/);
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page.getByLabel('Display name')).toHaveValue('Studio');

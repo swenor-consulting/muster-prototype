@@ -43,6 +43,7 @@ test('job size requests wait for a report and do not offer unsupported changes',
 test('another organization shares machines only after main confirmation and a report', async ({ page }) => {
   await page.goto(path + 'settings');
   await page.getByRole('link', { name: 'Manage organizations' }).click();
+  await expect(page.getByText(/You must own both organizations and every machine in the pool\. Muster does not verify ownership\./)).toBeVisible();
   await page.getByRole('button', { name: 'GitHub App permissions' }).click();
   const permissions = page.getByRole('dialog', { name: 'GitHub App permissions' });
   await expect(permissions.getByText('Self-hosted runners')).toBeVisible();
@@ -91,6 +92,18 @@ test('new surfaces and prerequisites remain usable at 320 pixels', async ({ page
     await expect(page.locator('html').evaluate((element) => element.scrollWidth === element.clientWidth)).resolves.toBe(true);
     await checkWords(page);
   }
+  await page.goto(path + 'about');
+  const lastCrumb = page.getByRole('navigation', { name: 'breadcrumb' }).getByText('About this prototype');
+  await expect(lastCrumb).toBeVisible();
+  expect(await lastCrumb.evaluate((element) => element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight)).toBe(true);
+  await page.goto(path + 'try-a-change');
+  const formAction = page.getByRole('button', { name: 'Compare sample waits' });
+  await formAction.click();
+  const result = page.getByText('41 s less wait in this sample');
+  await expect(result).toBeFocused();
+  await expect(result).toBeInViewport();
+  expect((await result.boundingBox())!.y).toBeLessThan((await page.getByText('What would you change?').boundingBox())!.y);
+  await expect(page.locator('html').evaluate((element) => element.scrollWidth === element.clientWidth)).resolves.toBe(true);
   await page.goto(path + 'machines');
   await page.getByRole('button', { name: 'Add New Machine' }).click();
   const add = page.getByRole('dialog', { name: 'Add New Machine' });

@@ -11,7 +11,7 @@ export const evidenceCopy: Partial<Record<Evidence, string>> = {
   unknown: 'The pool doesn’t know whether the job size fits right now.',
 };
 
-export const exampleNames: Record<Example, string> = {
+export const exampleNames: Record<Exclude<Example, 'similar-size'>, string> = {
   current: 'Checked, no problems',
   'not-reported': 'Older main-machine version',
   'too-large': 'Problem report too large',
@@ -19,7 +19,6 @@ export const exampleNames: Record<Example, string> = {
   uncovered: 'Read did not cover the repository',
   covered: 'Covered read no longer shows the job',
   'no-fit': 'A job size fits nowhere',
-  'similar-size': 'A job asked for a similar size',
 };
 
 export function initialReport(poolId: string): Report {

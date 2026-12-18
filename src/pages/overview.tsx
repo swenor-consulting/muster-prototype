@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { CheckCircle2, CircleX, Clock3, ListTodo, Server, Timer } from 'lucide-react';
+import { CheckCircle2, CircleX, Clock3, ListTodo, Play, Server, Timer } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from 'recharts';
-import { Forward, MemoryBar, MemoryLegend, PageHeader, PoolStrip } from '@/components/common';
-import { Button } from '@/components/ui/button';
+import { Forward, MemoryBar, MemoryLegend, PageHeader, PoolStrip, UpgradeNotice } from '@/components/common';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { duration, type Machine, type Pool } from '@/demo';
+import { duration, type Machine, type Pool, type Removal } from '@/demo';
 import { cn } from '@/lib/utils';
 import { AddMachine } from './add-machine';
 
@@ -71,7 +72,7 @@ function MemoryOverview({ pool }: { pool: Pool }) {
           <li key={machine.id} className="space-y-1.5 py-2.5">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="min-w-0 truncate font-medium">{machine.name}</span>
-              <span className={cn('shrink-0 tabular-nums text-muted-foreground', machine.state === 'Offline' && 'text-attention')}>
+              <span className={cn('shrink-0 tabular-nums text-muted-foreground', machine.state === 'Offline' && 'text-destructive')}>
                 {machine.memory ? machine.memory.inUse + ' / ' + machine.memory.total + ' GB' : machine.state === 'Offline' ? 'Offline' : 'Not measured'}
               </span>
             </div>
@@ -113,7 +114,7 @@ function RecentJobs({ pool }: { pool: Pool }) {
   );
 }
 
-export function Overview({ pool, onAdd }: { pool: Pool; onAdd: (machine: Machine) => void }) {
+export function Overview({ pool, onAdd, onRequestRemoval }: { pool: Pool; onAdd: (machine: Machine) => void; onRequestRemoval: (record: Removal) => void }) {
   const ready = pool.machines.filter((machine) => machine.state === 'Ready').length;
   const offline = pool.machines.filter((machine) => machine.state === 'Offline').length;
   const figures = [
@@ -124,8 +125,11 @@ export function Overview({ pool, onAdd }: { pool: Pool; onAdd: (machine: Machine
   ];
   return (
     <>
-      <PageHeader title="Overview" summary={'Machines and GitHub Actions jobs in ' + pool.name + '.'} />
-      <PoolStrip pool={pool} action={pool.managed && <AddMachine pool={pool} onAdd={onAdd} />} />
+      <PageHeader title="Overview" summary={'Machines and GitHub Actions jobs in ' + pool.name + '.'} action={
+        <Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to="/first-visit" state={{ backToOverview: true }}><Play aria-hidden="true" />Preview first-job setup</Link>
+      } />
+      <PoolStrip pool={pool} action={pool.managed && <AddMachine pool={pool} onAdd={onAdd} onRequestRemoval={onRequestRemoval} />} />
+      <UpgradeNotice pool={pool} />
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border shadow-xs md:grid-cols-4">
         {figures.map(({ name, value, unit, detail, icon: Icon }) => <div key={name} className="min-w-0 bg-card px-3.5 py-3.5 sm:px-5 sm:py-4">
           <dt className="flex items-center justify-between gap-1 text-xs font-medium text-muted-foreground sm:text-sm">{name}<Icon aria-hidden="true" className="hidden size-4 shrink-0 text-muted-foreground/80 min-[380px]:block" strokeWidth={1.6} /></dt>

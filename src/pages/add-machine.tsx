@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, CircleAlert, CircleCheck, CircleHelp, Clock3, Copy, Play, Plus, Terminal } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, CircleAlert, CircleCheck, Clock3, Copy, Play, Plus, Terminal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Feedback } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { nextSampleMachine, type Machine, type Pool } from '@/demo';
+import { canRemoveAfterJob, nextSampleMachine, type Machine, type Pool, type Removal } from '@/demo';
 import { cn } from '@/lib/utils';
 
 const validity = 15 * 60 * 1000;
@@ -36,9 +35,14 @@ type SetupFlowProps = {
   onComplete?: (machine: Machine) => void;
 };
 
-export function AddMachine(props: SetupProps) {
+export function AddMachine({ pool, onAdd, onRequestRemoval }: SetupProps & { onRequestRemoval: (record: Removal) => void }) {
   const [open, setOpen] = useState(false);
-  const removal = props.pool.removals[0];
+  const removalHeading = useRef<HTMLHeadingElement>(null);
+  const removal = pool.removals[0];
+  const cedar = pool.machines.find((machine) => machine.id === 'cedar-02');
+  useEffect(() => {
+    if (open && removal) removalHeading.current?.focus();
+  }, [open, removal]);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild><Button className="h-9 shrink-0 rounded-lg px-3.5 font-semibold sm:h-10"><Plus aria-hidden="true" />Add New Machine</Button></SheetTrigger>
@@ -47,14 +51,17 @@ export function AddMachine(props: SetupProps) {
           <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><Terminal aria-hidden="true" className="size-5" /></span>
           <div className="space-y-1">
             <SheetTitle className="text-[1.25rem] leading-tight font-semibold tracking-tight">Add New Machine</SheetTitle>
-            <SheetDescription>Add a machine to {props.pool.name}.</SheetDescription>
+            <SheetDescription>Add a machine to {pool.name}.</SheetDescription>
           </div>
         </SheetHeader>
         {open && (removal ? <div className="space-y-3 p-5 sm:p-6">
-          <h3 className="font-semibold">Finish removing {removal.name} first</h3>
+          <h3 ref={removalHeading} tabIndex={-1} className="font-semibold focus:outline-none">Finish removing {removal.name} first</h3>
           <p className="text-sm text-muted-foreground">No new command for this pool until removal finishes in Your machines. Other pools and earlier commands aren’t affected.</p>
-          <Link className="inline-flex items-center gap-1.5 text-sm font-medium text-good underline underline-offset-2" to={'/removal?machine=' + removal.machineId}>Go to removal <ArrowRight aria-hidden="true" className="size-4" /></Link>
-        </div> : props.pool.stale ? <div className="space-y-1 p-5 sm:p-6"><h3 className="font-semibold">No current report from {props.pool.main}</h3><p className="text-sm text-muted-foreground">A new machine needs the main machine online.</p></div> : <DrawerSetup {...props} />)}
+          <SheetClose asChild><Link className="inline-flex items-center gap-1.5 text-sm font-medium text-good underline underline-offset-2" to={'/removal?machine=' + removal.machineId}>Go to removal <ArrowRight aria-hidden="true" className="size-4" /></Link></SheetClose>
+        </div> : pool.stale ? <div className="space-y-1 p-5 sm:p-6"><h3 className="font-semibold">No current report from {pool.main}</h3><p className="text-sm text-muted-foreground">A new machine needs the main machine online.</p></div> : <DrawerSetup pool={pool} onAdd={onAdd} />)}
+        {open && !removal && cedar && canRemoveAfterJob(pool, cedar) && <div className="border-t px-5 py-2 sm:px-6">
+          <Button size="sm" variant="ghost" className="px-1 text-good" onClick={() => onRequestRemoval({ machineId: cedar.id, name: cedar.name, choice: 'after-job' })}>Preview pending removal of {cedar.name}</Button>
+        </div>}
         <SheetFooter className="mt-auto flex-row items-center justify-between gap-2 border-t px-5 py-3 sm:flex-row sm:px-6">
           <Feedback screen="Add New Machine" />
           <SheetClose asChild><Button variant="outline" size="sm">Close</Button></SheetClose>
@@ -126,11 +133,18 @@ export function SetupFlow({ mode, machine, poolName, state, onState, onComplete 
     <div className="min-w-0 space-y-5">
       {showingCommand && <section aria-labelledby="read-notice-heading" className="rounded-xl border bg-card px-3.5 py-3 text-xs leading-relaxed sm:px-4">
         <h2 id="read-notice-heading" className="font-semibold">What Muster reads</h2>
-        <p className="mt-1 text-muted-foreground">Muster can read this while you’re signed in with the pool page visible, if the owner allowed those reads and the pool verified its GitHub App installation:</p>
+        <p className="mt-1 text-muted-foreground">Hosted currently reads Finished jobs and Usage after GitHub setup, while the owner is signed in and viewing History or Job sizes, if the owner allowed those reads and the pool verified its GitHub App installation.</p>
+        <p className="mt-2 text-muted-foreground">The live board notice names:</p>
         <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-muted-foreground">
           <li>Repository, workflow and job names for finished and running jobs.</li>
           <li>How long jobs waited: each job, all jobs together and by job size.</li>
-          <li>Repository, job name, branch and pull request number for jobs waiting at GitHub.</li>
+          <li>Planned GitHub queue view: repository, job name, branch and pull request number for jobs waiting at GitHub.</li>
+        </ul>
+        <p className="mt-2 text-muted-foreground">The planned Room read needs the owner’s approval for these additional details:</p>
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-muted-foreground">
+          <li>Which machine each running job is on, its job size, and the memory it holds and uses.</li>
+          <li>The wait target, and each waiting or starting entry’s size, time spent waiting and whether it is over target, even when the job has no name yet.</li>
+          <li>How much memory and how many processors each machine has, holds for jobs and other work, uses and has free; how many workloads lack a fresh measurement; and which machines take no new jobs.</li>
         </ul>
       </section>}
       {showingCommand ? (
@@ -141,7 +155,7 @@ export function SetupFlow({ mode, machine, poolName, state, onState, onComplete 
             <details className="mt-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
               <summary className="cursor-pointer font-medium text-foreground">What this machine needs</summary>
               <p className="mt-2">Ubuntu 24.04 LTS or newer, administrator access, and a directory only you can write to.</p>
-              <p className="mt-1.5">{mode === 'first' ? 'For first GitHub App setup, use a physical machine or a virtual machine with hardware virtualization.' : 'Use a hostname no longer than 63 characters. No existing Kubernetes installation.'}</p>
+              <p className="mt-1.5">{mode === 'first' ? 'For first GitHub App setup, use a physical machine or a virtual machine with hardware virtualization.' : 'Turn on the firewall. Use a hostname no longer than 63 characters and a machine without an existing Kubernetes installation.'}</p>
               <a className="mt-1.5 inline-block font-medium text-good underline underline-offset-2" href={'https://github.com/swenor-consulting/muster/blob/main/README.md#' + (mode === 'first' ? 'add-a-main-machine-from-muster-hosted' : 'worker-prerequisites')} target="_blank" rel="noreferrer">Read the full prerequisites</a>
             </details>
           </div>
@@ -162,13 +176,6 @@ export function SetupFlow({ mode, machine, poolName, state, onState, onComplete 
               {copyState === 'copied' ? 'Sample command copied. Setup has not started.' : copyState === 'failed' ? 'Couldn’t copy. Select the sample command to copy it.' : ''}
             </span>
           </div>
-          <Popover>
-            <PopoverTrigger asChild><Button variant="ghost" size="sm" className="h-auto whitespace-normal justify-start py-2 px-1 text-left text-xs text-good"><CircleHelp aria-hidden="true" /> Machine requirements</Button></PopoverTrigger>
-            <PopoverContent align="start" className="w-[min(22rem,calc(100vw-2.5rem))] text-xs leading-relaxed">
-              <h3 className="font-semibold">Machine requirements</h3>
-              <p className="mt-1 text-muted-foreground">Ubuntu 24.04 or newer, the firewall on, and a name up to 63 characters. Use a directory only you can write to.</p>
-            </PopoverContent>
-          </Popover>
         </section>
       ) : <p className="flex items-center gap-2 text-xs text-muted-foreground"><Check aria-hidden="true" className="size-4 text-good" />Sample command used on {machine.name}.</p>}
       <section aria-labelledby="setup-heading" className="space-y-3">

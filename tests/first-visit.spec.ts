@@ -9,6 +9,23 @@ async function addFirstMachine(page: Page) {
   await expect(page.getByRole('heading', { name: 'Machine added' })).toBeVisible();
 }
 
+test('Overview, the account menu and New pool all open the first-job journey', async ({ page }) => {
+  await page.goto(path);
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Preview first visit' }).click();
+  await expect(page.getByRole('button', { name: 'Copy sample command' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to Overview' }).click();
+
+  await page.getByRole('button', { name: 'Switch pool: Oak' }).click();
+  await page.getByRole('menuitem', { name: 'New pool' }).click();
+  await expect(page.getByRole('heading', { name: 'First visit', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to Overview' }).click();
+
+  await page.getByRole('link', { name: 'Preview first-job setup' }).click();
+  await page.getByRole('button', { name: 'Preview setup', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Preview GitHub setup' })).toBeEnabled();
+});
+
 test('only the active first-visit example gets a command and reopening keeps it', async ({ page }) => {
   await page.goto(path);
   await page.getByRole('link', { name: 'Settings', exact: true }).click();

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Check, ChevronDown, CircleAlert, CircleHelp, Inbox } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert, CircleHelp, Inbox, Play } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { Feedback, PageHeader, PoolStrip } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { Pool } from '@/demo';
+import { cn } from '@/lib/utils';
 import { evidenceCopy, exampleNames, openProblems, problemKey, type Example, type Problem } from '@/report';
 
 export function problemDetails(problem: Problem) {
@@ -49,12 +50,12 @@ function ProblemCard({ problem, evidence, onDismiss }: { problem: Problem; evide
   const Icon = question ? CircleHelp : CircleAlert;
   return <Card id={problem.machineId && 'problem-' + problem.machineId} className="min-w-0 scroll-mt-24 gap-0 rounded-xl py-0 shadow-xs">
     <div className="flex flex-wrap items-start gap-3 p-4 sm:p-5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-attention-icon text-attention"><Icon className="size-[18px]" aria-hidden="true" /></span>
+      <span className={cn('grid size-9 shrink-0 place-items-center rounded-lg', question ? 'bg-muted text-muted-foreground' : 'bg-danger-surface text-destructive')}><Icon className="size-[18px]" aria-hidden="true" /></span>
       <div className="min-w-0 flex-1">
         <h3 className="font-semibold tracking-tight">{words.title}</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">{problem.condition === 'main-missing' ? 'Last check-in' : 'First reported'} {problem.first}{problem.condition !== 'main-missing' && ' · Last reported ' + problem.last}</p>
       </div>
-      <Badge variant="outline" className="border-attention-border bg-attention-surface text-attention">{question ? 'Question' : 'Open'}</Badge>
+      <Badge variant="outline" className={question ? 'bg-muted text-muted-foreground' : 'bg-danger-surface text-destructive'}>{question ? 'Question' : 'Open problem'}</Badge>
     </div>
     <dl className="grid gap-x-6 gap-y-3 border-t px-4 py-4 text-sm sm:grid-cols-3 sm:px-5">
       <div><dt className="font-medium">What happened</dt><dd className="mt-1 text-muted-foreground">{words.happened}</dd></div>
@@ -69,7 +70,7 @@ function ProblemCard({ problem, evidence, onDismiss }: { problem: Problem; evide
   </Card>;
 }
 
-export function Problems({ pool, onReport, onDismiss }: { pool: Pool; onReport: (example: Example) => void; onDismiss: (subject: string) => void }) {
+export function Problems({ pool, onReport, onOverTarget, onDismiss }: { pool: Pool; onReport: (example: Example) => void; onOverTarget: () => void; onDismiss: (subject: string) => void }) {
   const report = pool.report;
   const open = openProblems(report);
   const ended = report.problems.filter((problem) => problem.ended).reverse();
@@ -80,10 +81,16 @@ export function Problems({ pool, onReport, onDismiss }: { pool: Pool; onReport: 
     if (machine) document.getElementById('problem-' + machine)?.scrollIntoView({ block: 'nearest' });
   }, [search, pool.id]);
   return <>
-    <PageHeader title="Problems" summary={'What needs your attention in ' + pool.name + '.'} action={<DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="outline">Preview a report <ChevronDown aria-hidden="true" /></Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="end">{(Object.keys(exampleNames) as Example[]).map((example) => <DropdownMenuItem key={example} onSelect={() => onReport(example)}>{exampleNames[example]}</DropdownMenuItem>)}</DropdownMenuContent>
-    </DropdownMenu>} />
+    <PageHeader title="Problems" summary={'What needs your attention in ' + pool.name + '.'} action={<div className="flex flex-wrap gap-2">
+      <Button variant="outline" onClick={() => onReport('similar-size')}><Play aria-hidden="true" />Preview a similar size</Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild><Button variant="outline">Preview a report <ChevronDown aria-hidden="true" /></Button></DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {!pool.stale && <DropdownMenuItem onSelect={onOverTarget}>A job waited over target</DropdownMenuItem>}
+          {(Object.keys(exampleNames) as (keyof typeof exampleNames)[]).map((example) => <DropdownMenuItem key={example} onSelect={() => onReport(example)}>{exampleNames[example]}</DropdownMenuItem>)}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>} />
     <PoolStrip pool={pool} />
     <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="space-y-4">
