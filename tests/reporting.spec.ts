@@ -52,6 +52,12 @@ test('a similar-size question stays open after an uncovered read and dismissal p
   const question = open(page).getByRole('heading', { name: 'Did you mean 4c-16g?' });
   await preview(page, 'Read did not cover the repository');
   await expect(question).toBeVisible();
+  await preview(page, 'A job size fits nowhere');
+  await expect(question).toBeVisible();
+  await preview(page, 'Covered read no longer shows the job');
+  await expect(question).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Recently ended' }).getByRole('heading', { name: 'Did you mean 4c-16g?' })).toBeVisible();
+  await preview(page, 'A job asked for a similar size');
   await page.getByRole('button', { name: 'Dismiss for 4c-16gb' }).click();
   await preview(page, 'A job asked for a similar size');
   await expect(question).toHaveCount(0);
@@ -64,7 +70,9 @@ test('rename is text scoped to the pool; versions and App identity never guess',
   await page.getByRole('button', { name: 'Save pool name' }).click();
   await expect(page.getByRole('button', { name: 'Switch pool: ' + rename })).toBeVisible();
   await expect(page.getByText('Willow Builds')).toBeVisible();
-  await page.getByRole('button', { name: 'Preview a report without proof' }).click();
+  await page.getByRole('link', { name: 'Problems', exact: true }).click();
+  await preview(page, 'Problem report too large');
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page.getByText('An App may still be installed.', { exact: false })).toBeVisible();
   await expect(page.getByText('Willow Builds')).toHaveCount(0);
   await page.getByRole('link', { name: 'Machines', exact: true }).click();

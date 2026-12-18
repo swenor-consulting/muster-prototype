@@ -89,7 +89,12 @@ export function Problems({ pool, onReport, onDismiss }: { pool: Pool; onReport: 
       <div className="space-y-4">
         <section className="space-y-3" aria-label="Open problems">
           <h2 className="text-base font-semibold">Open problems</h2>
-          {open.length ? open.map((problem) => <ProblemCard key={problemKey(problem)} problem={problem} evidence={problem.condition !== 'main-missing' && (report.evidence !== 'unknown' || problem.condition === 'size-fits-nowhere') && (report.evidence !== 'uncovered' || problem.condition === 'similar-size') ? evidence : undefined} onDismiss={onDismiss} />)
+          {open.length ? open.map((problem) => {
+            const note = problem.condition === 'similar-size' && report.queueIncomplete
+              ? 'The last queue read did not cover this job’s repository.'
+              : problem.condition !== 'main-missing' && (report.evidence !== 'unknown' || problem.condition === 'size-fits-nowhere') ? evidence : undefined;
+            return <ProblemCard key={problemKey(problem)} problem={problem} evidence={note} onDismiss={onDismiss} />;
+          })
             : <Card className="flex-row items-start gap-3 rounded-xl p-4 shadow-xs"><Inbox className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" /><p className="text-sm">{evidence ?? 'No open problems in the latest report.'}</p></Card>}
         </section>
         {ended.length > 0 && <section className="space-y-3" aria-label="Recently ended">

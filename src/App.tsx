@@ -74,7 +74,7 @@ export default function App() {
       const current = previous.pools.find((candidate) => candidate.id === poolId)!;
       const { report, started, ended } = applyExample(current.report, example);
       const old = example === 'not-reported';
-      const arrived = example !== 'uncovered';
+      const arrived = example !== 'uncovered' && example !== 'covered';
       const checksMachines = example === 'current' || example === 'unknown' || example === 'no-fit' || example === 'similar-size';
       const machines = checksMachines ? current.machines.map((machine) => {
         const state = machine.state === 'Offline' ? 'Ready' : machine.state;
@@ -84,7 +84,8 @@ export default function App() {
       }) : current.machines;
       const next = {
         ...current, report, machines, stale: arrived ? false : current.stale, freshness: arrived ? 'just now' : current.freshness,
-        ...((old || (arrived && current.stale)) && { app: null }),
+        // These check-in examples do not contain fresh App proof. Queue reads are not check-ins.
+        app: arrived ? null : current.app,
         ...(old && { running: null, waiting: null, longestWait: null, typicalWait: null }),
         ...(example === 'current' && { running: 0, waiting: 0, longestWait: null, typicalWait: null }),
       };
