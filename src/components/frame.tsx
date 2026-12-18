@@ -10,6 +10,7 @@ import { Feedback } from '@/components/common';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import type { Pool } from '@/demo';
+import { problemCount } from '@/report';
 
 export const primary = [
   { path: '/', name: 'Overview', icon: LayoutDashboard },
@@ -33,11 +34,12 @@ type Navigation = {
 
 type RailProps = Navigation & { dark: boolean; toggleTheme: () => void; close?: () => void };
 function Rail({ pool, pools, onPool, dark, toggleTheme, close }: RailProps) {
+  const count = problemCount(pool.report);
   function navItem({ path, name, icon: Icon }: typeof primary[number]) {
     return (
       <NavLink key={path} to={path} end onClick={close} className={({ isActive }) => cn('flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground', isActive && 'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground')}>
         <Icon aria-hidden="true" className="size-[17px] shrink-0" strokeWidth={1.7} />{name}
-        {path === '/problems' && pool.problems > 0 && <span className="ml-auto grid min-w-5 place-items-center rounded-full bg-attention-surface px-1 text-[11px] leading-5 text-attention">{pool.problems}</span>}
+        {path === '/problems' && count > 0 && <span aria-hidden="true" className="ml-auto grid min-w-5 place-items-center rounded-full bg-attention-surface px-1 text-[11px] leading-5 text-attention">{count}</span>}
       </NavLink>
     );
   }

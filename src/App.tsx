@@ -5,12 +5,17 @@ import { PageHeader, PoolStrip } from '@/components/common';
 import { Frame, primary, secondary } from '@/components/frame';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { initialPools, type Machine, type Pool } from '@/demo';
-import { createFirstVisit, FirstVisit, FirstVisitAccount, Settings, type FirstVisitState } from '@/pages/first-visit';
+import { initialPools, sampleApp, type Machine, type Pool } from '@/demo';
+import { createFirstVisit, FirstVisit, FirstVisitAccount, type FirstVisitState } from '@/pages/first-visit';
 import { Machines } from '@/pages/machines';
+import { emptyMailbox, Messages } from '@/pages/messages';
 import { Overview } from '@/pages/overview';
+import { Problems } from '@/pages/problems';
+import { Settings } from '@/pages/settings';
+import { applyExample, dismissQuestion, noFitSize, type Example } from '@/report';
 
-const secondaryScreens = [...primary.slice(2).filter(({ path }) => path !== '/settings'), ...secondary];
+const secondaryScreens = [...primary.slice(2), ...secondary].filter(({ path }) => path !== '/settings' && path !== '/problems');
+const initialState = { pools: initialPools, mailbox: emptyMailbox };
 
 function About({ reset }: { reset: () => void }) {
   return (
@@ -39,9 +44,13 @@ function ComingSoon({ name, pool }: { name: string; pool: Pool }) {
 }
 
 export default function App() {
-  const [pools, setPools] = useState(initialPools);
+  const [{ pools, mailbox }, setState] = useState(initialState);
   const [poolId, setPoolId] = useState(initialPools[0].id);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    const requestedPool = new URLSearchParams(search).get('pool');
+    if (requestedPool && initialPools.some((candidate) => candidate.id === requestedPool)) setPoolId(requestedPool);
+  }, [search]);
   const firstVisit = pathname === '/first-visit';
   const [journey, setJourney] = useState<FirstVisitState | null>(() => firstVisit ? createFirstVisit() : null);
   const navigate = useNavigate();
@@ -52,12 +61,44 @@ export default function App() {
     setJourney((previous) => previous && { ...previous, setup });
   }, []);
   const pool = pools.find((candidate) => candidate.id === poolId)!;
-  const screen = [...primary, ...secondary].find((item) => item.path === pathname)?.name ?? (pathname === '/about' ? 'About this prototype' : 'Page not found');
-  const onAdd = useCallback((machine: Machine) => {
-    setPools((previous) => previous.map((candidate) => candidate.id === poolId ? { ...candidate, machines: [...candidate.machines, machine] } : candidate));
+  const screen = [...primary, ...secondary].find((item) => item.path === pathname)?.name ?? (pathname === '/about' ? 'About this prototype' : pathname === '/messages' ? 'Messages' : 'Page not found');
+  const updatePool = useCallback((update: (pool: Pool) => Pool) => {
+    setState((previous) => ({ ...previous, pools: previous.pools.map((candidate) => candidate.id === poolId ? update(candidate) : candidate) }));
   }, [poolId]);
+  const onAdd = useCallback((machine: Machine) => {
+    updatePool((candidate) => ({ ...candidate, machines: [...candidate.machines, machine] }));
+  }, [updatePool]);
+
+  function onReport(example: Example) {
+    setState((previous) => {
+      const current = previous.pools.find((candidate) => candidate.id === poolId)!;
+      const { report, started, ended } = applyExample(current.report, example);
+      const old = example === 'not-reported';
+      const arrived = example !== 'uncovered';
+      const checksMachines = example === 'current' || example === 'unknown' || example === 'no-fit' || example === 'similar-size';
+      const machines = checksMachines ? current.machines.map((machine) => {
+        const state = machine.state === 'Offline' ? 'Ready' : machine.state;
+        const fits = machine.fits.filter(({ size }) => size !== noFitSize);
+        if (example === 'no-fit' || example === 'unknown') fits.push({ size: noFitSize, jobs: example === 'no-fit' ? 0 : null });
+        return { ...machine, state, fits };
+      }) : current.machines;
+      const next = {
+        ...current, report, machines, stale: arrived ? false : current.stale, freshness: arrived ? 'just now' : current.freshness,
+        ...((old || (arrived && current.stale)) && { app: null }),
+        ...(old && { running: null, waiting: null, longestWait: null, typicalWait: null }),
+        ...(example === 'current' && { running: 0, waiting: 0, longestWait: null, typicalWait: null }),
+      };
+      const box = previous.mailbox;
+      const messages = box.address === 'confirmed' && (started.length || ended.length) ? {
+        ...box, messages: [...started.map((problem) => ({ poolId, problem, kind: 'started' as const })),
+          ...ended.map((problem) => ({ poolId, problem, kind: 'ended' as const })), ...box.messages],
+      } : box;
+      return { pools: previous.pools.map((candidate) => candidate.id === poolId ? next : candidate), mailbox: messages };
+    });
+  }
+
   function reset() {
-    setPools(initialPools);
+    setState(initialState);
     setPoolId(initialPools[0].id);
     setJourney(null);
     navigate('/');
@@ -75,7 +116,9 @@ export default function App() {
       <Routes>
         <Route index element={<Overview key={pool.id} pool={pool} onAdd={onAdd} />} />
         <Route path="/machines" element={<Machines key={pool.id} pool={pool} onAdd={onAdd} />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings" element={<Settings key={pool.id} pool={pool} onRename={(name) => updatePool((current) => ({ ...current, name }))} onAppReport={(present) => updatePool((current) => ({ ...current, app: present ? sampleApp : null }))} />} />
+        <Route path="/problems" element={<Problems pool={pool} onReport={onReport} onDismiss={(subject) => updatePool((current) => ({ ...current, report: dismissQuestion(current.report, subject) }))} />} />
+        <Route path="/messages" element={<Messages pool={pool} pools={pools} box={mailbox} onChange={(box) => setState((previous) => ({ ...previous, mailbox: box }))} />} />
         <Route path="/about" element={<About reset={reset} />} />
         {secondaryScreens.map(({ path, name }) => <Route key={path} path={path} element={<ComingSoon pool={pool} name={name} />} />)}
         <Route path="*" element={<><PageHeader title="Page not found" summary="That page isn’t in the Muster prototype." /><div><Link to="/" className={buttonVariants()}><ArrowLeft aria-hidden="true" />Back to Overview</Link></div></>} />

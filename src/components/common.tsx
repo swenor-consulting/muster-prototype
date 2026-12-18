@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { duration, type Machine, type Pool } from '@/demo';
+import { evidenceCopy, problemCount } from '@/report';
 
 export function Feedback({ screen, compact = false }: { screen: string; compact?: boolean }) {
   const subject = encodeURIComponent('Prototype feedback: ' + screen);
@@ -21,7 +22,7 @@ export function PageHeader({ title, summary, action }: { title: string; summary:
     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
         <h1 className="text-[1.875rem] leading-tight font-semibold tracking-[-0.045em] sm:text-[2.25rem]">{title}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">{summary}</p>
+        <p className="mt-1.5 text-sm wrap-anywhere text-muted-foreground">{summary}</p>
       </div>
       {action && <div className="sm:pt-1">{action}</div>}
     </div>
@@ -29,7 +30,9 @@ export function PageHeader({ title, summary, action }: { title: string; summary:
 }
 
 export function PoolStrip({ pool, action }: { pool: Pool; action?: ReactNode }) {
-  const attention = pool.stale || Boolean(pool.waiting) || pool.problems > 0;
+  const count = problemCount(pool.report);
+  const evidence = evidenceCopy[pool.report.evidence];
+  const attention = pool.stale || Boolean(pool.waiting) || count > 0;
   const Icon = attention ? CircleAlert : CircleCheck;
   const summary = pool.stale ? 'No recent report from your main machine' : pool.waiting === null ? 'Current job counts not reported' : pool.waiting === 0 ? 'No jobs are waiting for room' : pool.waiting === 1 ? '1 job is waiting for room' : pool.waiting + ' jobs are waiting for room';
   return (
@@ -41,6 +44,10 @@ export function PoolStrip({ pool, action }: { pool: Pool; action?: ReactNode }) 
         <div className="min-w-0">
           <p className="text-sm leading-snug font-semibold">{summary}</p>
           {pool.longestWait !== null && <p className="mt-0.5 text-xs text-attention">Longest wait: {duration(pool.longestWait)}</p>}
+          <div className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-xs">
+            {count > 0 ? <Link to="/problems" className="font-medium text-attention underline underline-offset-2">{count} open {count === 1 ? 'problem' : 'problems'}</Link> : !evidence && <span className="text-muted-foreground">No open problems reported</span>}
+            {evidence && <span className="text-muted-foreground">{evidence}</span>}
+          </div>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">

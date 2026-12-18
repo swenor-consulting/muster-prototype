@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, CircleAlert, Search, Server, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleAlert, Download, ExternalLink, Search, Server, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Feedback, MachineState, MemoryBar, MemoryLegend, PageHeader, PoolStrip } from '@/components/common';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import type { Machine, Pool } from '@/demo';
+import { sampleUpdate, type Machine, type Pool } from '@/demo';
+import { openProblems } from '@/report';
 import { AddMachine } from './add-machine';
 
 const filters = ['All states', 'Ready', 'Offline', 'Paused'] as const;
@@ -37,12 +38,13 @@ function MachineDetails({ machine, pool }: { machine: Machine; pool: Pool }) {
           <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Memory</h3><span className="text-xs text-muted-foreground">{memory ? memory.total + ' GB for jobs' : 'Not measured'}</span></div>
           {memory && <><MemoryBar memory={memory} className="h-2" /><MemoryLegend memory={memory} /></>}
         </section>
-        <section className="space-y-2.5" aria-label="Room by job size">
-          <h3 className="font-semibold">Room by job size</h3>
-          {machine.room.length ? <dl className="divide-y overflow-hidden rounded-xl border bg-card">
-            {machine.room.map(({ size, jobs }) => <div key={size} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-2.5 text-xs">
+        <section className="space-y-2.5" aria-label="Job sizes that fit">
+          <h3 className="font-semibold">Job sizes that fit</h3>
+          <p className="text-xs text-muted-foreground">How many jobs of each size fit when this machine runs nothing else. This doesn’t show room right now.</p>
+          {machine.fits.length ? <dl className="divide-y overflow-hidden rounded-xl border bg-card">
+            {machine.fits.map(({ size, jobs }) => <div key={size} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-2.5 text-xs">
               <dt><code>{size}</code></dt>
-              <dd className={jobs ? 'text-good' : 'text-muted-foreground'}>{jobs === null ? 'Not reported' : jobs === 0 ? 'No room now' : jobs === 1 ? 'Room for 1 job' : 'Room for ' + jobs + ' jobs'}</dd>
+              <dd className={jobs ? 'text-good' : 'text-muted-foreground'}>{jobs === null ? 'Not known' : jobs === 0 ? 'Does not fit' : 'Up to ' + jobs + ' at once'}</dd>
             </div>)}
           </dl> : <p className="text-xs text-muted-foreground">Not reported for this machine.</p>}
         </section>
@@ -65,12 +67,18 @@ export function Machines({ pool, onAdd }: { pool: Pool; onAdd: (machine: Machine
   const [details, setDetails] = useState<Machine | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const ready = pool.machines.filter((machine) => machine.state === 'Ready').length;
+  const problems = openProblems(pool.report);
+  const updateAvailable = pool.machines.some((machine) => machine.version === sampleUpdate.older);
   const normalized = query.trim().toLowerCase();
   const visible = pool.machines.filter((machine) => machine.name.toLowerCase().includes(normalized) && (filter === filters[0] || machine.state === filter));
   return (
     <>
       <PageHeader title="Machines" summary={pool.stale ? 'Showing the last report from ' + pool.main + '.' : 'The main machine reports ' + ready + ' ready in ' + pool.name + '.'} action={pool.managed && <AddMachine pool={pool} onAdd={onAdd} />} />
       <PoolStrip pool={pool} />
+      {updateAvailable && <Card className="flex-row flex-wrap items-center justify-between gap-3 rounded-xl p-3.5 shadow-xs sm:px-4">
+        <div className="flex min-w-0 items-start gap-2.5"><Download aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><div><h2 className="text-sm font-semibold">Newer sample release: {sampleUpdate.newer}</h2><p className="mt-0.5 text-xs text-muted-foreground">You run the update on your machines. Nothing starts from here.</p></div></div>
+        <a href="https://github.com/swenor-consulting/muster/blob/main/README.md#upgrade-a-joined-pool" target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Update instructions <ExternalLink aria-hidden="true" /></a>
+      </Card>}
       <Card className="min-w-0 gap-0 overflow-hidden rounded-xl py-0 shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5 p-3.5 sm:px-4">
           <div className="relative min-w-32 basis-40 grow sm:max-w-64">
@@ -115,7 +123,7 @@ export function Machines({ pool, onAdd }: { pool: Pool; onAdd: (machine: Machine
                 </TableCell>
                 <TableCell className="hidden text-xs text-muted-foreground tabular-nums lg:table-cell">{machine.version ?? 'Not reported'}</TableCell>
                 <TableCell className="pr-3.5 text-right sm:pr-4">
-                  {machine.state === 'Offline' ? <Link to="/problems" aria-label={'See problem for ' + machine.name} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8 text-attention')}><CircleAlert aria-hidden="true" className="size-4" /></Link>
+                  {problems.some((problem) => problem.condition === 'machine-missing' && problem.machineId === machine.id) ? <Link to={'/problems?machine=' + machine.id} aria-label={'See problem for ' + machine.name} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8 text-attention')}><CircleAlert aria-hidden="true" className="size-4" /></Link>
                     : <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />}
                 </TableCell>
               </TableRow>
