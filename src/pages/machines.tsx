@@ -20,7 +20,7 @@ type ChangeMachine = (id: string, update: (machine: Machine) => Machine) => void
 
 function MachineDetails({ machine, pool, onChange }: { machine: Machine; pool: Pool; onChange: ChangeMachine }) {
   const resource = pool.id === 'oak' && !machine.drained && machine.state !== 'Paused' ? liveRoom.find((sample) => sample.machine === machine.id) : undefined;
-  const canPause = pool.managed && !pool.stale && machine.state !== 'Offline' && machine.version === sampleUpdate.newer && pool.removal?.machineId !== machine.id;
+  const canPause = pool.managed && !pool.stale && machine.state !== 'Offline' && machine.version === sampleUpdate.newer && !pool.removals.some((request) => request.machineId === machine.id);
   const memory = resource?.memory ?? machine.memory;
   return (
     <>

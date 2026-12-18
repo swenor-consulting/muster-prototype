@@ -77,34 +77,32 @@ export default function App() {
   }
 
   function requestRemoval(removal: RemovalRecord) {
-    updatePool((current) => current.removal ? current : { ...current, removal });
+    updatePool((current) => ({ ...current, removals: [...current.removals, removal] }));
   }
 
-  function reportRemovalProgress() {
+  function reportRemovalProgress(id: string) {
     updatePool((current) => {
-      const request = current.removal;
-      if (!request || request.choice !== 'after-job' || request.needsSiteFinish || current.stale) return current;
-      const machine = current.machines.find((item) => item.id === request.machineId);
-      if (!machine || machine.id === current.main || machine.state === 'Offline') return current;
-      if (machine.state !== 'Paused') return { ...current, machines: current.machines.map((item) => item.id === machine.id ? { ...item, pendingPause: undefined, state: 'Paused' } : item) };
-      if (machine.drained) return { ...current, removal: { ...request, needsSiteFinish: true } };
-      return { ...current, machines: current.machines.map((item) => item.id === machine.id ? { ...item, drained: true, jobs: 0 } : item) };
+      if (current.stale) return current;
+      const machine = current.machines.find((item) => item.id === id)!;
+      if (machine.state !== 'Paused') return { ...current, machines: current.machines.map((item) => item.id === id ? { ...item, pendingPause: undefined, state: 'Paused' } : item) };
+      if (machine.drained) return { ...current, removals: current.removals.map((request) => request.machineId === id ? { ...request, needsSiteFinish: true } : request) };
+      return { ...current, machines: current.machines.map((item) => item.id === id ? { ...item, drained: true, jobs: 0 } : item) };
     });
   }
 
-  function cancelRemoval() {
-    updatePool((current) => {
-      const request = current.removal;
-      if (!request || request.choice !== 'after-job' || request.needsSiteFinish) return current;
-      return { ...current, removal: undefined, machines: current.machines.map((item) => item.id === request.machineId ? { ...item, state: 'Ready', pendingPause: undefined } : item) };
-    });
+  function cancelRemoval(id: string) {
+    updatePool((current) => ({
+      ...current, removals: current.removals.filter((request) => request.machineId !== id),
+      machines: current.machines.map((item) => item.id === id ? { ...item, state: 'Ready', pendingPause: undefined } : item),
+    }));
   }
 
-  function finishRemoval() {
+  function finishRemoval(id: string) {
     updatePool((current) => {
-      const request = current.removal;
-      if (!request || (request.choice === 'after-job' && !request.needsSiteFinish)) return current;
-      return { ...current, stale: current.stale || request.machineId === current.main, removal: undefined, removed: [...current.removed, { id: request.machineId, name: request.name }], machines: current.machines.filter((item) => item.id !== request.machineId) };
+      const request = current.removals.find((item) => item.machineId === id);
+      if (!request || (request.choice === 'after-job' && !request.needsSiteFinish)
+          || current.machines.some((item) => item.id !== id && item.state === 'Offline')) return current;
+      return { ...current, stale: current.stale || id === current.main, removals: current.removals.filter((item) => item.machineId !== id), removed: [...current.removed, { id, name: request.name }], machines: current.machines.filter((item) => item.id !== id) };
     });
     navigate('/removal');
   }

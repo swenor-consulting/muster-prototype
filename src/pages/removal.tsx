@@ -35,14 +35,14 @@ function ReadmeSteps({ kind }: { kind: Kind }) {
   </Card>;
 }
 
-export function Removal({ pool, machineId, onRequest, onCleared, onFinish, onCancel }: { pool: Pool; machineId: string | null; onRequest: (record: RemovalRecord) => void; onCleared: () => void; onFinish: () => void; onCancel: () => void }) {
+export function Removal({ pool, machineId, onRequest, onCleared, onFinish, onCancel }: { pool: Pool; machineId: string | null; onRequest: (record: RemovalRecord) => void; onCleared: (id: string) => void; onFinish: (id: string) => void; onCancel: (id: string) => void }) {
   const machine = pool.machines.find((candidate) => candidate.id === machineId);
-  const record = pool.removal;
+  const offlineSurvivor = pool.machines.find((candidate) => candidate.id !== machineId && candidate.state === 'Offline');
   const main = machine?.id === pool.main;
   const known = machine && pool.id === 'oak' && !pool.stale && machine.state !== 'Offline';
   const jobs = known && !machine.drained ? runningJobs.filter((job) => job.machine === machine.id) : [];
   const kind = main ? 'main' : machine?.state === 'Offline' ? 'unreachable' : 'reachable';
-  const current = record && record.machineId === machineId ? record : null;
+  const current = pool.removals.find((request) => request.machineId === machineId);
   return <>
     <PageHeader title="Removal" summary={machine ? 'Preview removing ' + machine.name + ' from ' + pool.name + '.' : 'Remove the other machines first, then the main machine.'} action={<Link className={buttonVariants({ variant: 'outline' })} to="/machines"><ArrowLeft aria-hidden="true" />Your machines</Link>} />
     <PoolStrip pool={pool} />
@@ -57,10 +57,11 @@ export function Removal({ pool, machineId, onRequest, onCleared, onFinish, onCan
           <Badge variant="outline" className="bg-attention-surface text-attention">Removal not finished</Badge>
           <p className="text-sm text-muted-foreground">{current.choice === 'after-job' && !current.needsSiteFinish ? 'The main machine waits for starting and running jobs to finish. Its check when it acts decides, not this page’s last report.' : 'Waiting for the site to finish this removal. This does not confirm work on the machine.'}</p>
           <div className="flex flex-wrap gap-2">
-            {current.choice === 'after-job' && !current.needsSiteFinish ? <><Button size="sm" onClick={onCleared}>{machine.state !== 'Paused' ? 'Preview pause report' : machine.drained ? 'Preview main machine check' : 'Preview jobs finishing'}</Button><Button size="sm" variant="outline" onClick={onCancel}>Preview resume and cancel</Button></> : <Button size="sm" onClick={onFinish}>Preview completed site removal</Button>}
+            {current.choice === 'after-job' && !current.needsSiteFinish ? <><Button size="sm" onClick={() => onCleared(machine.id)}>{machine.state !== 'Paused' ? 'Preview pause report' : machine.drained ? 'Preview main machine check' : 'Preview jobs finishing'}</Button><Button size="sm" variant="outline" onClick={() => onCancel(machine.id)}>Preview resume and cancel</Button></>
+              : offlineSurvivor ? <div className="space-y-2"><p className="text-sm text-attention">{offlineSurvivor.name} is offline. Bring it online or remove it if it’s permanently lost, then retry.</p><Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to={'/removal?machine=' + offlineSurvivor.id}>Review {offlineSurvivor.name}</Link></div>
+                : <Button size="sm" onClick={() => onFinish(machine.id)}>Preview completed site removal</Button>}
           </div>
-        </div> : record ? <Link className={buttonVariants({ variant: 'outline', size: 'sm' }) + ' self-start'} to={'/removal?machine=' + record.machineId}>Finish removing {record.name}</Link>
-          : !pool.managed ? <p className="text-sm text-muted-foreground">This pool was set up by hand. This page sends it no change.</p>
+        </div> : !pool.managed ? <p className="text-sm text-muted-foreground">This pool was set up by hand. This page sends it no change.</p>
             : main && pool.machines.length > 1 ? <p className="text-sm text-muted-foreground">Remove all other machines before removing the main machine.</p>
               : <div className="flex flex-wrap gap-2 border-t pt-4">
                 {!main && machine.state !== 'Offline' && !pool.stale && machine.version === sampleUpdate.newer && <Button size="sm" onClick={() => onRequest({ machineId: machine.id, name: machine.name, choice: 'after-job' })}>Let it finish, then remove</Button>}
@@ -71,7 +72,7 @@ export function Removal({ pool, machineId, onRequest, onCleared, onFinish, onCan
     </div> : <Card className="gap-0 divide-y rounded-xl py-0 shadow-xs">
       <h2 className="p-4 font-semibold">Your machines</h2>
       {pool.removed.map(({ id, name }) => <div key={id} className="px-4 py-3 text-sm"><p className="flex items-center gap-2"><Check aria-hidden="true" className="size-4 text-good" />{name} · site removal finished</p>{id !== pool.main && <p className="mt-1 pl-6 text-xs text-muted-foreground">Existing private network access can last until the machines next check in.</p>}</div>)}
-      {[...pool.machines].sort((a, b) => Number(a.id === pool.main) - Number(b.id === pool.main)).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"><span>{item.name}{item.id === pool.main && ' · Main machine'}</span><Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to={'/removal?machine=' + item.id}>View removal steps</Link></div>)}
+      {[...pool.machines].sort((a, b) => Number(a.id === pool.main) - Number(b.id === pool.main)).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"><span>{item.name}{item.id === pool.main && ' · Main machine'}</span><Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to={'/removal?machine=' + item.id}>{pool.removals.some((request) => request.machineId === item.id) ? 'Finish removing ' + item.name : 'View removal steps'}</Link></div>)}
     </Card>}
   </>;
 }

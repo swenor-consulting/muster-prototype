@@ -57,9 +57,15 @@ test('after-job removal survives navigation but cancellation is permanent', asyn
   await expect(page.getByText('Check types', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Preview main machine check' }).click();
   await expect(page.getByText('This does not confirm work on the machine.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Preview completed site removal' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Review pine-04' }).click();
+  await page.getByRole('button', { name: 'Remove now' }).click();
+  await page.getByRole('button', { name: 'Preview completed site removal' }).click();
+  await expect(page.getByText('pine-04 · site removal finished')).toBeVisible();
+  await page.getByRole('link', { name: 'Finish removing cedar-02' }).click();
   await page.getByRole('button', { name: 'Preview completed site removal' }).click();
   await expect(page.getByText('cedar-02 · site removal finished')).toBeVisible();
-  await expect(page.getByText('Existing private network access can last until the machines next check in.')).toBeVisible();
+  await expect(page.getByText('Existing private network access can last until the machines next check in.').last()).toBeVisible();
   await page.getByRole('link', { name: 'Your machines', exact: true }).click();
   await page.getByRole('button', { name: 'Add New Machine' }).click();
   await expect(add.getByText('What Muster reads')).toBeVisible();
