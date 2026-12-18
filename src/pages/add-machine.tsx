@@ -139,6 +139,12 @@ export function SetupFlow({ mode, machine, poolName, state, onState, onComplete 
           <li>How long jobs waited: each job, all jobs together and by job size.</li>
           <li>Repository, job name, branch and pull request number for jobs waiting at GitHub.</li>
         </ul>
+        <p className="mt-2 text-muted-foreground">The planned Room read needs the owner’s approval for these additional details:</p>
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-muted-foreground">
+          <li>Which machine each running job is on, its job size, and the memory it holds and uses.</li>
+          <li>The wait target, and each waiting or starting entry’s size, time spent waiting and whether it is over target, even when the job has no name yet.</li>
+          <li>How much memory and how many processors each machine has, holds for jobs and other work, uses and has free; how many workloads lack a fresh measurement; and which machines take no new jobs.</li>
+        </ul>
       </section>}
       {showingCommand ? (
         <section aria-labelledby="sample-command-heading" className="space-y-3">

@@ -77,6 +77,10 @@ test('the setup command is preceded by the complete read notice', async ({ page 
   await expect(notice.getByText(/Repository, workflow and job names for finished and running jobs/)).toBeVisible();
   await expect(notice.getByText(/each job, all jobs together and by job size/)).toBeVisible();
   await expect(notice.getByText(/Repository, job name, branch and pull request number for jobs waiting at GitHub/)).toBeVisible();
+  await expect(notice.getByText(/planned Room read needs the owner’s approval/)).toBeVisible();
+  await expect(notice.getByText(/Which machine each running job is on, its job size, and the memory it holds and uses/)).toBeVisible();
+  await expect(notice.getByText(/waiting or starting entry’s size, time spent waiting and whether it is over target/)).toBeVisible();
+  await expect(notice.getByText(/holds for jobs and other work.*lack a fresh measurement.*take no new jobs/)).toBeVisible();
   expect(await notice.evaluate((disclosure) => Boolean(disclosure.compareDocumentPosition(disclosure.ownerDocument.querySelector('[role=dialog] pre')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await checkWords(page);
 });

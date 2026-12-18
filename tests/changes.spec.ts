@@ -43,7 +43,7 @@ test('job size requests wait for a report and do not offer unsupported changes',
 test('another organization shares machines only after main confirmation and a report', async ({ page }) => {
   await page.goto(path + 'settings');
   await page.getByRole('link', { name: 'Manage organizations' }).click();
-  await expect(page.getByText(/only if you own both organizations and every machine in the pool/)).toBeVisible();
+  await expect(page.getByText(/You must own both organizations and every machine in the pool\. Muster does not verify ownership\./)).toBeVisible();
   await page.getByRole('button', { name: 'GitHub App permissions' }).click();
   const permissions = page.getByRole('dialog', { name: 'GitHub App permissions' });
   await expect(permissions.getByText('Self-hosted runners')).toBeVisible();
