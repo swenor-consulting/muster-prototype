@@ -31,7 +31,7 @@ export function Organizations({ pool, phase, onChange }: { pool: Pool; phase: Or
         {!available ? <p className="text-sm text-muted-foreground">This example needs a site-managed pool and a current report of its first App.</p> : <div className="space-y-3 border-t pt-4">
           {started && <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><Clock3 aria-hidden="true" className="size-4" />Sample request started · 09:42</div>}
           {(phase === 'idle' || phase === 'removed') && <>
-            <p className="text-sm text-muted-foreground">Jobs for another organization can run on the same machines. Check its App before adding it.</p>
+            <p className="text-sm text-muted-foreground">Jobs for another organization can run on the same machines only if you own both organizations and every machine in the pool.</p>
             <div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => onChange('github')}>Open sample GitHub setup <ArrowRight aria-hidden="true" /></Button><Permissions /></div>
           </>}
           {phase === 'github' && <>

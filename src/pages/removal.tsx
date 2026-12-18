@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { runningJobs } from '@/board';
-import { sampleUpdate, type Pool, type Removal as RemovalRecord } from '@/demo';
+import { canRemoveAfterJob, type Pool, type Removal as RemovalRecord } from '@/demo';
 
 const readme = 'https://github.com/swenor-consulting/muster/blob/main/README.md';
 const offboarding = readme + '#add-a-main-machine-from-muster-hosted';
@@ -64,7 +64,7 @@ export function Removal({ pool, machineId, onRequest, onCleared, onFinish, onCan
         </div> : !pool.managed ? <p className="text-sm text-muted-foreground">This pool was set up by hand. This page sends it no change.</p>
             : main && pool.machines.length > 1 ? <p className="text-sm text-muted-foreground">Remove all other machines before removing the main machine.</p>
               : <div className="flex flex-wrap gap-2 border-t pt-4">
-                {!main && machine.state !== 'Offline' && !pool.stale && machine.version === sampleUpdate.newer && <Button size="sm" onClick={() => onRequest({ machineId: machine.id, name: machine.name, choice: 'after-job' })}>Let it finish, then remove</Button>}
+                {canRemoveAfterJob(pool, machine) && <Button size="sm" onClick={() => onRequest({ machineId: machine.id, name: machine.name, choice: 'after-job' })}>Let it finish, then remove</Button>}
                 <Button size="sm" variant="outline" onClick={() => onRequest({ machineId: machine.id, name: machine.name, choice: 'now' })}>Remove now</Button>
               </div>}
       </Card>

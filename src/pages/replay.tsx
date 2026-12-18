@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, FlaskConical, MemoryStick, Server } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader, PoolStrip } from '@/components/common';
@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { duration, type Pool } from '@/demo';
+import { cn } from '@/lib/utils';
 
 type Model = 'extra' | 'memory';
 const memoryAmounts = [8, 16, 32] as const;
@@ -27,6 +28,10 @@ export function Replay({ pool }: { pool: Pool }) {
   const chosen = machines.find((machine) => machine.id === choice.id);
   const result = compared && machines.find((machine) => machine.id === compared.id);
   const wait = result && compared ? (compared.model === 'extra' ? samples[result.id].extra : samples[result.id].memory[compared.amount]) : null;
+  const resultStatus = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (compared && !window.matchMedia('(min-width: 80rem)').matches) resultStatus.current?.focus();
+  }, [compared]);
   return <>
     <PageHeader title="Try a change" summary="Compare seven recorded sample days with one change. Nothing changes in the pool." action={<Link className={buttonVariants({ variant: 'outline' })} to="/machines"><ArrowLeft aria-hidden="true" />Machines</Link>} />
     <PoolStrip pool={pool} />
@@ -43,14 +48,14 @@ export function Replay({ pool }: { pool: Pool }) {
           <Button size="sm" disabled={!chosen}><FlaskConical aria-hidden="true" />Compare sample waits</Button>
         </form>
       </Card>
-      <Card className="min-w-0 gap-4 rounded-xl p-4 shadow-xs sm:p-5" aria-label="Comparison result">
+      <Card className={cn('min-w-0 gap-4 rounded-xl p-4 shadow-xs sm:p-5', wait !== null && 'max-xl:-order-1')} aria-label="Comparison result">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-semibold">9 in 10 jobs started within</h2><p className="mt-1 text-xs text-muted-foreground">1,184 waits recorded over the same seven sample days.</p></div><Badge variant="outline">Sample replay</Badge></div>
         {wait !== null && result && compared ? <>
           <div className="grid grid-cols-2 gap-3 border-y py-4">
-            <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Current sample</p><p className="mt-1 text-xl font-semibold tabular-nums">{duration(baseline)}</p></div>
-            <div className="rounded-lg border border-good/25 bg-accent p-3"><p className="text-xs text-good">With this change</p><p className="mt-1 text-xl font-semibold tabular-nums text-good">{duration(wait)}</p></div>
+            <div className="rounded-lg border p-2.5 sm:p-3"><p className="text-xs text-muted-foreground">Current sample</p><p className="mt-1 text-base font-semibold tabular-nums sm:text-xl">{duration(baseline)}</p></div>
+            <div className="rounded-lg border border-good/25 bg-accent p-2.5 sm:p-3"><p className="text-xs text-good">With this change</p><p className="mt-1 text-base font-semibold tabular-nums text-good sm:text-xl">{duration(wait)}</p></div>
           </div>
-          <p role="status" className="flex items-center gap-2 text-sm font-semibold text-good">{wait === baseline ? 'No change in this sample' : <><ArrowDown aria-hidden="true" className="size-4" />{duration(baseline - wait)} less wait in this sample</>}</p>
+          <p ref={resultStatus} tabIndex={-1} role="status" className="flex scroll-mt-20 items-center gap-2 text-sm font-semibold text-good">{wait === baseline ? 'No change in this sample' : <><ArrowDown aria-hidden="true" className="size-4" />{duration(baseline - wait)} less wait in this sample</>}</p>
           <p className="text-xs text-muted-foreground">{compared.model === 'extra' ? 'Another machine like ' + result.name + '.' : compared.amount + ' GB added to ' + result.name + ' in the model only.'} This is not a forecast or a change to the pool.</p>
         </> : <p className="rounded-lg border bg-muted/50 p-3 text-sm text-muted-foreground">Choose a change to compare it with the current sample.</p>}
       </Card>

@@ -26,10 +26,21 @@ test('pause and resume are not reported until the main machine answers', async (
   await expect(linked.getByRole('region', { name: 'Machine changes' })).toHaveCount(0);
 });
 
+test('Add opens a pending-removal example without first visiting Machines', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/muster-prototype/');
+  await page.getByRole('button', { name: 'Add New Machine' }).click();
+  const add = page.getByRole('dialog', { name: 'Add New Machine' });
+  await add.getByRole('button', { name: 'Preview pending removal of cedar-02' }).click();
+  await expect(add.getByRole('heading', { name: 'Finish removing cedar-02 first' })).toBeFocused();
+  await expect(add.getByRole('button', { name: 'Copy sample command' })).toHaveCount(0);
+  await add.getByRole('link', { name: 'Go to removal' }).click();
+  await expect(page.getByRole('button', { name: 'Preview pause report' })).toBeVisible();
+});
+
 test('after-job removal survives navigation but cancellation is permanent', async ({ page }) => {
   await page.goto(path + 'machines');
-  const machine = await openMachine(page, 'cedar-02');
-  await machine.getByRole('link', { name: 'View removal steps' }).click();
+  await page.getByRole('link', { name: 'View removal steps for cedar-02' }).click();
   await expect(page.getByText('Check types', { exact: true })).toBeVisible();
   await expect(page.getByText('Jobs can be missing from this list and are at risk too.')).toBeVisible();
   const steps = page.locator('[data-readme]');

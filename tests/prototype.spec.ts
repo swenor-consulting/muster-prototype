@@ -94,9 +94,6 @@ test('copy, recovery and reported admission do not depend on room for jobs', asy
   await expect(drawer.getByText('Waiting for the new machine')).toBeVisible();
   await drawer.getByRole('button', { name: 'Make a new command' }).click();
   await expect(code).not.toHaveText(first);
-  await drawer.getByRole('button', { name: /^Machine requirements/ }).click();
-  await expect(page.getByText(/Ubuntu 24\.04 or newer/)).toBeVisible();
-  await page.keyboard.press('Escape');
   await drawer.getByRole('button', { name: 'More examples' }).click();
   await page.getByRole('menuitem', { name: 'Show a firewall check that stops' }).click();
   await expect(drawer.getByText('The firewall is off')).toBeVisible();

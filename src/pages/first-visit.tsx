@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, Copy, Github, KeyRound, Layers2, LockKeyhole, Moon, Play, Server, Sun } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Feedback, PageHeader } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -140,8 +140,9 @@ function JobStep({ github, job, onJob, onAppRemoved }: { github: GitHub; job: Jo
 
 export function FirstVisit({ state, onSetup, onGitHub, onJob }: { state: FirstVisitState; onSetup: (setup: SetupState) => void; onGitHub: (status: GitHub) => void; onJob: (status: Job) => void }) {
   const added = state.setup.phase === 'done';
+  const backToOverview = useLocation().state?.backToOverview === true;
   return <JourneyShell screen="First visit">
-    <PageHeader title="First visit" summary="Set up the first machine for Spruce, a separate sample pool." action={<Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to="/settings"><ArrowLeft aria-hidden="true" />Back to Settings</Link>} />
+    <PageHeader title="First visit" summary="Set up the first machine for Spruce, a separate sample pool." action={<Link className={buttonVariants({ variant: 'outline', size: 'sm' })} to={backToOverview ? '/' : '/settings'}><ArrowLeft aria-hidden="true" />{backToOverview ? 'Back to Overview' : 'Back to Settings'}</Link>} />
     <div className="grid items-start gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <Step number={1} title="Add your first machine" good={added} status={added ? 'Added' : state.setup.phase === 'playing' ? 'Setting up' : 'Waiting'}>
         <SetupFlow mode="first" machine={sampleMachine} poolName="Spruce" state={state.setup} onState={onSetup} />

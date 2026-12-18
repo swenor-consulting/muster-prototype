@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, CircleAlert, Download, ExternalLink, FlaskConical, Search, Server, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleAlert, FlaskConical, Search, Server, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Feedback, MachineState, MemoryBar, MemoryLegend, PageHeader, PoolStrip } from '@/components/common';
+import { Feedback, MachineState, MemoryBar, MemoryLegend, PageHeader, PoolStrip, UpgradeNotice } from '@/components/common';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -10,7 +10,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHe
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { liveRoom, liveSizes } from '@/board';
-import { duration, sampleUpdate, type Machine, type Pool } from '@/demo';
+import { duration, sampleUpdate, type Machine, type Pool, type Removal } from '@/demo';
 import { openProblems } from '@/report';
 import { AddMachine } from './add-machine';
 
@@ -38,7 +38,7 @@ function MachineDetails({ machine, pool, onChange }: { machine: Machine; pool: P
         </div>
       </SheetHeader>
       <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6 sm:py-6">
-        {machine.state === 'Offline' && <div className="flex items-start gap-2 rounded-lg border border-attention-border bg-attention-surface p-3 text-xs text-attention"><CircleAlert aria-hidden="true" className="size-4 shrink-0" /><span>The main machine has not heard from {machine.name}.</span></div>}
+        {machine.state === 'Offline' && <div className="flex items-start gap-2 rounded-lg border bg-danger-surface p-3 text-xs text-destructive"><CircleAlert aria-hidden="true" className="size-4 shrink-0" /><span>The main machine has not heard from {machine.name}.</span></div>}
         {pool.managed && <section aria-label="Machine changes" className="space-y-2.5 rounded-xl border bg-card p-3.5">
           <h3 className="text-sm font-semibold">Machine changes</h3>
           {canPause && <>
@@ -87,7 +87,7 @@ function MachineDetails({ machine, pool, onChange }: { machine: Machine; pool: P
   );
 }
 
-export function Machines({ pool, onAdd, onChange }: { pool: Pool; onAdd: (machine: Machine) => void; onChange: ChangeMachine }) {
+export function Machines({ pool, onAdd, onChange, onRequestRemoval }: { pool: Pool; onAdd: (machine: Machine) => void; onChange: ChangeMachine; onRequestRemoval: (record: Removal) => void }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<string>(filters[0]);
   const [detailsId, setDetails] = useState<string | null>(null);
@@ -95,21 +95,18 @@ export function Machines({ pool, onAdd, onChange }: { pool: Pool; onAdd: (machin
   const opener = useRef<HTMLButtonElement>(null);
   const ready = pool.machines.filter((machine) => machine.state === 'Ready').length;
   const problems = openProblems(pool.report);
-  const updateAvailable = pool.machines.some((machine) => machine.version === sampleUpdate.older);
+  const answer = pool.stale ? null : pool.answer;
   const normalized = query.trim().toLowerCase();
   const visible = pool.machines.filter((machine) => machine.name.toLowerCase().includes(normalized) && (filter === filters[0] || machine.state === filter));
   return (
     <>
-      <PageHeader title="Machines" summary={pool.stale ? 'Showing the last report from ' + pool.main + '.' : 'The main machine reports ' + ready + ' ready in ' + pool.name + '.'} action={pool.managed && <AddMachine pool={pool} onAdd={onAdd} />} />
+      <PageHeader title="Machines" summary={pool.stale ? 'Showing the last report from ' + pool.main + '.' : 'The main machine reports ' + ready + ' ready in ' + pool.name + '.'} action={pool.managed && <AddMachine pool={pool} onAdd={onAdd} onRequestRemoval={onRequestRemoval} />} />
       <PoolStrip pool={pool} />
       <Card className="flex-row flex-wrap items-center justify-between gap-3 rounded-xl p-3.5 shadow-xs sm:px-4">
-        <div className="flex min-w-0 items-start gap-2.5"><FlaskConical aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-good" /><div><h2 className="text-sm font-semibold">{!pool.stale && pool.answer === 'within-target' ? 'No overdue jobs that the pool can see' : 'The pool’s answer is not known'}</h2><p className="mt-0.5 text-xs text-muted-foreground">{pool.stale || pool.answer === null ? 'No current answer from ' + pool.main + '.' : pool.longestWait === null ? 'Target: ' + duration(pool.waitTarget) : 'Longest reported wait: ' + duration(pool.longestWait) + ' · Target: ' + duration(pool.waitTarget)}</p></div></div>
+        <div className="flex min-w-0 items-start gap-2.5"><FlaskConical aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-good" /><div><h2 className={cn('text-sm font-semibold', answer === 'over-target' && 'text-attention')}>{answer === 'over-target' ? 'Over target' : answer === 'within-target' ? 'Within target' : 'The pool’s answer is not known'}</h2><p className="mt-0.5 text-xs text-muted-foreground">{answer === null ? 'No current answer from ' + pool.main + '.' : pool.longestWait === null ? 'Target: ' + duration(pool.waitTarget) : 'Longest reported wait: ' + duration(pool.longestWait) + ' · Target: ' + duration(pool.waitTarget)}</p></div></div>
         <Link to="/try-a-change" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Preview a change <ChevronRight aria-hidden="true" /></Link>
       </Card>
-      {updateAvailable && <Card className="flex-row flex-wrap items-center justify-between gap-3 rounded-xl p-3.5 shadow-xs sm:px-4">
-        <div className="flex min-w-0 items-start gap-2.5"><Download aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><div><h2 className="text-sm font-semibold">Newer sample release: {sampleUpdate.newer}</h2><p className="mt-0.5 text-xs text-muted-foreground">You run the update on your machines. Nothing starts from here.</p></div></div>
-        <a href="https://github.com/swenor-consulting/muster/blob/main/README.md#upgrade-a-joined-pool" target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'outline', size: 'sm' })}>Update instructions <ExternalLink aria-hidden="true" /></a>
-      </Card>}
+      <UpgradeNotice pool={pool} />
       <Card className="min-w-0 gap-0 overflow-hidden rounded-xl py-0 shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5 p-3.5 sm:px-4">
           <div className="relative min-w-32 basis-40 grow sm:max-w-64">
@@ -154,8 +151,10 @@ export function Machines({ pool, onAdd, onChange }: { pool: Pool; onAdd: (machin
                 </TableCell>
                 <TableCell className="hidden text-xs text-muted-foreground tabular-nums lg:table-cell">{machine.version ?? 'Not reported'}</TableCell>
                 <TableCell className="pr-3.5 text-right sm:pr-4">
-                  {problems.some((problem) => problem.condition === 'machine-missing' && problem.machineId === machine.id) ? <Link to={'/problems?machine=' + machine.id} aria-label={'See problem for ' + machine.name} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8 text-attention')}><CircleAlert aria-hidden="true" className="size-4" /></Link>
-                    : <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />}
+                  <div className="flex justify-end gap-1">
+                    {problems.some((problem) => problem.condition === 'machine-missing' && problem.machineId === machine.id) && <Link to={'/problems?machine=' + machine.id} aria-label={'See problem for ' + machine.name} title={'See problem for ' + machine.name} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-8 text-destructive')}><CircleAlert aria-hidden="true" className="size-4" /></Link>}
+                    {pool.managed && <Link to={'/removal?machine=' + machine.id} aria-label={'View removal steps for ' + machine.name} title={'View removal steps for ' + machine.name} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'h-8 px-2 text-muted-foreground')}><Trash2 aria-hidden="true" /><span className="hidden sm:inline">Removal</span></Link>}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

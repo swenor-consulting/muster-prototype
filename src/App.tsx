@@ -170,14 +170,14 @@ export default function App() {
   return (
     <Frame pool={pool} pools={pools} screen={screen} onPool={setPoolId}>
       <Routes>
-        <Route index element={<Overview key={pool.id} pool={pool} onAdd={onAdd} />} />
-        <Route path="/machines" element={<Machines key={pool.id} pool={pool} onAdd={onAdd} onChange={updateMachine} />} />
+        <Route index element={<Overview key={pool.id} pool={pool} onAdd={onAdd} onRequestRemoval={requestRemoval} />} />
+        <Route path="/machines" element={<Machines key={pool.id} pool={pool} onAdd={onAdd} onChange={updateMachine} onRequestRemoval={requestRemoval} />} />
         <Route path="/removal" element={<Removal pool={pool} machineId={new URLSearchParams(search).get('machine')} onRequest={requestRemoval} onCleared={reportRemovalProgress} onFinish={finishRemoval} onCancel={cancelRemoval} />} />
         <Route path="/settings" element={<Settings key={pool.id} pool={pool} onRename={(name) => updatePool((current) => ({ ...current, name }))} onAppReport={(present) => updatePool((current) => ({ ...current, app: present ? sampleApp : null }))} />} />
         <Route path="/jobs" element={<Jobs key={pool.id} pool={pool} />} />
         <Route path="/history" element={<History key={pool.id} pool={pool} price={prices[poolId] ?? null} onPrice={(price) => setState((previous) => ({ ...previous, prices: { ...previous.prices, [poolId]: price } }))} />} />
         <Route path="/live" element={<Live key={pool.id} pool={pool} />} />
-        <Route path="/problems" element={<Problems pool={pool} onReport={onReport} onDismiss={(subject) => updatePool((current) => ({ ...current, report: dismissQuestion(current.report, subject) }))} />} />
+        <Route path="/problems" element={<Problems pool={pool} onReport={onReport} onOverTarget={() => updatePool((current) => ({ ...current, answer: 'over-target', waiting: 1, longestWait: current.waitTarget + 60 }))} onDismiss={(subject) => updatePool((current) => ({ ...current, report: dismissQuestion(current.report, subject) }))} />} />
         <Route path="/messages" element={<Messages pool={pool} pools={pools} box={mailbox} onChange={(box) => setState((previous) => ({ ...previous, mailbox: box }))} />} />
         <Route path="/about" element={<About reset={reset} />} />
         <Route path="/job-sizes" element={<JobSizes key={pool.id} pool={pool} sizes={catalogs[poolId] ?? []} pending={sizeChanges[poolId] ?? null} onRequest={(change) => setState((previous) => ({ ...previous, sizeChanges: { ...previous.sizeChanges, [poolId]: change } }))} onReport={reportSizeChange} />} />

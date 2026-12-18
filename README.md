@@ -2,14 +2,17 @@
 
 Open <https://swenor-consulting.github.io/muster-prototype/> to explore the
 sample account. Start on Overview, open Machines, or use **Add New Machine**
-to preview setup. In **Settings → Preview first visit**, try a separate sample
-account from the first machine through the first GitHub Actions job.
-Use **Problems → Preview a report** to see how reporting affects problems,
-and **Settings → Manage messages** to confirm a sample address without
+to preview setup. **Overview → Preview first-job setup** opens the separate
+sample pool, from its first machine through its first GitHub Actions job.
+You can also find it under **Switch pool → New pool**, **Account menu → Preview
+first visit**, or **Settings → Preview first visit**.
+Use **Problems → Preview a similar size** or **Preview a report** to explore
+problems, and **Settings → Manage messages** to confirm a sample address without
 sending email. **Jobs now**, **History**, and **Live view** show distinct sample
 pictures, including what happens when the main machine stops answering.
-Open a machine to preview Pause and Resume, or use **View removal steps**
-to try removal and see why a pending removal holds Add New Machine.
+Open a machine to preview Pause and Resume, or use the machine row’s
+**Removal** action. In **Add New Machine**, preview Cedar’s pending removal
+to see why it blocks a new command and go straight to its removal steps.
 **Machines → Preview a change** compares seven sample days without changing
 the pool. **Job sizes** shows workflow values and sample size changes.
 **Settings → Manage organizations** previews confirming a second GitHub

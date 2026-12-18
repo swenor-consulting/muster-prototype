@@ -36,7 +36,7 @@ export type Pool = {
   longestWait: number | null;
   typicalWait: number | null;
   waitTarget: number;
-  answer: 'within-target' | null;
+  answer: 'within-target' | 'over-target' | null;
   report: Report;
   app: { name: string; organization: string } | null;
   finished: FinishedJob[];
@@ -74,6 +74,10 @@ export const initialPools: Pool[] = [
     finished: [],
   },
 ];
+
+export function canRemoveAfterJob(pool: Pool, machine: Machine) {
+  return pool.managed && machine.id !== pool.main && machine.state !== 'Offline' && !pool.stale && machine.version === sampleUpdate.newer;
+}
 
 export function nextSampleMachine(pool: Pool): Machine {
   const name = 'elm-' + String(pool.machines.length + pool.removed.length + 1).padStart(2, '0');
